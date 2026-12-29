@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+
+import { applyAll } from "@/lib/planner/changes";
+import { event, goal, habit, logs, planner, TODAY, todo } from "@/lib/planner/testing";
+import type { Change } from "@/lib/planner/types";
+
+import { changesOf, draftOf, findRow, nudgeTarget, restoreOf, storyOf, type FormKind, type Prefill } from "./composer-draft";
+
+const fill = (kind: FormKind, x: Prefill) => ({ ...draftOf(kind, TODAY, null), title: "Thing", ...x });
+const save = (kind: FormKind, x: Prefill, p = planner()) => changesOf(fill(kind, x), p, TODAY, null, "new") as Change[];
+
+describe("the add form", () => {
+  it("says in words what it will save", () => {
+    expect(storyOf(fill("habit", { on: [0, 1, 2, 3, 4], type: "count", target: 6000, unit: "steps", min: 450 }), TODAY)).toBe("Weekdays · 6000 steps · 7:30 am");
+    expect(storyOf(fill("habit", { pattern: "times", times: 1 }), TODAY)).toBe("Once a week");
+    expect(storyOf(fill("event", { date: "2027-01-22", min: 1020, len: 75 }), TODAY)).toBe("Fri, 22 Jan · 5:00 pm to 6:15 pm");
+    expect(storyOf(fill("event", { repeat: "week", weekdays: [5, 6] }), TODAY)).toBe("Every weekend · All day");
+    expect(storyOf(fill("todo", { when: "someday" }), TODAY)).toBe("Someday");
+    expect(storyOf(fill("goal", { by: "2027-07-04", steps: [{ t: "a", k: false }, { t: " ", k: false }] }), TODAY)).toBe("By 4 July 2027 · 1 step");
+  });
+  it("asks for what is missing", () => {
+    expect(save("todo", { title: "  " })).toHaveProperty("error");
+    expect(save("habit", { on: [] })).toHaveProperty("error");
+    expect(save("event", { repeat: "week", weekdays: [] })).toHaveProperty("error");
+  });
+  it("drops what another kind had chosen", () => {
+    expect(save("event", { repeat: "month" })[0]).toMatchObject({ row: { repeat: "" } });
+    expect(save("todo", { repeat: "year", when: "inbox", min: 600, main: true })[0]).toMatchObject({ row: { repeat: "", date: null, min: null, main: false } });
+    expect(save("event", { birthday: true, min: 600 })[0]).toMatchObject({ row: { repeat: "year", min: null, tile: "pink", icon: "cake" } });
+  });
+  it("keeps one main thing a day", () => {
+    const p = planner({ todos: [todo({ id: "old", date: TODAY, main: true }), todo({ id: "other", date: "2027-01-21", main: true })] });
+    expect(applyAll(p, save("todo", { main: true }, p)).todos.map((t) => [t.id, t.main])).toEqual([["old", false], ["other", true], ["new", true]]);
+  });
+  it("changes only what was changed", () => {
+    const p = planner({
+      todos: [todo({ date: TODAY, repeat: "week", anchor: "2027-01-17", movedFrom: "2027-01-17", main: true })], events: [event({ repeat: "week", days: [5, 6] })],
+      habits: [habit({ type: "count", target: 10, unit: "pages", startOn: "2027-01-05", sort: 3 })], goals: [goal({ by: "2027-07-04", note: "expected", steps: [{ t: "a", k: true }], sort: 2 })],
+    });
+    for (const [kind, id] of [["todo", "t"], ["event", "e"], ["habit", "h"], ["goal", "g"]] as const) {
+      const old = findRow(p, kind, id)!;
+      expect(applyAll(p, changesOf(draftOf(kind, TODAY, old), p, TODAY, old, "x") as Change[])).toEqual(p);
+    }
+  });
+  it("starts a new repeat when the day changes", () => {
+    const old = { kind: "todo", row: todo({ date: TODAY, repeat: "week", anchor: "2027-01-17", movedFrom: "2027-01-17" }) } as const;
+    expect(changesOf({ ...draftOf("todo", TODAY, old), date: "2027-01-25" }, planner(), TODAY, old, "x")).toMatchObject([{ row: { anchor: "2027-01-25", movedFrom: null } }]);
+  });
+  it("brings back a deleted thing with everything on it", () => {
+    const p = planner({ goals: [goal({})], habits: [habit({ goalId: "g" })], logs: { h: logs(1, 2) }, events: [event({ goalId: "g" })], seen: { [`e@${TODAY}`]: true }, todos: [todo({ goalId: "g" })] });
+    for (const [kind, id] of [["goal", "g"], ["habit", "h"], ["event", "e"], ["todo", "t"]] as const) expect(applyAll(applyAll(p, [{ do: "remove", kind, id }]), restoreOf(p, findRow(p, kind, id)!))).toEqual(p);
+  });
+  it("steps targets by one, then by five", () => {
+    expect([1, 4, 5, 7, 30].map((n) => nudgeTarget(n, true))).toEqual([2, 5, 10, 10, 35]);
+    expect([1, 5, 7, 10, 30].map((n) => nudgeTarget(n, false))).toEqual([1, 4, 5, 5, 25]);
+  });
+});

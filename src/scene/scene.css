@@ -1,0 +1,14 @@
+/* Shared by every scene: sky, sun, clouds, lamps. */
+.sc .sun{transform:translate(var(--sunx),var(--suny));transition:transform 1.4s cubic-bezier(.3,.7,.2,1)}
+.sc .stars{opacity:var(--starsO);transition:opacity 1.2s}
+.sc .craters{opacity:calc(var(--starsO)*.32);transition:opacity 1.2s}
+.sc .tw{animation:sc-tw 4s ease-in-out infinite}
+.sc .cloud{animation:sc-drift 70s ease-in-out infinite alternate}
+.sc .c2{animation-duration:90s;animation-direction:alternate-reverse}
+.sc .c3{animation-duration:110s}
+.sc .mist{animation:sc-drift 60s ease-in-out infinite alternate}
+.sc .m2{animation-direction:alternate-reverse}
+.sc .flag{transform-box:fill-box;transform-origin:0 50%;animation:sc-flag 2.6s ease-in-out infinite alternate}
+@keyframes sc-tw{50%{opacity:.25}}
+@keyframes sc-drift{from{transform:translateX(-26px)}to{transform:translateX(40px)}}
+@keyframes sc-flag{from{transform:scaleX(1) skewY(-2deg)}to{transform:scaleX(.9) skewY(4deg)}}
