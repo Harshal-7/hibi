@@ -1,0 +1,63 @@
+# Hibi 日々
+
+A private planner for one person: today's list, to-dos, calendar, habits and goals, over a drawn hill road
+that moves on as things get done. The sky follows the clock.
+
+**Live:** https://hibi.huhharshal.com (locked with a passphrase)
+
+| Read this | For |
+|---|---|
+| [HANDOFF.md](HANDOFF.md) | Where things stand, what was decided, how to work on it. Start here. |
+| [TASKS.md](TASKS.md) | What is next, what is being done, what is finished |
+| [docs/plan.md](docs/plan.md) | Every planned feature, in four rounds |
+| [docs/start-here.html](docs/start-here.html) | Steps and prompts for a new Claude account or computer. Download it or open it from a clone. |
+| [design/round1.html](design/round1.html), [design/today.html](design/today.html) | The clickable design pages. Open them in a browser from a clone. |
+
+## Run it on your computer
+
+Needs Node 24 or newer, pnpm, and Docker (or OrbStack).
+
+1. `pnpm install`
+2. `cp .env.example .env.local`
+3. `pnpm db:up` (Postgres in Docker, port 54330)
+4. `pnpm db:migrate`
+5. `pnpm db:starter` (optional: fills an empty planner from `data/starter.json`; copy `data/starter.example.json` to start one)
+6. `pnpm dev`, then open http://localhost:3010
+
+The passphrase for local use is written in `.env.example`. To use your own: `pnpm auth:hash --local`.
+
+## Put it online
+
+Vercel builds every push to `main`. The project needs, for Production:
+
+| Name | What | How |
+|---|---|---|
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Postgres | the Neon integration (free plan, Singapore) |
+| `PASSPHRASE_HASH` | the scrambled passphrase | `pnpm auth:hash --vercel` |
+| `SESSION_SECRET` | signs the sign-in cookie | `pnpm auth:secret --vercel` |
+| `CRON_SECRET` | lets only Vercel start the weekly backup | any long random text |
+| `BLOB_READ_WRITE_TOKEN` | private storage for backups | a private Blob store |
+
+A backup is saved every Sunday, early morning in India, and the last 26 are kept. To bring one back into an empty
+planner: `pnpm db:restore <file>`. Preview builds have no database on purpose, so they can never touch real data.
+
+## Checks
+
+- `pnpm check`: types, lint, tests and a build.
+- In the browser, on made-up data in its own database:
+  1. `node e2e/setup.mjs`
+  2. `DATABASE_URL=postgres://hibi:hibi@localhost:54330/hibi_e2e pnpm exec next start -p 3011` (after a build)
+  3. `node e2e/pages.mjs laptop`, then `node e2e/setup.mjs` again and `node e2e/pages.mjs phone`
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Rules: streaks, repeats, what is on a day, closing it | `src/lib/planner/rules.ts` |
+| Every change there is, and what it does | `src/lib/planner/changes.ts` |
+| Saving, also when offline | `src/lib/store.ts` → `src/app/api/changes` |
+| Pages and the add form | `src/components` |
+| The picture | `src/scene` (`pnpm scene` after changing colours) |
+| Which picture, layout and letters | `src/lib/look.ts` |
+| The design pages and their sources | `design` |
+| Tables | `src/db/schema.ts`, then `pnpm db:generate` |

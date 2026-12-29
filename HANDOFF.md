@@ -1,0 +1,68 @@
+# Hibi handoff
+
+For anyone, or any Claude account, picking this up. Read this, then [TASKS.md](TASKS.md).
+
+## What it is
+
+A private planner for one person: today's list, to-dos, calendar, habits and goals. A drawn scene moves on by one stop
+each time something is done, and its sky follows the clock. Every feature fills itself in or takes under ten seconds to log.
+
+The code is public. The planner itself is not: it is locked with a passphrase, and its data lives only in the database.
+
+## Where it stands
+
+- **Round 1 is built:** Today, To-dos, Calendar, Habits, Goals, More and the lock page, on laptop and phone.
+- **Going live:** see the top of [TASKS.md](TASKS.md).
+- **Checked:** unit tests, types, lint, a production build, and 47 browser checks each at laptop and phone size in Chrome.
+- **Not checked yet:** Safari and a real phone.
+
+## Start on a new computer or account
+
+1. Clone the repo, or pull the newest `main` if it is already there.
+2. Follow "Run it on your computer" in [README.md](README.md). It starts with an empty planner or a made-up one.
+3. Real data is only on the live site. Nothing here needs it.
+4. To publish work you need a GitHub sign-in that may push to this repo (`gh auth login`). A push to `main` deploys by itself, so no Vercel sign-in is needed.
+
+## Working from two places
+
+- Pull `main` before starting. Read what changed in `TASKS.md`.
+- Pick one task, write your branch name next to it, and push that branch early.
+- Never have two branches on the same task or the same files at once.
+- Finish with a pull request that also updates `TASKS.md`, and this file when something here is no longer true.
+- Merge only when the owner says "merge". Use a merge commit.
+
+## How the owner likes to work
+
+- Very simple words. Numbered steps that can be copied.
+- Bigger things: the whole plan and every decision in one message, with a recommended pick for each. After one "go", build without stopping.
+- New pages are drawn first as a clickable page, approved, and only then built.
+- Test it yourself before asking the owner to look. They judge how it looks.
+- While they are trying something, keep changes uncommitted until they say "commit".
+- Ask before anything goes public, costs money or deletes data. Never ask for a passphrase or key in chat.
+
+## Decided
+
+- Name: Hibi 日々, "day by day". Its own app at hibi.huhharshal.com, on free plans.
+- Score: a streak with one free miss a week, and how much of today is done. No points, no levels.
+- A day runs from 4 am to 4 am, India time. Weeks start on Monday.
+- No AI inside the app. Google Calendar will be read only.
+- Look: Hill road picture, picture all around, clean letters. Fort trek and Night train are kept for the settings page.
+- Every action is a small change that can be sent twice without harm. That is what makes it work offline.
+- Goal progress is simply steps done out of all steps.
+- Preview builds have no database, so a branch can never touch real data.
+- The test passphrase in `.env.example` is public. The live site refuses it.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Tasks | [TASKS.md](TASKS.md) |
+| All planned features | [docs/plan.md](docs/plan.md) |
+| Steps and prompts, as a page | [docs/start-here.html](docs/start-here.html) |
+| Round 1 pages with every part of the app, clickable | [design/round1.html](design/round1.html) |
+| The look picker: the model for the settings page | [design/today.html](design/today.html) |
+| How to change and rebuild those two | [design/src/README.md](design/src/README.md) |
+| Rules for a new picture | [design/src/BRIEF.md](design/src/BRIEF.md) |
+| Code map, checks, going online | [README.md](README.md) |
+
+The two design pages hold a made-up day. Download them or open them from a clone: GitHub shows only their code.
