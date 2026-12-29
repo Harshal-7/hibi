@@ -1,0 +1,13 @@
+{
+  "name": "Asha",
+  "word": { "year": "2027", "word": "Steady" },
+  "goals": [
+    { "id": "goal-swim", "name": "Swim 1 km", "by": "2027-06-30", "steps": [{ "t": "Find a pool", "k": true }, { "t": "Swim 200 m", "k": false }] }
+  ],
+  "habits": [
+    { "name": "Reading", "type": "count", "target": 10, "unit": "pages", "tile": "violet", "icon": "book-open" },
+    { "name": "Swimming", "pattern": "times", "times": 3, "goalId": "goal-swim", "tile": "blue", "icon": "footprints" }
+  ],
+  "events": [{ "title": "Choir", "date": "2027-01-05", "min": 1140, "len": 90, "repeat": "week", "days": [1] }],
+  "todos": [{ "title": "Water the plants", "date": "2027-01-03", "repeat": "week" }, { "title": "Buy a swim cap" }]
+}
