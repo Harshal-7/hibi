@@ -12,7 +12,8 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 ## Where it stands
 
 - **Round 1 is built:** Today, To-dos, Calendar, Habits, Goals, More and the lock page, on laptop and phone.
-- **Going live:** see the top of [TASKS.md](TASKS.md).
+- **Live since 30 December 2026** at https://hibi.huhharshal.com: Vercel, a Neon database in Singapore, and a private Blob store for the Sunday backups.
+- **What is next:** [TASKS.md](TASKS.md).
 - **Checked:** unit tests, types, lint, a production build, and 47 browser checks each at laptop and phone size in Chrome.
 - **Not checked yet:** Safari and a real phone.
 

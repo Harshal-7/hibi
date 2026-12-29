@@ -14,8 +14,7 @@ The one list of what is next. Every Claude account and every computer uses this 
 
 ## Now
 
-- [ ] **Go live.** Database, passphrase, web address, then a check on the live site.
-- [ ] **Try round 1 on a real phone and in Safari.** So far it is tested only in Chrome, at laptop and phone size.
+- [ ] **Try round 1 on a real phone and in Safari,** on https://hibi.huhharshal.com. So far it is tested only in Chrome, at laptop and phone size.
 
 ## Next
 
@@ -43,6 +42,7 @@ The one list of what is next. Every Claude account and every computer uses this 
 - [x] Round 1 pages drawn and approved, with a new add form (30 Dec 2026)
 - [x] Round 1 built and tested (30 Dec 2026)
 - [x] Weekly backup and restoring one (30 Dec 2026)
+- [x] Live at https://hibi.huhharshal.com, with the database, the planner moved over and the first backup saved (30 Dec 2026)
 
 ## Dropped
 
