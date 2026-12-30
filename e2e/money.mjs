@@ -83,6 +83,9 @@ is("undo brings it back", (await at("Food")) === food + 215, String(await at("Fo
 
 // Places
 const before = await left();
+// On a phone it is the last thing on the page: above the bar once that is scrolled down, and free when the message has gone.
+await p.locator(".scroll").evaluate((e) => e.scrollTo(0, e.scrollHeight));
+await p.waitForSelector(".toast:not(.on)", { state: "attached", timeout: 6000 });
 await button("New place").click();
 await named.fill("Gym");
 await form.getByRole("button", { name: "Same every month" }).click();
@@ -118,7 +121,7 @@ is("and comes back with everything in it", (await at("Food")) === food + 215 && 
 const blurred = (s) => p.locator(s).first().evaluate((e) => getComputedStyle(e).filter.includes("blur"));
 await p.keyboard.press("h");
 is("H blurs every amount", (await Promise.all(["h1 .priv", ".m-label .priv", ".m-sum .priv", ".panel .row .priv"].map(blurred))).every(Boolean));
-await rows("Sold the old phone").getByRole("button").click();
+await rows("Coffee").first().getByRole("button").click();
 is("also in an open form", await blurred(".cmp .m-amount input"));
 await amount.click();
 is("until you tap it", !(await blurred(".cmp .m-amount input")));

@@ -151,6 +151,16 @@ await add("dblclick");
 is("a double tap on the button presses nothing behind it", (await count(".cmp")) === 0 && (await count('.app[data-page="Calendar"]')) === 1);
 is("the words that counted are gone", /^(Added|Saved for .*5 pm): Dentist$/.test(await text(".toast span")), await text(".toast span"));
 await saved();
+// Put away half written, and another day tapped
+await fresh("New event");
+await named.fill("Piano every week");
+await p.keyboard.press("Escape");
+const nth = await p.locator(".md").evaluateAll((all) => all.findIndex((e, i) => i > 7 && !e.matches(".sel,.out")));
+await p.locator(".md").nth(nth).click({ position: { x: 5, y: 5 } });
+await fresh("New event");
+is("what was typed is still there, and goes to the day tapped since", (await named.inputValue()) === "Piano every week" && (await line()).startsWith(`Every ${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][nth % 7]}`), `${await named.inputValue()} / ${nth} ${await line()}`);
+await form.getByRole("button", { name: "Close" }).click();
+await p.locator(".md.t").first().click({ position: { x: 5, y: 5 } });
 await p.locator(".vs").getByRole("button", { name: "Week" }).click();
 is("week view", (await p.locator(phone ? ".wk:visible" : ".hc:visible").count()) === 7);
 await p.locator(".vs").getByRole("button", { name: "Day" }).click();

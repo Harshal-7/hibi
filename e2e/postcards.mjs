@@ -18,8 +18,8 @@ is("own address", p.url().endsWith("/postcards"), p.url());
 is("the first card says how one comes about", /^Write one line when you close a day/.test(await message()), await message());
 is("and there is a first step", (await button("Close the day").count()) === 1 && /^No postcards yet/.test(await text(".nothing")));
 
-// A line from a year ago, one from the days before
-const ago = `${today.slice(0, 4) - 1}${today.slice(4)}`.replace("02-29", "02-28"), old = `${today.slice(0, 4) - 1}${today.slice(4) < "03" ? "-05-09" : "-01-09"}`, new1 = day(-2);
+// A line from a year ago, one from long before that, one from the days before
+const ago = `${today.slice(0, 4) - 1}${today.slice(4)}`.replace("02-29", "02-28"), old = day(-500), new1 = day(-2);
 await go("Today");
 await change(line(ago, "The first mango of the year."), line(old, "New boots, old hills.", 0), line(new1, "Swam before breakfast.", 4));
 is("the day it comes back, Today says so", /A postcard from a year ago/.test(await text(".pc-today")), await text(".pc-today"));

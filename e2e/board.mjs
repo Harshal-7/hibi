@@ -84,7 +84,8 @@ await plus();
 const sent = p.waitForResponse((r) => r.url().includes("/api/photos/") && r.request().method() === "PUT" && r.ok());
 await p.locator(".b-add input[type=file]").setInputFiles([{ name: "field.jpg", mimeType: "image/jpeg", buffer: photo }, { name: "list.txt", mimeType: "text/plain", buffer: Buffer.from("milk") }]);
 await p.waitForFunction(() => document.querySelectorAll(".b-pin").length === 10);
-is("a photo hangs, and what isn’t one is named", (await text(".toast")).startsWith("1 of 2 files can’t be read"), await text(".toast"));
+// The photo hangs before the other file is tried.
+is("a photo hangs, and what isn’t one is named", await p.waitForFunction(() => document.querySelector(".toast span").textContent.startsWith("1 of 2 files can’t be read")).then(() => true, () => false), await text(".toast"));
 await sent;
 await p.waitForTimeout(200);
 await again();
