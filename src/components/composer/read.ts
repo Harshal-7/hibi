@@ -39,6 +39,12 @@ const tidy = (s: string) => s.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1
 /** A birthday stays in the name: "Meera's birthday". */
 export const withoutWords = (text: string, words: Said[]) => tidy(words.reduceRight((t, w) => (w.set.birthday ? t : `${t.slice(0, w.from)} ${t.slice(w.to)}`), text));
 
+/** Sets something in a draft. Words that said it leave the name, and what else they said stays. `slots` is all that is settled by it. */
+export function put(d: Draft, words: Said[], x: Partial<Draft>): { d: Draft; slots: Slot[] } {
+  const gone = words.filter((w) => slotsOf(w.set).some((s) => slotsOf(x).includes(s))), set = { ...setBy(gone), ...x };
+  return { d: { ...d, ...set, title: gone.length ? withoutWords(d.title, gone) : d.title }, slots: slotsOf(set) };
+}
+
 /** Finds the day, the time and the rest in a name, and sets them. When it isn't sure, it leaves the words alone. */
 export function read(text: string, { d, today, hand = [], plain = [], typing }: Context): { name: string; words: Said[]; d: Draft } {
   const { kind } = d, dayless = kind === "todo" && d.when !== "date" && hand.includes("day"), words: Said[] = [], said = (slot: Slot) => hand.includes(slot) || words.some((w) => slotsOf(w.set).includes(slot));

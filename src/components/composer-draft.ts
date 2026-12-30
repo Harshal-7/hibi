@@ -9,7 +9,10 @@ export type Draft = {
   /** null until someone picks one; the kind's own look shows until then. */
   tile: Tone | null; icon: Mark | null;
   when: "date" | "inbox" | "someday"; date: Day; min: number | null; len: number;
-  repeat: "" | "day" | "week" | "month" | "year"; weekdays: number[]; birthday: boolean; main: boolean; goalId: string | null;
+  repeat: "" | "day" | "week" | "month" | "year";
+  /** Of a weekly event. Until some are picked it is empty, and the event goes by the weekday of its day. */
+  weekdays: number[];
+  birthday: boolean; main: boolean; goalId: string | null;
   pattern: "days" | "times"; on: number[]; times: number; type: Habit["type"]; target: number; unit: string;
   by: Day | null; steps: Goal["steps"]; priv: boolean;
 };
@@ -27,6 +30,8 @@ export const markOf = (d: Draft): Mark => d.icon ?? (d.kind === "event" && d.bir
 export const REPEATS: Record<"todo" | "event", Draft["repeat"][]> = { todo: ["", "day", "week", "month"], event: ["", "week", "year"] };
 /** Another kind's choice falls back to none, so switching keeps it. */
 export const repeatOf = <K extends "todo" | "event">(d: Draft, kind: K) => (REPEATS[kind].includes(d.repeat) ? d.repeat : "") as K extends "todo" ? Todo["repeat"] : PlannerEvent["repeat"];
+/** The weekdays of a weekly event. */
+export const weekdaysOf = (d: Draft) => (d.weekdays.length ? d.weekdays : [weekday(d.date)]);
 
 export type Row = { kind: "todo"; row: Todo } | { kind: "event"; row: PlannerEvent } | { kind: "habit"; row: Habit } | { kind: "goal"; row: Goal };
 export function findRow(p: Planner, kind: FormKind, id: string): Row | null {
@@ -35,16 +40,15 @@ export function findRow(p: Planner, kind: FormKind, id: string): Row | null {
 }
 
 export function draftOf(kind: FormKind, today: Day, old: Row | null, pre: Prefill = {}): Draft {
-  const date = pre.date ?? today;
   const blank: Draft = {
-    kind, title: "", tile: null, icon: null, when: "date", date, min: null, len: 60, repeat: "", weekdays: [weekday(date)], birthday: false, main: false, goalId: null,
+    kind, title: "", tile: null, icon: null, when: "date", date: today, min: null, len: 60, repeat: "", weekdays: [], birthday: false, main: false, goalId: null,
     pattern: "days", on: [0, 1, 2, 3, 4, 5, 6], times: 3, type: "yes", target: 10, unit: "", by: null, steps: [{ t: "", k: false }], priv: false, ...pre,
   };
   if (!old) return blank;
   const tiled = { tile: old.row.tile, icon: old.row.icon };
   switch (old.kind) {
     case "todo": { const t = old.row; return { ...blank, ...tiled, title: t.title, when: t.date ? "date" : t.list, date: t.date ?? today, min: t.min, repeat: t.repeat, main: t.main, goalId: t.goalId }; }
-    case "event": { const e = old.row; return { ...blank, ...tiled, title: e.title, date: e.date, min: e.min, len: e.len, repeat: e.repeat, weekdays: e.days.length ? e.days : [weekday(e.date)], birthday: e.birthday, goalId: e.goalId }; }
+    case "event": { const e = old.row; return { ...blank, ...tiled, title: e.title, date: e.date, min: e.min, len: e.len, repeat: e.repeat, weekdays: e.days, birthday: e.birthday, goalId: e.goalId }; }
     case "habit": { const h = old.row; return { ...blank, ...tiled, title: h.name, pattern: h.pattern, on: h.on, times: h.times, type: h.type, target: h.type === "yes" ? 10 : h.target, unit: h.unit, min: h.min, goalId: h.goalId }; }
     case "goal": { const g = old.row; return { ...blank, ...tiled, title: g.name, by: g.by, steps: g.steps.length ? g.steps : blank.steps, priv: g.priv }; }
   }
@@ -70,7 +74,7 @@ export function partsOf(d: Draft, today: Day): { part: Part; text: string }[] {
     case "event": {
       const repeat = repeatOf(d, "event");
       if (d.birthday) return line(["day", `Every ${dayMonth(d.date)}`]);
-      const day = repeat === "year" ? `Every ${dayMonth(d.date)}` : repeat === "week" ? everyText(d.weekdays) : nearDay(d.date, today);
+      const day = repeat === "year" ? `Every ${dayMonth(d.date)}` : repeat === "week" ? everyText(weekdaysOf(d)) : nearDay(d.date, today);
       return line([repeat ? "repeat" : "day", day], ["time", d.min == null ? "All day" : `${at} to ${clock((d.min + d.len) % 1440)}`]);
     }
     case "goal": {
@@ -100,8 +104,7 @@ export function changesOf(d: Draft, p: Planner, today: Day, old: Row | null, id:
     }
     case "event": {
       const repeat = d.birthday ? "year" : repeatOf(d, "event");
-      if (repeat === "week" && !d.weekdays.length) return { error: "Pick at least one day." };
-      return [{ do: "event", row: { ...tiled, title, date: d.date, min: d.birthday ? null : d.min, len: d.len, repeat, days: repeat === "week" ? [...d.weekdays].sort() : [], birthday: d.birthday, goalId: d.birthday ? null : d.goalId } }];
+      return [{ do: "event", row: { ...tiled, title, date: d.date, min: d.birthday ? null : d.min, len: d.len, repeat, days: repeat === "week" ? [...weekdaysOf(d)].sort() : [], birthday: d.birthday, goalId: d.birthday ? null : d.goalId } }];
     }
     case "habit": {
       if (d.pattern === "days" && !d.on.length) return { error: "Pick at least one day." };

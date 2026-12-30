@@ -69,7 +69,7 @@ export function Spend({ flow, old, on, change, onClose }: { flow?: Flow; old?: P
       </>}>
       {far ? <PastMonth days={[date]} today={today} tap={(d) => { setDate(d); setFar(false); }} /> : <>
         <Places on={place?.id} pick={(f) => { setPicked(f.id); setError(""); }} />
-        <input type="text" className="c-in" aria-label="What it was" placeholder="What was it?" autoComplete="off" maxLength={120} enterKeyHint="done" value={note} onChange={(e) => { setNote(e.target.value); setError(""); }} />
+        <input type="text" className="c-in" aria-label="What it was" placeholder="What was it?" autoComplete="off" maxLength={200} enterKeyHint="done" value={note} onChange={(e) => { setNote(e.target.value); setError(""); }} />
         <div className="c-row c-more" role="group" aria-label="Day" onWheel={(e) => { e.currentTarget.scrollLeft += e.deltaY; }}>
           {days.map((d, i) => <Pill key={d} on={d === date} onClick={() => setDate(d)}>{i < 2 ? nearDay(d, today) : tinyDay(d)}</Pill>)}
           <Pill on={!days.includes(date)} onClick={() => setFar(true)}>{days.includes(date) ? "Another day" : nearDay(date, today)}</Pill>

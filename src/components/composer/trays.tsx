@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-import { clock, shortClock, shortLength, weekday } from "@/lib/day";
+import { clock, shortClock, shortLength } from "@/lib/day";
 import { isSecond, noRepeat } from "@/lib/dom";
 import { readLength, readTime } from "@/lib/planner/parse";
 import { MARKS, MORE_MARKS, TONES, type Mark, type Planner, type Tone } from "@/lib/planner/types";
 
-import { markOf, nudgeTarget, repeatOf, REPEATS, toneOf } from "../composer-draft";
+import { markOf, nudgeTarget, repeatOf, REPEATS, toneOf, weekdaysOf } from "../composer-draft";
 import { Icon, MarkIcon, Tile } from "../icon";
 import { Modes, named, Pill, Seven, Stepper } from "./parts";
 import { usualTimes, type TrayProps } from "./tools";
@@ -60,12 +60,12 @@ export function TimeTray({ d, set, p }: TrayProps & { p: Planner }) {
 
 export function RepeatTray({ d, set }: TrayProps) {
   if (d.kind !== "event") return <div className="c-four" role="group" aria-label="Repeat">{REPEATS.todo.map((r) => <Pill key={r} on={repeatOf(d, "todo") === r} onClick={() => set({ repeat: r })}>{REPEAT_NAMES[r]}</Pill>)}</div>;
-  const now = repeatOf(d, "event"), own = weekday(d.date);
+  const now = repeatOf(d, "event"), days = weekdaysOf(d);
   return (
     <>
-      <Modes label="Repeat" all={REPEATS.event.map((r) => [r, REPEAT_NAMES[r]])} now={now} pick={(repeat) => repeat !== now && set({ repeat, weekdays: [own] })} />
+      <Modes label="Repeat" all={REPEATS.event.map((r) => [r, REPEAT_NAMES[r]])} now={now} pick={(repeat) => repeat !== now && set({ repeat, weekdays: [] })} />
       {/* The first day tapped makes it weekly, the last one switched off ends that. */}
-      <Seven on={(i) => now === "week" && d.weekdays.includes(i)} tap={(i) => { const weekdays = now === "week" ? flip(d.weekdays, i) : [i]; set(weekdays.length ? { repeat: "week", weekdays } : { repeat: "", weekdays: [own] }); }} />
+      <Seven on={(i) => now === "week" && days.includes(i)} tap={(i) => { const weekdays = now === "week" ? flip(days, i) : [i]; set(weekdays.length ? { repeat: "week", weekdays } : { repeat: "", weekdays: [] }); }} />
     </>
   );
 }

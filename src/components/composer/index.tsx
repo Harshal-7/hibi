@@ -12,8 +12,9 @@ import { NavIcon, type NavPage } from "../nav-icons";
 import { Veil } from "../sheet";
 import { Card } from "./card";
 import { ByTray, DayTray } from "./days";
+import { bringBack, type Kept } from "./kept";
 import { Face, named } from "./parts";
-import { read, setBy, slotsOf, withoutWords, type Said, type Slot } from "./read";
+import { put, read, type Said, type Slot } from "./read";
 import { steer } from "./steer";
 import { isOff, SWITCHES, TRAYS, wentTo, type TrayName } from "./tools";
 import { CountTray, GoalTray, LookTray, OftenTray, RepeatTray, StepsTray, TimeTray } from "./trays";
@@ -21,13 +22,12 @@ import { CountTray, GoalTray, LookTray, OftenTray, RepeatTray, StepsTray, TimeTr
 /** Each kind has the icon of its page. */
 const KINDS: [FormKind, NavPage][] = [["todo", "To-dos"], ["event", "Calendar"], ["habit", "Habits"], ["goal", "Goals"]];
 
-/** What was typed for a new thing when its form was put away with a tap outside or Escape. It is there again the next time, that day. */
-let left: { kind: FormKind; today: string; own: Draft; hand: Slot[]; plain: string[] } | null = null;
+let left: Kept | null = null;
 
 /** Adds or changes anything. You change the thing itself: it is a card, its parts lie below, and one small tray is open at a time. */
 export function Composer({ kind, id, pre, onClose }: { kind: FormKind; id?: string; pre?: Prefill; onClose: () => void }) {
   const app = useApp(), { p, today } = app, trayId = useId(), name = useRef<HTMLTextAreaElement>(null);
-  const [old] = useState(() => (id ? findRow(p, kind, id) : null)), [back] = useState(() => (!old && !pre?.title && left?.kind === kind && left.today === today ? left : null));
+  const [old] = useState(() => (id ? findRow(p, kind, id) : null)), [back] = useState(() => (old ? null : bringBack(left, kind, today, pre)));
   const [own, setOwn] = useState<Draft>(() => back?.own ?? draftOf(kind, today, old, pre)), [hand, setHand] = useState<Slot[]>(back?.hand ?? []), [plain, setPlain] = useState<string[]>(back?.plain ?? []), [typing, setTyping] = useState(false);
   const [tray, setTray] = useState<TrayName>(own.kind === "event" && own.repeat === "week" ? "repeat" : TRAYS[kind][0][0]), [error, setError] = useState(""), [tapped, setTapped] = useState(false);
 
@@ -41,11 +41,10 @@ export function Composer({ kind, id, pre, onClose }: { kind: FormKind; id?: stri
   }, [typing, own.title]);
   const type = (title: string) => { setOwn({ ...own, title }); setPlain(plain.filter((x) => title.includes(x))); setTyping(true); setError(""); };
   const keep = (w: Said) => setPlain([...plain, own.title.slice(w.from, w.to)]);
-  /** Something set by hand. Words that said it leave the name, and what else they said stays. */
+  /** Something set by hand. */
   const set = (x: Partial<Draft>) => {
-    const gone = words.filter((w) => slotsOf(w.set).some((s) => slotsOf(x).includes(s))), said = setBy(gone);
-    setOwn((was) => ({ ...was, ...said, ...x, title: gone.length ? withoutWords(was.title, gone) : was.title }));
-    setHand([...new Set([...hand, ...slotsOf({ ...said, ...x })])]);
+    setOwn((was) => put(was, words, x).d);
+    setHand([...new Set([...hand, ...put(own, words, x).slots])]);
     setError("");
   };
 
@@ -60,13 +59,13 @@ export function Composer({ kind, id, pre, onClose }: { kind: FormKind; id?: stri
   useEffect(() => startInName(), []);
 
   const finish = () => { if (!old) left = null; onClose(); };
-  const putAway = () => { if (!old) left = own.title.trim() || own.steps.some((s) => s.t.trim()) ? { kind, today, own, hand, plain } : null; onClose(); };
+  const putAway = () => { if (!old) left = own.title.trim() || own.steps.some((s) => s.t.trim()) ? { kind, today, own, hand, plain, pre: back?.pre ?? pre ?? {} } : null; onClose(); };
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     const now = understand(false), done = { ...now.d, title: now.name }, id = newId(), changes = changesOf(done, p, today, old, id);
     if ("error" in changes) {
       setError(changes.error);
-      if (done.title.trim()) setTray(d.kind === "habit" ? "often" : "repeat"); else name.current?.focus();
+      if (done.title.trim()) setTray("often"); else name.current?.focus();
       return;
     }
     app.change(changes);

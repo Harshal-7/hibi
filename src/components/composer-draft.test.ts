@@ -23,7 +23,15 @@ describe("the add form", () => {
   it("asks for what is missing", () => {
     expect(save("todo", { title: "  " })).toHaveProperty("error");
     expect(save("habit", { on: [] })).toHaveProperty("error");
-    expect(save("event", { repeat: "week", weekdays: [] })).toHaveProperty("error");
+  });
+  it("repeats a weekly event on the weekday of its day, until others are picked", () => {
+    const days = (x: Prefill) => save("event", { repeat: "week", ...x })[0];
+    expect(partsOf(fill("event", { repeat: "week", date: "2027-01-22" }), TODAY)[0].text).toBe("Every Fri");
+    expect(days({})).toMatchObject({ row: { days: [2] } });
+    expect(days({ date: "2027-01-22" })).toMatchObject({ row: { date: "2027-01-22", days: [4] } });
+    expect(days({ date: "2027-01-22", weekdays: [3, 0] })).toMatchObject({ row: { days: [0, 3] } });
+    const old = { kind: "event", row: event({ date: TODAY }) } as const;
+    expect(changesOf({ ...draftOf("event", TODAY, old), date: "2027-01-23", repeat: "week" }, planner(), TODAY, old, "x")).toMatchObject([{ row: { days: [5] } }]);
   });
   it("drops what another kind had chosen", () => {
     expect(save("event", { repeat: "month" })[0]).toMatchObject({ row: { repeat: "" } });

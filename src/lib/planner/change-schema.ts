@@ -22,7 +22,7 @@ const rows = {
   goal: z.object({ ...tiled, name: text, by: day.nullable(), note: words.max(60), steps: z.array(z.object({ t: text, k: z.boolean() })).max(50), priv: z.boolean(), sort }),
   rare: z.object({ ...tiled, name: text, every: z.number().int().min(1).max(3650).nullable(), sort }),
   flow: z.object({ ...tiled, name: text, way: z.enum(["in", "out"]), monthly: z.array(z.object({ from: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), amount: amount.min(0) })).max(240), sort }),
-  payment: z.object({ id, flowId: id, date: day, amount: amount.min(1), note: words.max(120) }),
+  payment: z.object({ id, flowId: id, date: day, amount: amount.min(1), note: words.max(200) }),
   pin: z.object({ id, kind: z.enum(["photo", "drawing", "note"]), picture: z.string().min(1).max(64).nullable(), text: words.max(200), tile: z.enum(TONES), goalId: id.nullable(), x: z.number().int().min(-200).max(1200), y: z.number().int().min(-200).max(20_000), size: z.number().int().min(40).max(1000), turn: z.number().int().min(-45).max(45), sort }),
 };
 

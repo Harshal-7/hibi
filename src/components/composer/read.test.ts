@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { TODAY } from "@/lib/planner/testing";
 
-import { draftOf, type Draft, type FormKind } from "../composer-draft";
+import { draftOf, weekdaysOf, type Draft, type FormKind } from "../composer-draft";
 import { read, setBy, type Slot } from "./read";
 
 // TODAY is Wednesday, 20 January 2027.
@@ -58,6 +58,12 @@ describe("words that count by themselves", () => {
     const inbox = { ...draftOf("todo", TODAY, null), when: "inbox" } as const;
     expect(read("Gym 6pm", { d: inbox, today: TODAY }).d).toMatchObject({ when: "date", date: TODAY, min: 1080 });
     expect(read("Gym", { d: inbox, today: TODAY }).d).toEqual(inbox);
+  });
+  it.each([
+    ["Piano friday 5pm every week", "2027-01-22", [4]], ["Gym weekly on Friday", "2027-01-22", [4]], ["Class tomorrow, weekly", "2027-01-21", [3]], ["Piano every week", TODAY, [2]], ["Piano every Friday 5pm", TODAY, [4]],
+  ])("repeats on the day that was said: %s", (text, date, days) => {
+    const { d } = read(text, { d: draftOf("event", TODAY, null), today: TODAY });
+    expect([d.repeat, d.date, weekdaysOf(d)]).toEqual(["week", date, days]);
   });
   it("lets a word say something once", () => expect(understood("todo", "Friday, call Meera tomorrow")).toEqual(["Friday, call Meera", { date: "2027-01-21" }]));
 });

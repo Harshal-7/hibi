@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { changeSchema } from "./change-schema";
 import { applyAll } from "./changes";
 import { byNowBefore, byDay, firstMonth, fixedFrom, fixedIn, fullness, monthOf, placeFor, readAmount, readSpend, restoreFlow, rupees, shortRupees } from "./money";
 import { flow, payment, planner, TODAY } from "./testing";
@@ -17,6 +18,11 @@ const p = planner({
 describe("rupees", () => {
   it("are grouped the Indian way", () => expect([rupees(900), rupees(18_000), rupees(120_000), rupees(12_345_678)]).toEqual(["₹900", "₹18,000", "₹1,20,000", "₹1,23,45,678"]));
   it("get short when they are long", () => expect([99_999, 120_000, 1_234_567, 10_000_000, 123_456_789].map(shortRupees)).toEqual(["₹99,999", "₹1.2\u00a0lakh", "₹12.3\u00a0lakh", "₹1\u00a0crore", "₹12.3\u00a0crore"]));
+});
+
+it("saves whatever fits in the line", () => {
+  const { amount, note, date } = readSpend(`${"Lunch with everyone ".repeat(10).slice(0, 195)} 240`, p, TODAY);
+  expect([amount, note.length > 120, changeSchema.safeParse({ do: "payment", row: payment({ amount: amount!, note, date }) }).success]).toEqual([240, true, true]);
 });
 
 describe("a month", () => {
