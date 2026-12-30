@@ -130,16 +130,20 @@ export async function saveChanges(db: Db, changes: Change[]): Promise<void> {
   });
 }
 
+/** Writes down that a weekly copy was made. */
+export const noteCopy = (db: Db, lastBackup: Day): Promise<void> => db.transaction(async (tx) => { await tx.update(profile).set({ data: { ...(await loadProfile(tx, Date.now(), true)), lastBackup } }).where(eq(profile.id, 1)); });
+
 /** There is nothing in it but the profile. */
 export const isEmpty = ({ profile: _, ...rest }: Planner) => Object.values(rest).every((x) => !Object.keys(x).length);
-/** Fills an empty planner from a backup file. One with things in it is never touched. */
-export async function restorePlanner(db: Db, file: unknown): Promise<number> {
-  const { startedOn, changes, photos } = changesFromBackup(file), now = await loadPlanner(db);
+/** Fills an empty planner from a backup file. One with things in it is never touched. `beside` reads a photo that lies beside the file. */
+export async function restorePlanner(db: Db, file: unknown, beside: (id: string) => Buffer | null = () => null): Promise<number> {
+  const { startedOn, changes, photos, apart } = changesFromBackup(file), now = await loadPlanner(db), apartNow = apart.map((id) => ({ id, bytes: beside(id) })), missing = apartNow.filter((x) => !x.bytes).length;
+  if (missing) throw new Error(`${missing} of ${apart.length} photos aren’t beside the file, in a folder “photos”. Nothing was changed.`);
   if (!isEmpty(now)) throw new Error("The planner already has things in it. Nothing was changed.");
   await db.transaction(async (tx) => {
     for (const c of changes) await save(tx, c);
-    for (const { id, data } of photos) {
-      const bytes = Buffer.from(data, "base64"), type = photoType(bytes);
+    for (const { id, bytes } of [...photos.map(({ id, data }) => ({ id, bytes: Buffer.from(data, "base64") })), ...apartNow]) {
+      const type = bytes && photoType(bytes);
       if (!type) throw new Error("A photo in the file isn’t one. Nothing was changed.");
       await savePhoto(tx, { id, type, data: bytes });
     }

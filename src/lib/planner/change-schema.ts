@@ -13,14 +13,14 @@ const weekdays = z.array(z.number().int().min(0).max(6)).max(7);
 const tiled = { id, tile: z.enum(TONES), icon: z.enum([...MARKS, ...MORE_MARKS]) };
 /** Words. A pasted name can hold characters that can't be saved or seen. */
 const words = z.string().overwrite((s) => s.replace(/\p{Cc}/gu, " ")).trim(), text = words.min(1).max(200);
-const sort = z.number().int(), amount = z.number().int().max(MOST), night = z.number().int().min(-720).max(1439).nullable();
+const far = z.number().min(0.1).max(100), sort = z.number().int(), amount = z.number().int().max(MOST), night = z.number().int().min(-720).max(1439).nullable();
 
 const rows = {
   todo: z.object({ ...tiled, title: text, date: day.nullable(), list: z.enum(["inbox", "someday"]), min: minute.nullable(), repeat: z.enum(["", "day", "week", "month"]), anchor: day.nullable(), main: z.boolean(), movedFrom: day.nullable(), goalId: id.nullable(), doneOn: day.nullable(), nextId: id.nullable() }),
   event: z.object({ ...tiled, title: text, date: day, min: minute.nullable(), len: z.number().int().min(5).max(1440), repeat: z.enum(["", "week", "year"]), days: weekdays, birthday: z.boolean(), goalId: id.nullable() }),
   habit: z.object({ ...tiled, name: text, pattern: z.enum(["days", "times"]), on: weekdays, times: z.number().int().min(1).max(7), type: z.enum(["yes", "count", "mins"]), target: z.number().int().min(1).max(1e6), unit: words.max(24), min: minute.nullable(), goalId: id.nullable(), startOn: day, sort }),
   goal: z.object({ ...tiled, name: text, by: day.nullable(), note: words.max(60), steps: z.array(z.object({ t: text, k: z.boolean() })).max(50), priv: z.boolean(), sort }),
-  rare: z.object({ ...tiled, name: text, every: z.number().int().min(1).max(3650).nullable(), sort }),
+  rare: z.object({ ...tiled, name: text, every: z.number().int().min(1).max(3650).nullable(), sort, plant: sort.nullable().default(null) }),
   flow: z.object({ ...tiled, name: text, way: z.enum(["in", "out"]), monthly: z.array(z.object({ from: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), amount: amount.min(0) })).max(240), sort }),
   payment: z.object({ id, flowId: id, date: day, amount: amount.min(1), note: words.max(200) }),
   pin: z.object({ id, kind: z.enum(["photo", "drawing", "note"]), picture: z.string().min(1).max(64).nullable(), text: words.max(200), tile: z.enum(TONES), goalId: id.nullable(), x: z.number().int().min(-200).max(1200), y: z.number().int().min(-200).max(20_000), size: z.number().int().min(40).max(1000), turn: z.number().int().min(-45).max(45), sort }),
@@ -41,7 +41,7 @@ export const changeSchema: z.ZodType<Change> = z.discriminatedUnion("do", [
   z.object({ do: z.literal("order"), habits: z.array(id).max(200) }),
   z.object({ do: z.literal("shown"), habits: z.array(id).max(200) }),
   z.object({ do: z.literal("night"), date: day, bed: night, up: night }),
-  z.object({ do: z.literal("walk"), habitId: id.nullable(), km: z.number().min(0.1).max(100) }),
+  z.object({ do: z.literal("walk"), habitId: id.nullable(), km: far, from: day.optional(), before: z.array(z.object({ to: day, km: far })).max(400).optional() }),
   z.object({ do: z.literal("rare"), row: rows.rare }),
   z.object({ do: z.literal("did"), rareId: id, date: day, on: z.boolean() }),
   z.object({ do: z.literal("flow"), row: rows.flow }),

@@ -28,7 +28,7 @@ export function BoardTile() {
       <Wall light={light}>
         {box ? (
           <span className="b-board" style={{ "--w": box.w, "--h": box.h } as React.CSSProperties}>
-            {p.pins.map((pin, i) => boxOf(pin).y < box.y + box.h && <span key={pin.id} className="b-pin" style={placed({ ...pin, x: pin.x - box.x, y: pin.y - box.y }, i)}><Paper pin={pin} priv={!!goalOf(p, pin)?.priv} done={cameTrue(goalOf(p, pin))} /></span>)}
+            {p.pins.map((pin, i) => boxOf(pin).y < box.y + box.h && <span key={pin.id} className="b-pin" style={placed({ ...pin, x: pin.x - box.x, y: pin.y - box.y }, i)}><Paper small pin={pin} priv={!!goalOf(p, pin)?.priv} done={cameTrue(goalOf(p, pin))} /></span>)}
           </span>
         ) : <span className="b-blank" />}
       </Wall>

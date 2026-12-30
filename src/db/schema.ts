@@ -77,7 +77,7 @@ export const profile = pgTable("profile", { id: integer().primaryKey().default(1
 export const nights = pgTable("nights", { date: day().primaryKey(), bed: smallint(), up: smallint(), updatedAt: updatedAt() });
 
 /** Things done once in a while, and the days they were done. */
-export const rares = pgTable("rares", { ...tiled(), name: text().notNull(), every: smallint(), sort: bigint({ mode: "number" }).notNull() });
+export const rares = pgTable("rares", { ...tiled(), name: text().notNull(), every: smallint(), sort: bigint({ mode: "number" }).notNull(), plant: bigint({ mode: "number" }) });
 export const rareDays = pgTable("rare_days", { rareId: text().notNull(), date: day().notNull() }, (t) => [primaryKey({ columns: [t.rareId, t.date] })]);
 
 /** Where money comes from and goes to, and each payment. Amounts are whole rupees. */
@@ -101,7 +101,8 @@ export const pins = pgTable("pins", {
   updatedAt: updatedAt(),
 });
 const bytes = customType<{ data: Buffer }>({ dataType: () => "bytea" });
-export const photos = pgTable("photos", { id: text().primaryKey(), type: text().notNull(), data: bytes().notNull(), createdAt: createdAt() });
+/** `small`: a copy for where it is shown small. Photos from before there was one have none. */
+export const photos = pgTable("photos", { id: text().primaryKey(), type: text().notNull(), data: bytes().notNull(), small: bytes(), createdAt: createdAt() });
 
 /** Signed-in devices. The cookie's id is kept only as a hash. */
 export const authSessions = pgTable("auth_sessions", {

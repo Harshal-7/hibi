@@ -62,7 +62,7 @@ export function Wall({ light, children }: { light: Light; children?: React.React
 
 // ---------- What hangs on it ----------
 /** A photo: the one in this browser while it is on its way, or the one the server keeps. One that another device is still sending is asked for again. */
-function Photo({ id }: { id: string }) {
+function Photo({ id, small }: { id: string; small?: boolean }) {
   const fresh = useFresh(id), [tries, setTries] = useState(0), [gone, setGone] = useState(false), ref = useRef<HTMLImageElement>(null);
   // It can fail before React is there to hear it.
   useEffect(() => { const el = ref.current; if (el?.complete && !el.naturalWidth) el.dispatchEvent(new Event("error")); }, []);
@@ -74,9 +74,9 @@ function Photo({ id }: { id: string }) {
   if (gone && !fresh) return <span className="b-none"><Icon name="image" />Not here yet</span>;
   return (
     <>
-      {/* It is small already, and private: it goes through no image service. */}
+      {/* It is light already, and private: it goes through no image service. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={ref} src={fresh?.url ?? `/api/photos/${id}${tries ? `?${tries}` : ""}`} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setGone(true)} />
+      <img ref={ref} src={fresh?.url ?? `/api/photos/${id}?${small ? "small&" : ""}${tries || ""}`.replace(/[?&]$/, "")} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setGone(true)} />
       {fresh?.state === "waiting" && <i className="b-wait" title="Not saved yet. Trying again."><Icon name="hourglass" weight={2.4} /></i>}
     </>
   );
@@ -84,12 +84,12 @@ function Photo({ id }: { id: string }) {
 
 type Sheet = Pick<Pin, "id" | "kind" | "picture" | "text" | "tile">;
 /** A print held by tape, or a note held by a pin, with a star when every step to it is `done`. `words` stands in for its words: a field to write them in, which hides itself. */
-export function Paper({ pin, priv, done, words }: { pin: Sheet; priv: boolean; done?: boolean; words?: React.ReactNode }) {
+export function Paper({ pin, priv, done, words, small }: { pin: Sheet; priv: boolean; done?: boolean; words?: React.ReactNode; /** Shown small: a small copy of a photo will do. */ small?: boolean }) {
   const hide = priv ? "priv" : "", star = done && <i className="b-star"><Icon name="star" fill="currentColor" /></i>;
   if (pin.kind === "note") return <span className={`b-paper b-note ${pin.tile}`}><span className={words ? "" : hide} style={{ "--letters": `${lettersFor(pin.text).size}cqw` } as React.CSSProperties}>{words ?? pin.text}</span><i className="b-push" />{star}</span>;
   return (
     <span className={`b-paper ${pin.tile}`}>
-      <span className="b-pic" style={{ aspectRatio: 1 / shapeOf(pin) }}><span className={hide}>{pin.kind === "drawing" ? <Art name={drawingOf(pin.picture)} /> : <Photo id={pin.picture ?? ""} />}</span></span>
+      <span className="b-pic" style={{ aspectRatio: 1 / shapeOf(pin) }}><span className={hide}>{pin.kind === "drawing" ? <Art name={drawingOf(pin.picture)} /> : <Photo id={pin.picture ?? ""} small={small} />}</span></span>
       {(words || pin.text) && <span className={words ? "b-under" : `b-under ${hide}`}>{words ?? pin.text}</span>}
       <i className="b-tape" style={{ rotate: `${(pin.id.charCodeAt(pin.id.length - 1) % 9) - 4}deg` }} />
       {star}

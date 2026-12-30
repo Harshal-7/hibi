@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { shortDay } from "@/lib/day";
+import { copyText } from "@/lib/planner/backup-text";
 import { did, due, inList } from "@/lib/planner/rules";
 import type { Tone } from "@/lib/planner/types";
 
@@ -36,7 +37,7 @@ function Line({ icon, tile, name, sub, problem, end = <Icon name="chevron-right"
 }
 
 export function MorePage({ hello }: { hello: React.ReactNode }) {
-  const { p, date, today, go, hidden, setHidden, change, lock } = useApp(), on = p.habits.filter((h) => due(p, h, today)), last = p.profile.lastDownload;
+  const { p, date, today, go, hidden, setHidden, change, lock } = useApp(), on = p.habits.filter((h) => due(p, h, today)), last = p.profile.lastDownload, copy = copyText(p.profile.lastBackup, today, p.profile.startedOn);
   const [failed, setFailed] = useState(""), [saving, start] = useTransition();
   /** On a phone these two have no tab, so they stand first here. */
   const inbox = inList(p, "inbox", today).filter((t) => !t.doneOn).length;
@@ -65,6 +66,7 @@ export function MorePage({ hello }: { hello: React.ReactNode }) {
             <Line icon="palette" tile="violet" name="Settings" sub="The look and your habits" onClick={() => go("Settings")} />
             <Line icon="eye-off" tile="slate" name={<>Hide private things<kbd className="wide">H</kbd></>} sub="Blurs what is private" end={<i className="sw" />} role="switch" aria-checked={hidden} onClick={() => setHidden(!hidden)} />
             <Line icon="download" tile="blue" name="Download everything" sub={saving ? "Getting your file…" : last ? `Downloaded ${last === today ? "today" : `on ${shortDay(last, today)}`}` : "One file with all your data"} problem={failed} end={null} disabled={saving} onClick={download} />
+            <li className={`copy ${copy.missed ? "bad" : ""}`}><Tile x={{ tile: "teal", icon: "hard-drive" }} size="sm" /><div className="txt"><b>Weekly backup</b><span>{copy.text}</span></div></li>
             <Line icon="lock" tile="night" name="Lock Hibi" sub="Opens with your passphrase" end={null} onClick={lock} />
           </ul>
         </div>

@@ -54,8 +54,10 @@ Vercel builds every push to `main`. The project needs, for Production:
 | `CRON_SECRET` | lets only Vercel start the weekly backup | any long random text |
 | `BLOB_READ_WRITE_TOKEN` | private storage for backups | a private Blob store |
 
-A backup is saved every Sunday, early morning in India, and the last 26 are kept. To bring one back into an empty
-planner: `pnpm db:restore <file>`. Preview builds have no database on purpose, so they can never touch real data.
+A backup is saved every Sunday, early morning in India, and the last 26 are kept. The More page says when the last one was
+made. In the Blob store they lie in `backups/`, and the photos of all of them once in `backups/photos/`. To bring one back
+into an empty planner: `pnpm db:restore <file>`. A weekly copy also needs its folder `photos` beside it; a file from
+"Download everything" has them inside. Preview builds have no database on purpose, so they can never touch real data.
 
 ## Checks
 

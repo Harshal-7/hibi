@@ -94,6 +94,8 @@ export type Rare = Tiled & {
   /** How many days between two times. null: Hibi learns it from the days it was done. */
   every: number | null;
   sort: number;
+  /** Which plant it is, once it was moved. Until then its place says so. */
+  plant: number | null;
 };
 
 /** Where money comes from, or where it goes. */
@@ -132,8 +134,12 @@ export type Profile = {
   /** The habits on the card on Today. null until someone chooses: then it is the first three. */
   shown: string[] | null;
   /** The habit that moves you along on the Walk page, and how far one time goes. null: the first habit with footsteps on it. */
-  walk: { habitId: string | null; km: number } | null;
+  walk: WalkSet | null;
+  /** The day of the newest weekly copy. The server writes it, with the copy. */
+  lastBackup?: Day;
 };
+/** `before`: what one time went earlier, each up to the day `to`, the oldest first. So a new distance leaves the walks before it as they were. */
+export type WalkSet = { habitId: string | null; km: number; before?: { to: Day; km: number }[] };
 
 export type Planner = {
   profile: Profile;
@@ -175,7 +181,8 @@ export type Change =
   | { do: "shown"; habits: string[] }
   /** Without a time to bed and a time up it is gone. */
   | { do: "night"; date: Day; bed: number | null; up: number | null }
-  | { do: "walk"; habitId: string | null; km: number }
+  /** `from`: the first day a new distance counts for. */
+  | ({ do: "walk"; from?: Day } & WalkSet)
   | { do: "rare"; row: Rare }
   | { do: "did"; rareId: string; date: Day; on: boolean }
   | { do: "flow"; row: Flow }

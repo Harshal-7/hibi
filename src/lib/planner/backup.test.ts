@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { backupOf, changesFromBackup, oldCopies } from "./backup";
+import { backupOf, changesFromBackup, oldCopies, oldPhotos } from "./backup";
+import { copyText } from "./backup-text";
 import { applyAll } from "./changes";
 import { event, flow, goal, habit, logs, payment, pin, planner, rare, TODAY, todo } from "./testing";
 
 describe("backups", () => {
   const full = planner({
-    profile: { ...planner().profile, look: { scene: "fort", light: "night", layout: "route", letters: "round" }, shown: ["h"], walk: { habitId: "h", km: 2.5 } },
+    profile: { ...planner().profile, look: { scene: "fort", light: "night", layout: "route", letters: "round" }, shown: ["h"], walk: { habitId: "h", km: 2.5, before: [{ to: "2027-01-10", km: 3 }] } },
     goals: [goal({})], habits: [habit({ goalId: "g" })], events: [event({ goalId: "g", repeat: "week", days: [5] })], todos: [todo({ goalId: "g" })],
     logs: { h: logs(1, 2) }, seen: { [`e@${TODAY}`]: true }, days: { [TODAY]: { closed: true, mood: 0, line: "A line" } },
     nights: { [TODAY]: { bed: -20, up: 410 } }, rares: [rare({})], did: { r: [TODAY, "2027-01-02"] }, flows: [flow({ monthly: [{ from: "2027-01", amount: 900 }] })], payments: [payment({})], pins: [pin({ goalId: "g" })],
@@ -31,6 +32,19 @@ describe("backups", () => {
   it("refuse a wrong or broken file", () => {
     expect(() => changesFromBackup({ planner: full })).toThrow();
     expect(() => changesFromBackup({ ...backupOf(full), planner: { ...full, todos: [{ id: "x" }] } })).toThrow();
+  });
+  it("say which photos lie beside them", () => {
+    expect(changesFromBackup({ ...backupOf(full), apart: ["a-10x20"] }).apart).toEqual(["a-10x20"]);
+    // It becomes a file name.
+    expect(() => changesFromBackup({ ...backupOf(full), apart: ["../secret"] })).toThrow();
+  });
+  it("keep a photo as long as the board or a copy needs it", () => expect(oldPhotos(["a", "b", "c", "d"], ["a"], [{ apart: ["b"] }, {}, { apart: ["b", "c"] }])).toEqual(["d"]));
+  it("say when the last one was, and that one was missed", () => {
+    expect(copyText(undefined, TODAY, "2027-01-15")).toEqual({ text: "Made every Sunday. The first one will show here.", missed: false });
+    expect(copyText(undefined, TODAY, "2027-01-04")).toEqual({ text: "None was made yet. One was missed.", missed: true });
+    expect(copyText(TODAY, TODAY, "2027-01-04").text).toBe("Made today. The next one is on Sunday.");
+    expect(copyText("2027-01-17", TODAY, "2027-01-04")).toEqual({ text: "Made on Sun, 17 Jan. The next one is on Sunday.", missed: false });
+    expect(copyText("2027-01-10", TODAY, "2027-01-04")).toEqual({ text: "The last one is from Sun, 10 Jan. One was missed.", missed: true });
   });
   it("keep the newest copies", () => {
     expect(oldCopies(["b/2027-01-10", "b/2026-12-27", "b/2027-01-03"], 2)).toEqual(["b/2026-12-27"]);

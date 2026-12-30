@@ -7,7 +7,7 @@ import { event, flow, goal, habit, payment, pin, planner, rare, TODAY, todo } fr
 import type { Change } from "@/lib/planner/types";
 
 import type { Db } from "./client";
-import { dropLoosePhotos, photoFiles, savePhoto } from "./photos";
+import { dropLoosePhotos, loadPhoto, photoFiles, savePhoto, saveSmall } from "./photos";
 import { isEmpty, loadPlanner, restorePlanner, saveChanges } from "./planner";
 import { profile } from "./schema";
 import { createTestDb } from "./test/test-db";
@@ -47,8 +47,9 @@ describe("saving the planner", () => {
     { do: "night", date: "2027-01-19", bed: 30, up: 400 },
     { do: "night", date: "2027-01-19", bed: null, up: null },
     { do: "walk", habitId: "h", km: 2.5 },
+    { do: "walk", habitId: "h", km: 4, from: TODAY },
     { do: "rare", row: rare({ every: null, sort: 1_800_000_000_001 }) },
-    { do: "rare", row: rare({ id: "r2", every: 90 }) },
+    { do: "rare", row: rare({ id: "r2", every: 90, plant: 3 }) },
     { do: "did", rareId: "r", date: "2027-01-03", on: true },
     { do: "did", rareId: "r", date: TODAY, on: true },
     { do: "did", rareId: "r", date: "2027-01-10", on: true },
@@ -104,6 +105,14 @@ describe("photos of the board", () => {
     await dropLoosePhotos(db, Date.now() + 8 * 864e5);
     expect(await ids()).toEqual(["shown"]);
   });
+  it("have a small copy, or stand in for it themselves", async () => {
+    const [whole, small] = [Buffer.from("whole"), Buffer.from("small")];
+    await savePhoto(db, { id: "two", type: "image/webp", data: whole });
+    expect((await loadPhoto(db, "two", true))?.data).toEqual(whole);
+    await saveSmall(db, "two", small);
+    await saveSmall(db, "none", small);
+    expect([(await loadPhoto(db, "two", true))?.data, (await loadPhoto(db, "two"))?.data, await loadPhoto(db, "none", true)]).toEqual([small, whole, undefined]);
+  });
 });
 
 it("keeps the order of things that are saved together", async () => {
@@ -113,6 +122,18 @@ it("keeps the order of things that are saved together", async () => {
 });
 
 describe("restoring a backup", () => {
+  it("takes the photos that lie beside a weekly copy, or nothing at all", async () => {
+    const other = await createTestDb(), photo = Buffer.from("RIFF0000WEBPVP8 ");
+    try {
+      const file = { ...backupOf(planner({ profile: (await loadPlanner(other.db)).profile, pins: [pin({ kind: "photo", picture: "a-1x1" })] })), apart: ["a-1x1", "b-1x1"] };
+      await expect(restorePlanner(other.db, file, (id) => (id === "a-1x1" ? photo : null))).rejects.toThrow(/1 of 2 photos/);
+      expect(isEmpty(await loadPlanner(other.db))).toBe(true);
+      await restorePlanner(other.db, file, () => photo);
+      expect((await photoFiles(other.db)).map((x) => x.id).sort()).toEqual(["a-1x1", "b-1x1"]);
+    } finally {
+      await other.drop();
+    }
+  });
   it("fills an empty planner, and never touches a full one", async () => {
     const other = await createTestDb();
     try {
