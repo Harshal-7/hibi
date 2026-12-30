@@ -10,7 +10,7 @@ const list = (w: number) => 160 + Math.max(300, Math.min(400, w * 0.36));
 function drive({ page, scene, small, box, sat, cards }: Room): Frame {
   if (small) {
     // Behind the tools of the calendar there is only sky.
-    const phone: Partial<Record<PageName, [number, number]>> = { Today: [256, 348], Calendar: [446, 568], Goals: [196, 298], Year: [140, 232], Sleep: [334, 442], Lock: [456, 0] };
+    const phone: Partial<Record<PageName, [number, number]>> = { Today: [256, 348], Work: [256, 348], Calendar: [446, 568], Goals: [196, 298], Year: [140, 232], Sleep: [334, 442], Lock: [456, 0] };
     const [t, card] = phone[page] ?? [200, 308];
     return { l: 12, t: t + sat, r: 12, b: page === "Lock" ? 30 : box.h - card - sat, min: scene.meta.phone ?? 0.57 };
   }
@@ -22,6 +22,8 @@ function drive({ page, scene, small, box, sat, cards }: Room): Frame {
     Goals: { l: 480, t: 60, r: 30, b: cards + 34 },
     More: { l: 600, t: 190, r: 30, b: 40 },
     Settings: { l: 600, t: 190, r: 30, b: 40 },
+    // The sky belongs to the kites, and the road runs above the wins.
+    Work: { l: 560, t: 150, r: 30, b: cards + 20 },
     // The moon of the night hangs over the land.
     Sleep: { l: 600, t: box.h * 0.5, r: 30, b: 40 },
     Walk: { l: 600, t: 190, r: 30, b: 40 },
@@ -76,7 +78,7 @@ function climb({ page, scene: { FOCUS }, small, box, sat, cards }: Room): Frame 
   if (small) {
     if (page === "Lock") return fill({ l: 14, t: 490, r: 14, b: 44 }, 0.34);
     if (page === "Calendar") return { l: 12, t: 200, r: 12, b: box.h - 200 - FOCUS.h * 0.57, min: 0.57 };
-    const cards: Partial<Record<PageName, number>> = { Today: 350, Goals: 296, Year: 230, Sleep: 412 }, card = (cards[page] ?? 278) + sat;
+    const cards: Partial<Record<PageName, number>> = { Today: 350, Work: 350, Goals: 296, Year: 230, Sleep: 412 }, card = (cards[page] ?? 278) + sat;
     return { l: 12, t: card - 128, r: 12, b: box.h - card + 34, min: 0.57 };
   }
   /** Sun and second fort stand right of the climb. In a wide window there is room for them. In a small one the fort stays below the streak. */
@@ -89,6 +91,7 @@ function climb({ page, scene: { FOCUS }, small, box, sat, cards }: Room): Frame 
     Goals: wide ? { l: 150, t: 40, r: 330, b: cards + 32 } : { l: 430, t: 50, r: 180, b: cards + 30 },
     More: { l: 590, t: 170, r: more, b: 130 },
     Settings: { l: 635, t: 170, r: more, b: 130 },
+    Work: { l: 560, t: 34, r: 24, b: cards - 20 },
     Sleep: { l: 635, t: box.h * 0.36, r: more, b: 30 },
     Walk: { l: 635, t: 170, r: more, b: 130 },
     "Last time": { l: 635, t: 170, r: more, b: 130 },

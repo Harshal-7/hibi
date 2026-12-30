@@ -122,3 +122,10 @@
   [data-layout=around] .main-thing{gap:12px}
   .app:has(.back) .pills{display:none}
 }
+
+/* Interviews and bills over the list: the same line as a birthday */
+.app .soon{--g3:color-mix(in srgb,var(--c) 11%,#fff)}
+@container dev (max-width:759px){
+  [data-page=Today] .two-ends{gap:8px}
+  .app[data-page=Today] .two-ends .mini{padding:0 10px}
+}

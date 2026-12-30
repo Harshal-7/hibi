@@ -123,6 +123,70 @@ export type Pin = {
   sort: number;
 };
 
+/** Someone worth a message, from the job tracker. */
+export type FollowUp = { id: string; who: string; why: string; /** The day to write. */ on: Day; done: Day | null };
+export type Interview = Tiled & {
+  who: string;
+  /** "Round 2, with the design team" */
+  round: string;
+  date: Day; min: number; len: number;
+  /** The link to the prep sheet, or "". */
+  sheet: string;
+  /** What to have ready. */
+  list: { t: string; k: boolean }[];
+  done: boolean;
+};
+/** Something that went well at work. */
+export type Win = { id: string; text: string; date: Day };
+
+export type Bill = Tiled & {
+  name: string;
+  amount: number;
+  every: "month" | "year";
+  /** The first day it was due. Later ones are counted from here, so the 31st stays the 31st after a short month. */
+  anchor: Day;
+  next: Day;
+  /** It is taken from the account by itself. */
+  auto: boolean;
+  /** The place on the river it goes to. null: the place Bills. */
+  flowId: string | null;
+  paidOn: Day | null;
+  /** The `next` its line over Today was answered for. */
+  told: Day | null;
+};
+/** Something to save for. */
+export type Target = Tiled & { name: string; has: number; needs: number; by: Day | null };
+
+/** An event from Google Calendar. Hibi only reads it. */
+export type Invite = { id: string; title: string; date: Day; /** null: all day */ min: number | null; len: number; place: string };
+export const LINKS = ["google", "michi", "tracker", "claude"] as const;
+export type LinkName = (typeof LINKS)[number];
+/** Something that fills Hibi in. Its key or address never leaves the server: this is only how it is doing. */
+export type Link = {
+  on: boolean;
+  /** When it last brought something, as an ISO time. */
+  at: string | null;
+  /** Why the last try didn't work, in words for a person. "" when all is well. */
+  problem: string;
+  /** The job tracker's numbers. */
+  numbers: { sent: number; replied: number } | null;
+};
+
+/** What is known about savings. Amounts are whole rupees. */
+export type Money = {
+  savings: number | null;
+  /** A normal month, set by hand. null: Hibi works it out. */
+  normal: number | null;
+  /** Large single payments that are left out of a normal month. */
+  leftOut: string[];
+  /** The last month ("2027-01") it was asked for whether what was left goes to the savings. */
+  asked: string | null;
+};
+export const REMINDERS = ["morning", "evening", "before", "bills"] as const;
+export type Reminder = (typeof REMINDERS)[number];
+/** `at`: the minute of the day, or for "before" how many minutes earlier. */
+export type Remind = Record<Reminder, { on: boolean; at: number }>;
+
 export type Profile = {
   name: string;
   /** The first day that counts. */
@@ -135,6 +199,10 @@ export type Profile = {
   shown: string[] | null;
   /** The habit that moves you along on the Walk page, and how far one time goes. null: the first habit with footsteps on it. */
   walk: WalkSet | null;
+  money: Money;
+  /** The most a place on the river should take in a month. */
+  limits: Record<string, number>;
+  remind: Remind;
   /** The day of the newest weekly copy. The server writes it, with the copy. */
   lastBackup?: Day;
 };
@@ -158,6 +226,14 @@ export type Planner = {
   flows: Flow[];
   payments: Payment[];
   pins: Pin[];
+  follows: FollowUp[];
+  interviews: Interview[];
+  wins: Win[];
+  bills: Bill[];
+  targets: Target[];
+  /** Written by the server alone, as is what a link says about itself. */
+  invites: Invite[];
+  links: Partial<Record<LinkName, Link>>;
 };
 
 /** Something as it was saved before it had these. */
@@ -169,7 +245,7 @@ export type Change =
   | { do: "event"; row: PlannerEvent }
   | { do: "habit"; row: Habit }
   | { do: "goal"; row: Goal }
-  | { do: "remove"; kind: "todo" | "event" | "habit" | "goal" | "rare" | "flow" | "payment" | "pin"; id: string }
+  | { do: "remove"; kind: "todo" | "event" | "habit" | "goal" | "rare" | "flow" | "payment" | "pin" | "follow" | "interview" | "win" | "bill" | "target"; id: string }
   | { do: "log"; habitId: string; date: Day; amount: number; done: boolean }
   | { do: "seen"; eventId: string; date: Day; on: boolean }
   | { do: "day"; date: Day; closed: boolean; mood: number | null; line: string }
@@ -187,4 +263,15 @@ export type Change =
   | { do: "did"; rareId: string; date: Day; on: boolean }
   | { do: "flow"; row: Flow }
   | { do: "payment"; row: Payment }
-  | { do: "pin"; row: Pin };
+  | { do: "pin"; row: Pin }
+  | { do: "follow"; row: FollowUp }
+  | { do: "interview"; row: Interview }
+  | { do: "win"; row: Win }
+  | { do: "bill"; row: Bill }
+  | { do: "target"; row: Target }
+  | ({ do: "money" } & Partial<Money>)
+  /** null: no limit for this place. */
+  | { do: "limit"; flowId: string; amount: number | null }
+  | ({ do: "remind" } & Partial<Remind>)
+  /** Pauses a link, or starts it again. Connecting one goes through the server: it needs a key. */
+  | { do: "link"; name: LinkName; on: boolean };

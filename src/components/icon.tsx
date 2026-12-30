@@ -23,9 +23,9 @@ export function Icon({ name, weight = 2, fill = "none" }: { name: IconName; weig
 export const MarkIcon = ({ mark }: { mark: Mark }) => (mark === "あ" ? <b lang="ja">あ</b> : <Icon name={mark} />);
 
 /** The coloured square in front of everything. */
-export function Tile({ x, size = "" }: { x: { tile: Tone; icon: Mark | IconName }; size?: "" | "xs" | "sm" | "lg" }) {
+export function Tile({ x, size = "", hollow }: { x: { tile: Tone; icon: Mark | IconName }; size?: "" | "xs" | "sm" | "lg"; /** It belongs to someone else, and is only read here. */ hollow?: boolean }) {
   return (
-    <span className={`tile ${x.tile} ${size}`} aria-hidden>
+    <span className={`tile ${x.tile} ${size}${hollow ? " hollow" : ""}`} aria-hidden>
       {x.icon === "あ" ? <b lang="ja">あ</b> : <Icon name={x.icon as IconName} />}
     </span>
   );

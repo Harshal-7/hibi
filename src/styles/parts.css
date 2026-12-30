@@ -162,3 +162,41 @@
   :is(.ed,.mini,button.streak)::before{content:"";position:absolute;inset:-4px}
   .hello button.year::before{inset:-6px}
 }
+
+/* Pages in parts */
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,auto);justify-content:stretch;gap:2px;padding:4px;border-radius:17px;background:var(--wash)}
+.app .tabs button{height:44px;padding:0 6px;border-radius:13px;font-size:16px;font-weight:650;color:var(--muted);white-space:nowrap;transition:background .15s}
+.app .tabs [aria-pressed=true]{background:var(--sel);color:var(--sel-ink)}
+@media (hover:hover){.app .tabs button:hover:not([aria-pressed=true]){color:var(--ink);background:var(--wash)}}
+.app .tabs button:active{scale:.97}
+.app .tabs :focus-visible{outline-offset:1px}
+.two-ends{display:flex;align-items:center;gap:10px}
+.row.still{cursor:default}
+.app .mini{display:inline-flex;align-items:center;gap:8px}
+.app .after{padding:6px 0 4px;color:var(--muted);font-size:16px;text-wrap:pretty}
+.app .quiet{margin-top:18px;color:var(--muted);font-size:16px;text-wrap:pretty}
+.app .other{margin-top:12px}
+.other .i{width:17px;height:17px}
+
+/* What comes from Google is only read here, so it is a frame and not a filled shape. */
+.tile.hollow{background:color-mix(in srgb,var(--c) 7%,var(--card));color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.app[data-time=night] .tile.hollow{color:#c9d5ff;box-shadow:inset 0 0 0 2px #c9d5ff;background:none}
+.app .chip.gc{background:none;box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--c) 75%,transparent)}
+.app .ev.gc{background:#fff;box-shadow:inset 0 0 0 1.8px var(--c)}
+.app[data-time=night] .ev.gc{background:#1f2660;box-shadow:inset 0 0 0 1.8px #a9bdff}
+.app .few .gc{background:none;box-shadow:inset 0 0 0 1.6px var(--c)}
+.row.invite{cursor:default}
+
+
+/* The first step of an empty page */
+.start{padding:16px 0 4px}
+.start>.tile{margin-bottom:12px}
+.start>b{display:block;font:var(--dw) 21px/1.25 var(--display);letter-spacing:var(--ds);text-wrap:balance}
+.app .start p{margin-top:6px;color:var(--muted);font-size:16.5px;line-height:1.45;text-wrap:pretty}
+.app .start .new{margin-top:14px;padding:0 18px}
+.tick[data-on]{background:var(--accent)!important;box-shadow:none}.tick[data-on] .i{transform:none}
+@container dev (max-width:759px){
+  .app .tabs button{height:46px}
+  .top .tabs{--wash:var(--g2);--muted:var(--g-muted);--ink:var(--g-ink);position:relative;z-index:2;pointer-events:auto;box-shadow:0 8px 24px -14px rgba(16,12,48,.5)}
+  .top>.tabs,.top>.thin>.tabs{margin:0 -8px 12px}
+}

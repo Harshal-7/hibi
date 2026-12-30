@@ -80,8 +80,8 @@ export class Store {
   }
 
   /** Picks up what another device saved, unless something here is still on its way. */
-  async refresh() {
-    if (Date.now() - this.loadedAt < STALE_MS || this.read().length) return;
+  async refresh(now = false) {
+    if ((!now && Date.now() - this.loadedAt < STALE_MS) || this.read().length) return;
     const before = this.version;
     this.loadedAt = Date.now();
     try {

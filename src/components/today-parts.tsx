@@ -1,12 +1,19 @@
 "use client";
 
-import { addDays, dayName, many, monthName, shortDay, yearOf } from "@/lib/day";
-import { birthdays, dayStreak, goalFacts, habitsOnToday, isPrivate, partOf, patternText, todayList, toggleItem, whose, type Item } from "@/lib/planner/rules";
+import { addDays, dayName, daysBetween, many, monthName, shortClock, shortDay, yearOf } from "@/lib/day";
+import { leaveLine } from "@/lib/dom";
+import { payBill, soonBill } from "@/lib/planner/bills";
+import { rupees } from "@/lib/planner/money";
+import { birthdays, counted, dayStreak, goalFacts, habitsOnToday, isPrivate, partOf, patternText, todayList, toggleItem, whose, type Item } from "@/lib/planner/rules";
+import { coming, isReady, readyOf } from "@/lib/planner/work";
 
 import { newId, spoken, useApp, type View, type Words } from "./app-context";
 import { Arrows, DayLetters, Dots, goalWhen, Left, lowerFirst, Nothing, Priv, Run, Tick, Way } from "./bits";
+import { BillForm } from "./bill-form";
 import { Icon, Tile } from "./icon";
+import { InterviewSheet, InviteSheet } from "./interview";
 import { LastTimeToday } from "./last-time";
+import { MonthEnd } from "./money-pages";
 import { PostcardToday } from "./postcards";
 import { SleepToday } from "./sleep";
 
@@ -14,8 +21,8 @@ import { SleepToday } from "./sleep";
 
 /** The day on show: everything on it in order, and the one main thing. `empty` when closing it is all there is to do. */
 export function useDay() {
-  const { p, date, today } = useApp(), items = todayList(p, date, today), main = items.find((x) => x.main);
-  return { items, main, rest: items.filter((x) => x !== main), done: items.filter((x) => x.done).length, empty: nothingOn(items) };
+  const { p, date, today } = useApp(), items = todayList(p, date, today), main = items.find((x) => x.main), ticks = counted(items);
+  return { items, main, rest: items.filter((x) => x !== main), done: ticks.filter((x) => x.done).length, total: ticks.length, empty: nothingOn(items) };
 }
 const nothingOn = (items: Item[]) => items.every((x) => x.kind === "close");
 /** Ticks something, or says why it can't be ticked yet. */
@@ -24,23 +31,48 @@ export function useToggle() {
   return (x: Item) => {
     if (x.kind === "close" && !x.done) return app.closeDay();
     if (app.date > app.today && x.kind !== "todo") return app.toast(`${dayName(app.date)} isn’t here yet.`);
-    app.tick(x.id, toggleItem(app.p, x, app.date, app.today, newId));
+    const changes = toggleItem(app.p, x, app.date, app.today, newId), old = x.kind === "bill" && !x.done && app.p.bills.find((b) => b.id === x.id);
+    app.tick(x.id, changes);
+    if (old) app.toast(`Paid: ${x.title}. It’s on the river too.`, payBill(app.p, old, app.date).undo);
   };
 }
 /** The name on a row. A tap opens it to change, and only the circle ticks. "Close the day" opens its own sheet, also to change its line later. */
 export function Name({ x }: { x: Item }) {
-  const { open, closeDay } = useApp();
-  return <button type="button" className="nm2 whole" aria-haspopup="dialog" onClick={() => (x.kind === "close" ? closeDay() : open({ kind: x.kind === "birthday" ? "event" : x.kind, id: x.id }))}><Priv on={x.priv}>{x.title}</Priv></button>;
+  const openItem = useOpen();
+  return <button type="button" className="nm2 whole" aria-haspopup={x.kind === "follow" ? undefined : "dialog"} onClick={() => openItem(x)}><Priv on={x.priv && x.kind !== "follow"}>{x.title}</Priv></button>;
 }
-export const Facts = ({ x }: { x: Item }) => <span>{x.at && <time>{x.at}</time>}<i><Priv as="i" on={x.priv}>{x.meta}</Priv></i></span>;
+/** Opens whatever stands on a day, each in its own form. The people to write to are on Work. */
+export function useOpen() {
+  const { open, show, go, closeDay } = useApp();
+  return (x: Item) => {
+    if (x.kind === "close") return closeDay();
+    if (x.kind === "follow") return go("Work");
+    if (x.kind === "interview") return show((close) => <InterviewSheet id={x.id} onClose={close} />);
+    if (x.kind === "invite") return show((close) => <InviteSheet id={x.id} onClose={close} />);
+    if (x.kind === "bill") return show((close) => <BillForm id={x.id} onClose={close} />);
+    open({ kind: x.kind === "birthday" ? "event" : x.kind, id: x.id });
+  };
+}
+export const Facts = ({ x }: { x: Item }) => (
+  <span>{x.at && <time>{x.at}</time>}{x.kind === "bill" ? <><i>{x.done ? "Paid" : "Bill"}</i><Priv as="i">{x.meta}</Priv></> : <i><Priv as="i" on={x.priv && x.kind !== "interview"}>{x.meta}</Priv>{x.kind === "invite" && ", from Google"}</i>}</span>
+);
+/** The end of a row: a circle to tick. An invite has none, and the people to write to are ticked on Work. An interview opens its checklist here too. */
+export function End({ x }: { x: Item }) {
+  const app = useApp(), toggle = useToggle(), openItem = useOpen();
+  if (x.kind === "invite") return null;
+  if (x.kind === "follow") return x.done ? <span className="tick" role="img" aria-label="Done" data-on><Icon name="check" weight={3.4} /></span> : <Icon name="chevron-right" />;
+  const tick = <Tick on={x.done} label={x.kind === "bill" ? `${x.title}, paid` : spoken(app, x.title, x.priv)} onClick={() => toggle(x)} />, talk = x.kind === "interview" && !x.done ? app.p.interviews.find((y) => y.id === x.id) : undefined;
+  if (!talk) return tick;
+  return <span className="two-ends"><button type="button" className="mini" aria-label={`Prep for ${spoken(app, x.title, true)}${talk.list.length ? `, ${readyOf(talk)} of ${talk.list.length} ready` : ""}`} onClick={() => openItem(x)}>Prep{talk.list.length > 0 && ` ${readyOf(talk)}/${talk.list.length}`}</button>{tick}</span>;
+}
 
 export function Row({ x }: { x: Item }) {
-  const app = useApp(), toggle = useToggle();
+  const app = useApp();
   return (
-    <li className={`row ${x.done ? "done" : ""} ${app.just === x.id ? "just" : ""}`} data-id={x.id}>
-      <Tile x={x} />
+    <li className={`row ${x.done ? "done" : ""} ${app.just === x.id ? "just" : ""} ${x.kind}`} data-id={x.id}>
+      <Tile x={x} hollow={x.kind === "invite"} />
       <div className="txt"><Name x={x} /><Facts x={x} /></div>
-      <Tick on={x.done} label={spoken(app, x.title, x.priv)} onClick={() => toggle(x)} />
+      <End x={x} />
     </li>
   );
 }
@@ -100,7 +132,19 @@ export function Ring({ done, total }: { done: number; total: number }) {
 /** The two cards beside the day. */
 export const Cards = () => <div className="wid"><section className="glass"><HabitsWeek /></section><section className="glass"><GoalsShort /></section></div>;
 /** What there is to know today, above the list. Only the first two show (today.css). Each goes away once it is answered, and makes room. */
-export const Heads = () => <><SleepToday /><BirthdaysSoon /><PostcardToday /><LastTimeToday /></>;
+export const Heads = () => <><SleepToday /><Tomorrow /><BillSoon /><MonthEnd /><BirthdaysSoon /><PostcardToday /><LastTimeToday /></>;
+/** The day before an interview, until everything on its checklist is ticked. */
+function Tomorrow() {
+  const app = useApp(), { p, date, today, show } = app, x = date === today ? coming(p, today).find((y) => y.date === addDays(today, 1) && !isReady(y)) : undefined;
+  return x && <button type="button" className={`heads soon ${x.tile}`} onClick={() => show((close) => <InterviewSheet id={x.id} onClose={close} />)}><Icon name="briefcase" /><span><Priv as="i">{x.who}</Priv> is tomorrow at {shortClock(x.min)}</span><b>Prepare</b></button>;
+}
+/** From a week before a bill on, once. */
+function BillSoon() {
+  const { p, date, today, change } = useApp(), b = date === today ? soonBill(p, today) : undefined;
+  if (!b) return null;
+  const n = daysBetween(today, b.next);
+  return <button type="button" className={`heads soon ${b.tile}`} onClick={(e) => { leaveLine(e); change([{ do: "bill", row: { ...b, told: b.next } }]); }}><Icon name="wallet" /><span>{b.name}, <Priv as="i">{rupees(b.amount)}</Priv>, is due {n === 1 ? "tomorrow" : n === 7 ? "in a week" : `in ${n} days`}</span><b>Got it</b></button>;
+}
 /** A week before a birthday: time to plan a gift, until there is a to-do for it. */
 function BirthdaysSoon() {
   const { p, date, open } = useApp(), soon = birthdays(p, date).filter((b) => b.in === 7).map((b) => ({ id: b.event.id, who: whose(b.event.title), title: `Gift for ${whose(b.event.title)}` }));
@@ -150,8 +194,8 @@ function GoalsShort() {
 
 /** The two lines under the date: a greeting today, what to do with another day. */
 export function todayWords(app: View, hello: string, scene: { unit: string; goal: string; end: string }): Words {
-  const { p, date, today } = app, items = todayList(p, date, today), done = items.filter((x) => x.done).length, left = items.length - done;
-  if (date < today) return [`Fill in ${dayName(date)}`, nothingOn(items) ? "Nothing was planned." : left ? `${done} of ${items.length} done. Tick what you did.` : "Everything is ticked."];
+  const { p, date, today } = app, all = todayList(p, date, today), items = counted(all), done = items.filter((x) => x.done).length, left = items.length - done;
+  if (date < today) return [`Fill in ${dayName(date)}`, nothingOn(all) ? "Nothing was planned." : left ? `${done} of ${items.length} done. Tick what you did.` : "Everything is ticked."];
   if (date > today) return [`Plan ${dayName(date)}`, items.length ? `${many(items.length, "thing")} planned.` : "Nothing planned yet."];
-  return [<>{hello}{p.profile.name && <span className="nm">, {p.profile.name}</span>}</>, !left ? scene.end : nothingOn(items) ? "Nothing planned yet." : `${done} of ${items.length} done. ${many(left, scene.unit).replace(" ", "\u00a0")} ${scene.goal}.`];
+  return [<>{hello}{p.profile.name && <span className="nm">, {p.profile.name}</span>}</>, !left ? scene.end : nothingOn(all) ? "Nothing planned yet." : `${done} of ${items.length} done. ${many(left, scene.unit).replace(" ", "\u00a0")} ${scene.goal}.`];
 }

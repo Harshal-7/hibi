@@ -8,13 +8,13 @@ import { Cards, DateNav, DayList, EmptyDay, Heads, MainThing, Ring, Streak, useD
 
 /** Today with the picture all around. */
 export function TodayPage({ hello }: { hello: React.ReactNode }) {
-  const { date, today } = useApp(), { items, main, rest, done, empty } = useDay();
+  const { date, today } = useApp(), { main, rest, done, total, empty } = useDay();
   return (
     <>
       <div className="top"><DateNav /><div className="hello">{hello}<YearWord /></div></div>
       <span className="pills"><Streak /></span>
       <section className="panel glass">
-        <div className="p-head"><h2>{date === today ? "Today" : dayName(date)}</h2>{!empty && <Ring done={done} total={items.length} />}</div>
+        <div className="p-head"><h2>{date === today ? "Today" : dayName(date)}</h2>{!empty && <Ring done={done} total={total} />}</div>
         <div className="p-body">
           {main && <MainThing x={main} />}
           <Heads />

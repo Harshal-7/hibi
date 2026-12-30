@@ -6,12 +6,12 @@ import { dayOf, type Day } from "@/lib/day";
 import { readLook } from "@/lib/look";
 import { changesFromBackup } from "@/lib/planner/backup";
 import { photoType } from "@/lib/planner/board";
-import { nextProfile } from "@/lib/planner/changes";
+import { NO_MONEY, nextProfile, REMIND } from "@/lib/planner/changes";
 import type { Change, Planner, Profile } from "@/lib/planner/types";
 
 import type { Db, DbOrTx } from "./client";
 import { savePhoto } from "./photos";
-import { days, events, eventsSeen, flows, goals, habitLogs, habits, nights, payments, pins, profile, rareDays, rares, todos } from "./schema";
+import { bills, days, events, eventsSeen, flows, follows, goals, habitLogs, habits, interviews, invites, links, nights, payments, pins, profile, rareDays, rares, targets, todos, wins } from "./schema";
 
 /** The year Hibi is for starts on 1 January 2027; opened before that, it starts the day it is first opened. */
 const FIRST_DAY: Day = "2027-01-01";
@@ -23,15 +23,15 @@ function plain<T extends { createdAt: Date; updatedAt: Date }>({ createdAt: _, u
 /** `lock` keeps other devices from changing it until this one is done. */
 async function loadProfile(db: DbOrTx, now: number, lock = false): Promise<Profile> {
   const mine = db.select().from(profile).where(eq(profile.id, 1)), [row] = await (lock ? mine.for("update") : mine);
-  // Planners saved before there was a choice have no look, no list of shown habits and no walk.
-  if (row) return { ...row.data, look: readLook(row.data.look), shown: row.data.shown ?? null, walk: row.data.walk ?? null };
-  const today = dayOf(now), data: Profile = { name: "", startedOn: today < FIRST_DAY ? today : FIRST_DAY, words: {}, lastDownload: null, look: readLook(null), shown: null, walk: null };
+  // Planners saved before there was a choice don't have these.
+  if (row) return { ...row.data, money: row.data.money ?? NO_MONEY, limits: row.data.limits ?? {}, remind: row.data.remind ?? REMIND, look: readLook(row.data.look), shown: row.data.shown ?? null, walk: row.data.walk ?? null };
+  const today = dayOf(now), data: Profile = { name: "", startedOn: today < FIRST_DAY ? today : FIRST_DAY, words: {}, lastDownload: null, look: readLook(null), shown: null, walk: null, money: NO_MONEY, limits: {}, remind: REMIND };
   await db.insert(profile).values({ id: 1, data }).onConflictDoNothing();
   return data;
 }
 
 export async function loadPlanner(db: DbOrTx, now = Date.now()): Promise<Planner> {
-  const [me, t, e, seen, h, logs, g, d, n, r, did, f, money, board] = await Promise.all([
+  const [me, t, e, seen, h, logs, g, d, n, r, did, f, money, board, follow, talks, won, due, saving, google, linked] = await Promise.all([
     loadProfile(db, now),
     db.select().from(todos).orderBy(todos.createdAt, todos.id),
     db.select().from(events).orderBy(events.createdAt, events.id),
@@ -46,6 +46,13 @@ export async function loadPlanner(db: DbOrTx, now = Date.now()): Promise<Planner
     db.select().from(flows).orderBy(flows.sort),
     db.select().from(payments).orderBy(payments.createdAt, payments.id),
     db.select().from(pins).orderBy(pins.sort),
+    db.select().from(follows).orderBy(follows.createdAt, follows.id),
+    db.select().from(interviews).orderBy(interviews.createdAt, interviews.id),
+    db.select().from(wins).orderBy(wins.createdAt, wins.id),
+    db.select().from(bills).orderBy(bills.createdAt, bills.id),
+    db.select().from(targets).orderBy(targets.createdAt, targets.id),
+    db.select().from(invites).orderBy(invites.date, invites.min, invites.id),
+    db.select({ name: links.name, on: links.on, at: links.at, problem: links.problem, numbers: links.numbers }).from(links),
   ]);
   const byHabit: Planner["logs"] = {};
   for (const l of logs) (byHabit[l.habitId] ??= {})[l.date] = { amount: l.amount, done: l.done };
@@ -57,6 +64,8 @@ export async function loadPlanner(db: DbOrTx, now = Date.now()): Promise<Planner
     days: Object.fromEntries(d.map((x) => [x.date, { closed: x.closed, mood: x.mood, line: x.line }])),
     nights: Object.fromEntries(n.map((x) => [x.date, { bed: x.bed, up: x.up }])),
     rares: r.map(plain), did: byRare, flows: f.map(plain), payments: money.map(plain), pins: board.map(plain),
+    follows: follow.map(plain), interviews: talks.map(plain), wins: won.map(plain), bills: due.map(plain), targets: saving.map(plain), invites: google,
+    links: Object.fromEntries(linked.map(({ name, at, ...x }) => [name, { ...x, at: at?.toISOString() ?? null }])),
   };
 }
 
@@ -65,12 +74,12 @@ function fresh(table: PgTable): Record<string, SQL> {
   const snake = (k: string) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
   return Object.fromEntries(Object.keys(getTableColumns(table)).filter((k) => !["id", "createdAt", "updatedAt"].includes(k)).map((k) => [k, sql.raw(`excluded."${snake(k)}"`)]));
 }
-const TABLES = { todo: todos, event: events, habit: habits, goal: goals, rare: rares, flow: flows, payment: payments, pin: pins };
+const TABLES = { todo: todos, event: events, habit: habits, goal: goals, rare: rares, flow: flows, payment: payments, pin: pins, follow: follows, interview: interviews, win: wins, bill: bills, target: targets };
 
 async function save(tx: DbOrTx, c: Change): Promise<void> {
   const updatedAt = new Date();
   switch (c.do) {
-    case "todo": case "event": case "habit": case "goal": case "rare": case "flow": case "payment": case "pin": {
+    case "todo": case "event": case "habit": case "goal": case "rare": case "flow": case "payment": case "pin": case "follow": case "interview": case "win": case "bill": case "target": {
       const table = TABLES[c.do];
       // Things saved together keep their order: `now()` is the same for all of them.
       await tx.insert(table).values({ ...c.row, createdAt: sql`clock_timestamp()` }).onConflictDoUpdate({ target: table.id, set: { ...fresh(table), updatedAt } });
@@ -115,7 +124,13 @@ async function save(tx: DbOrTx, c: Change): Promise<void> {
     case "profile":
     case "look":
     case "shown":
+    case "money":
+    case "limit":
+    case "remind":
       await tx.update(profile).set({ data: nextProfile(await loadProfile(tx, Date.now(), true), c) }).where(eq(profile.id, 1));
+      return;
+    case "link":
+      await tx.update(links).set({ on: c.on, updatedAt }).where(eq(links.name, c.name));
       return;
     case "order":
       for (const [sort, id] of c.habits.entries()) await tx.update(habits).set({ sort, updatedAt }).where(eq(habits.id, id));

@@ -1,6 +1,9 @@
-import { addDays, addMonths, clock, DAY_NAMES, dayName, daysBetween, inDay, inYear, lengthText, mondayOf, shortDate, weekday, weekOf, yearOf, type Day } from "@/lib/day";
+import { addDays, addMonths, clock, DAY_NAMES, dayName, daysBetween, inDay, inYear, lengthText, many, mondayOf, shortDate, weekday, weekOf, yearOf, type Day } from "@/lib/day";
 
+import { fallsOn, payBill, unpayBill } from "./bills";
+import { rupees } from "./money";
 import type { Change, Goal, Habit, HabitLog, Mark, Planner, PlannerEvent, Todo, Tone } from "./types";
+import { followsToday } from "./work";
 
 // ---------- Streaks ----------
 /** One day of a habit: done, the week's one free miss, a miss, not a day for it, today and open, still to come. */
@@ -144,19 +147,35 @@ export function birthdays(p: Planner, today: Day): Birthday[] {
 export const whose = (title: string) => title.replace(/[’']s birthday$/i, "");
 
 // ---------- One day ----------
-export type ItemKind = "todo" | "event" | "habit" | "birthday" | "close";
+/** "follow": one row for everyone to write to on that day. "invite": from Google, only to look at. */
+export type ItemKind = "todo" | "event" | "habit" | "birthday" | "close" | "interview" | "follow" | "bill" | "invite";
 export type Item = {
   id: string; kind: ItemKind; title: string; tile: Tone; icon: Mark;
   /** Where it sits in the day. `at` is empty when it has no time of its own. */
   min: number; at: string; allDay: boolean; len: number; meta: string; done: boolean; main: boolean; priv: boolean;
 };
-const ANY_HABIT = 1290, ANY_TODO = 1140, CLOSE_AT = 1350;
+const ANY_HABIT = 1290, ANY_TODO = 1140, ANY_BILL = 1145, FOLLOWS_AT = 765, CLOSE_AT = 1350;
 export const isPrivate = (p: Planner, goalId: string | null) => !!goalId && !!p.goals.find((g) => g.id === goalId)?.priv;
 /** Morning, afternoon or evening. */
 export const partOf = (min: number) => (inDay(min) < 720 ? 0 : inDay(min) < 1020 ? 1 : 2);
 const byClock = (a: Item, b: Item) => inDay(a.min) - inDay(b.min);
 
-/** Everything on a day, in order: events, habits, to-dos and birthdays. */
+/** Interviews, people to write to, bills and what Google has on a day. Work is private: nobody else needs to see where you apply. */
+function restOn(p: Planner, d: Day, today: Day): Item[] {
+  const base = { allDay: false, done: false, main: false, priv: false }, untimed = { ...base, at: "", allDay: true };
+  const interviews = p.interviews.filter((x) => x.date === d).map((x): Item => ({ ...base, id: x.id, kind: "interview", title: x.who, tile: x.tile, icon: x.icon, min: x.min, at: clock(x.min), len: x.len, meta: "Interview", done: x.done, priv: true }));
+  const people = d === today ? followsToday(p, today) : p.follows.filter((f) => (d > today ? !f.done && f.on === d : f.done === d)), open = people.filter((f) => !f.done);
+  const follow: Item[] = people.length ? [{ ...untimed, id: "follow", kind: "follow", title: open.length ? many(open.length, "follow-up") : "Follow-ups", tile: "teal", icon: "send", min: FOLLOWS_AT, len: 15, meta: !open.length ? "All sent" : open.length > 1 ? "Worth a short message" : open[0].who, done: !open.length, priv: open.length === 1 }] : [];
+  const bills = p.bills.flatMap((b): Item[] => {
+    // One that was not paid in time stays on Today until it is.
+    const paid = b.paidOn === d && !(d === today && b.next <= today), late = d === today && b.next < today;
+    return paid || late || (d >= today && fallsOn(b, d)) ? [{ ...untimed, id: b.id, kind: "bill", title: b.name, tile: b.tile, icon: b.icon, min: ANY_BILL, len: 5, meta: rupees(b.amount), done: paid }] : [];
+  });
+  const google = p.links.google?.on ? p.invites.filter((g) => g.date === d).map((g): Item => ({ ...base, id: g.id, kind: "invite", title: g.title, tile: "blue", icon: "calendar-days", min: g.min ?? -1, at: g.min == null ? "" : clock(g.min), allDay: g.min == null, len: g.len, meta: g.min == null ? "All day" : lengthText(g.len) })) : [];
+  return [...interviews, ...follow, ...bills, ...google];
+}
+
+/** Everything on a day, in order: events, habits, to-dos, birthdays, work, bills and what Google has. */
 export function thingsOn(p: Planner, d: Day, today: Day): Item[] {
   const events = p.events.filter((e) => falls(e, d)).map((e): Item => ({
     id: e.id, kind: e.birthday ? "birthday" : "event", title: e.title, tile: e.tile, icon: e.icon, min: e.min ?? -1, at: e.min == null ? "" : clock(e.min), allDay: e.min == null,
@@ -170,15 +189,18 @@ export function thingsOn(p: Planner, d: Day, today: Day): Item[] {
     id: t.id, kind: "todo", title: t.title, tile: t.tile, icon: t.icon, min: t.min ?? ANY_TODO, at: t.min == null ? "" : clock(t.min), allDay: t.min == null, len: 30,
     meta: (d === today && fromText(t, today)) || (t.repeat ? REPEAT_TEXT[t.repeat] : p.goals.find((g) => g.id === t.goalId)?.name) || "To-do", done: !!t.doneOn, main: t.main, priv: isPrivate(p, t.goalId),
   }));
-  return [...events, ...habits, ...todos].sort(byClock);
+  return [...events, ...habits, ...todos, ...restOn(p, d, today)].sort(byClock);
 }
 
-/** What can be ticked on a day: no birthdays, and nothing that lasts all day. */
-export const ticksOn = (p: Planner, d: Day, today: Day) => thingsOn(p, d, today).filter((x) => x.kind !== "birthday" && !(x.kind === "event" && x.allDay));
-/** The Today list: what can be ticked, ending with "Close the day". A closed day hides the habits and events nobody did. */
+/** What stands on Today: no birthdays, nothing that lasts all day, and no bill that pays itself. */
+const listed = (p: Planner, x: Item) => x.kind !== "birthday" && !((x.kind === "event" || x.kind === "invite") && x.allDay) && !(x.kind === "bill" && p.bills.find((b) => b.id === x.id)?.auto);
+/** What can be ticked of these. An invite is only shown: Google keeps it. */
+export const counted = (items: Item[]) => items.filter((x) => x.kind !== "invite");
+export const ticksOn = (p: Planner, d: Day, today: Day) => counted(thingsOn(p, d, today)).filter((x) => listed(p, x));
+/** The Today list, ending with "Close the day". A closed day hides what nobody did, but for the to-dos. */
 export function todayList(p: Planner, d: Day, today: Day): Item[] {
   const closed = !!p.days[d]?.closed;
-  const xs = ticksOn(p, d, today).filter((x) => !closed || x.done || x.kind === "todo");
+  const xs = thingsOn(p, d, today).filter((x) => listed(p, x) && (!closed || x.done || x.kind === "todo" || x.kind === "invite"));
   const end: Item = { id: "close", kind: "close", title: "Close the day", tile: "night", icon: "moon-star", min: CLOSE_AT, at: clock(CLOSE_AT), allDay: false, len: 2, meta: "2 minutes", done: closed, main: false, priv: false };
   return d > today ? xs : [...xs, end].sort(byClock);
 }
@@ -190,7 +212,8 @@ export function stopsOf(items: Item[]): Item[] {
 }
 /** The stop for now: what is going on, or else what comes next. What is over is passed by, done or not. */
 export function stopAt(stops: Item[], minute: number): Item | undefined {
-  const open = stops.filter((x) => !x.done);
+  // An invite can't be ticked, so it is passed by once it is over.
+  const open = stops.filter((x) => !x.done && !(x.kind === "invite" && minute >= inDay(x.min) + x.len));
   return open.findLast((x) => !x.allDay && inDay(x.min) <= minute && minute < inDay(x.min) + x.len) ?? open.find((x) => x.allDay || x.kind === "close" || inDay(x.min) > minute) ?? open[0];
 }
 
@@ -202,6 +225,9 @@ export function toggleItem(p: Planner, x: Item, d: Day, today: Day, newId: () =>
   }
   if (x.kind === "todo") { const t = p.todos.find((y) => y.id === x.id); return t ? toggleTodo(p, t, d < today ? d : today, newId) : []; }
   if (x.kind === "close") return [{ do: "day", date: d, closed: !x.done, mood: p.days[d]?.mood ?? null, line: p.days[d]?.line ?? "" }];
+  if (x.kind === "interview") { const row = p.interviews.find((y) => y.id === x.id); return row ? [{ do: "interview", row: { ...row, done: !row.done } }] : []; }
+  if (x.kind === "bill") { const b = p.bills.find((y) => y.id === x.id); return !b ? [] : x.done ? unpayBill(b) : payBill(p, b, d).now; }
+  if (x.kind === "invite" || x.kind === "follow") return [];
   return [{ do: "seen", eventId: x.id, date: d, on: !x.done }];
 }
 export function bumpHabit(p: Planner, h: Habit, d: Day, by: number): Change {

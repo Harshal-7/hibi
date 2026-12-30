@@ -7,8 +7,9 @@ import { signOut } from "@/lib/auth/actions";
 import { dayOf, minuteOf, type Day } from "@/lib/day";
 import { fadeTo, smooth } from "@/lib/dom";
 import { helloAt, lightOf, LOOK_COOKIE, lookToCookie, type Light, type Look } from "@/lib/look";
+import { autoBills } from "@/lib/planner/bills";
 import { applyAll } from "@/lib/planner/changes";
-import { todayList } from "@/lib/planner/rules";
+import { counted, todayList } from "@/lib/planner/rules";
 import type { Change, Planner } from "@/lib/planner/types";
 import { walkNews } from "@/lib/planner/walk";
 import { Store } from "@/lib/store";
@@ -27,13 +28,13 @@ import { Icon } from "./icon";
 import { preloadLetters } from "./letters";
 import { Mark } from "./logo";
 import { LastTimeAdd, LastTimePage, lastTimeWords } from "./last-time";
-import { MoneyAdd, MoneyPage, moneyWords } from "./money";
+import { MONEY_ADD, MoneyPages, moneyPageWords } from "./money-pages";
 import { MorePage, moreWords } from "./more";
 import { NavIcon, type NavPage } from "./nav-icons";
-import { PAGES, pageAt } from "./pages";
+import { pageAt, pathTo, placeAt, type MoneyPart } from "./pages";
 import { Picture } from "./picture";
 import { PostcardsPage, postcardsWords } from "./postcards";
-import { SettingsPage, settingsWords } from "./settings";
+import { SettingsPages, settingsPageWords } from "./settings-pages";
 import { useKeyboard } from "./sheet";
 import { SleepPage, sleepWords } from "./sleep";
 import { TodayPage } from "./today";
@@ -43,6 +44,7 @@ import { TodayTop } from "./today-top";
 import { Toast, type Message } from "./toast";
 import { TodosPage, todosWords } from "./todos";
 import { WalkPage, walkWords } from "./walk";
+import { WorkAdd, WorkPage, workWords } from "./work";
 import { YearPage, yearWords } from "./year";
 
 const RAIL: NavPage[] = ["Today", "Calendar", "To-dos", "Habits", "Goals", "More"];
@@ -54,16 +56,16 @@ type Page = (props: { hello: React.ReactNode }) => React.ReactNode;
 const OWN: Partial<Record<AppPage, [string, (props: { onClose: () => void }) => React.ReactNode]>> = {
   "Last time": ["Add a thing", LastTimeAdd],
   Board: ["Add to the board", BoardAdd],
-  Money: ["Add an amount", MoneyAdd],
+  Work: ["Add a win or an interview", WorkAdd],
 };
 /** Today is laid out anew for each layout. The other pages only change their frame. */
 const TODAY: Record<Look["layout"], Page> = { around: TodayPage, top: TodayTop, route: TodayRoute };
 /** Every other page, and the words at its top. */
 const REST: Record<Exclude<AppPage, "Today">, [Page, (view: View) => Words]> = {
-  Calendar: [CalendarPage, calendarWords], "To-dos": [TodosPage, todosWords], Habits: [HabitsPage, habitsWords], Goals: [GoalsPage, goalsWords], More: [MorePage, moreWords], Settings: [SettingsPage, settingsWords],
-  Sleep: [SleepPage, sleepWords], Walk: [WalkPage, walkWords], "Last time": [LastTimePage, lastTimeWords], Money: [MoneyPage, moneyWords], Board: [BoardPage, boardWords], Year: [YearPage, yearWords], Postcards: [PostcardsPage, postcardsWords],
+  Calendar: [CalendarPage, calendarWords], "To-dos": [TodosPage, todosWords], Habits: [HabitsPage, habitsWords], Goals: [GoalsPage, goalsWords], More: [MorePage, moreWords], Settings: [SettingsPages, settingsPageWords], Work: [WorkPage, workWords],
+  Sleep: [SleepPage, sleepWords], Walk: [WalkPage, walkWords], "Last time": [LastTimePage, lastTimeWords], Money: [MoneyPages, moneyPageWords], Board: [BoardPage, boardWords], Year: [YearPage, yearWords], Postcards: [PostcardsPage, postcardsWords],
 };
-type Sheet = { is: "form"; kind: FormKind; id?: string; pre?: Prefill } | { is: "close" } | { is: "word" } | { is: "own" };
+type Sheet = { is: "form"; kind: FormKind; id?: string; pre?: Prefill } | { is: "close" } | { is: "word" } | { is: "own" } | { is: "other"; draw: (close: () => void) => React.ReactNode };
 
 /** The clock, once a minute and whenever the tab comes back. The server's time is used first, so both draw the same page. */
 function useNow(first: number): number {
@@ -84,7 +86,7 @@ function useTurning(light: Light): Light {
 }
 
 export function Hibi({ planner, now: first, hidden: startHidden, demo }: { planner: Planner; now: number; hidden: boolean; demo: boolean }) {
-  const now = useNow(first), today = dayOf(now), minute = minuteOf(now), page = pageAt(usePathname()) ?? "Today";
+  const now = useNow(first), today = dayOf(now), minute = minuteOf(now), { page, part } = placeAt(usePathname()) ?? { page: "Today" as const, part: null };
   const [picked, setPicked] = useState<Day | null>(null), date = page === "Today" ? (picked ?? today) : today;
   const [opened, setAt] = useState<Day | null>(null), at = opened ?? today;
   const [sheet, setSheet] = useState<Sheet | null>(null), [message, setMessage] = useState<Message | null>(null), [just, setJust] = useState<string | null>(null);
@@ -119,7 +121,7 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
   useLayoutEffect(() => {
     scroller.current!.scrollTop = 0;
     if (pageAt(window.location.pathname)) document.title = `${page} · Hibi`;
-  }, [page]);
+  }, [page, part]);
 
   // The sum on the sea is what an amount changes, so on Money the message stays off it.
   useLayoutEffect(() => {
@@ -129,6 +131,9 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
     const at = el.getBoundingClientRect();
     if (sum.top < at.bottom && sum.bottom > at.top && sum.left < at.right && sum.right > at.left) el.style.marginBottom = `${at.bottom - sum.top + 12}px`;
   }, [message]);
+
+  // Bills that pay themselves go on the river once their day is there.
+  useEffect(() => store.change(autoBills(p, today)), [store, p, today]);
 
   /** Every change goes this way. A walk that reaches the next stop on the island says so. */
   const act = (changes: Change[]) => {
@@ -140,12 +145,14 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
   };
 
   const app: App = {
-    p, today, minute, light, date, at, setAt, page, just, toast, hidden, setHidden,
+    p, today, minute, light, date, at, setAt, page, part, just, toast, hidden, setHidden,
     setDate: (d) => { setPicked(d === today ? null : d < p.profile.startedOn ? p.profile.startedOn : d); setJust(null); },
-    go: (to) => { setPicked(null); setAt(null); setJust(null); if (to !== page) window.history.pushState(null, "", PAGES[to]); },
+    go: (to, toPart) => { const path = pathTo(to, toPart); setPicked(null); setAt(null); setJust(null); if (path !== window.location.pathname) window.history.pushState(null, "", path); },
     change: (changes) => { setJust(null); act(typeof changes === "function" ? changes(store.get()) : changes); },
     tick: (id, changes) => { setJust(id); act(changes); },
     open: (form) => setSheet({ is: "form", ...form }),
+    show: (draw) => setSheet({ is: "other", draw }),
+    refresh: () => store.refresh(true),
     closeDay: () => setSheet({ is: "close" }),
     openWord: () => setSheet({ is: "word" }),
     lock: async () => {
@@ -167,8 +174,8 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
   });
   useEffect(() => { const key = (e: KeyboardEvent) => undoKey(e); addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, []);
 
-  const view = { p, date, today, demo };
-  const scene = SCENES[look.scene].meta, items = todayList(p, date, today), trip = { total: items.length, done: items.filter((x) => x.done).length, page, day: date };
+  const view = { p, date, today, minute, part, demo };
+  const scene = SCENES[look.scene].meta, items = counted(todayList(p, date, today)), trip = { total: items.length, done: items.filter((x) => x.done).length, page, day: date };
   const [title, sub] = page === "Today" ? todayWords(view, helloAt(minute), scene) : REST[page][1](view);
   const hello = <><h1>{title}</h1><p className="sub">{sub}</p></>;
   const Page = page === "Today" ? TODAY[look.layout] : REST[page][0];
@@ -185,7 +192,7 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
     const button = (e.target as Element).closest<HTMLElement>("button:not(.veil *)");
     if (button && button !== document.activeElement) button.focus({ preventScroll: true, focusVisible: false });
   };
-  const kind = ADDS[page] ?? "todo", [ownName, OwnAdd] = OWN[page] ?? [];
+  const kind = ADDS[page] ?? "todo", [ownName, OwnAdd] = (page === "Money" ? MONEY_ADD[part as MoneyPart] : OWN[page]) ?? [];
   // It goes to the day you are looking at, or from the To-dos page to the inbox.
   const add = () => (OwnAdd ? setSheet({ is: "own" }) : app.open({ kind, pre: page === "To-dos" ? { when: "inbox" } : { date: page === "Calendar" ? at : date } }));
   const plus = <button key="plus" type="button" className="plus" aria-label={ownName ?? `Add ${kind === "todo" ? "to-do" : kind}`} aria-haspopup="dialog" onClick={add}><Icon name="plus" weight={2.6} /></button>;
@@ -197,7 +204,7 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
     <AppContext value={app}>
       <meta name="theme-color" content={skyAt(light)} />
       <div className="device">
-        <div ref={root} className={`app ${hidden ? "hidep" : ""}`} {...dress(look, light)} data-page={page} onClickCapture={focusTapped}>
+        <div ref={root} className={`app ${hidden ? "hidep" : ""}`} {...dress(look, light)} data-page={page} data-part={part ?? undefined} onClickCapture={focusTapped}>
           <span className="sat" />
           {/* All around, the picture stays behind the page. In the other layouts it is a part of it. */}
           {around && frame}
@@ -213,6 +220,7 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
           {sheet?.is === "close" && <CloseDay onClose={() => setSheet(null)} />}
           {sheet?.is === "word" && <WordSheet onClose={() => setSheet(null)} />}
           {sheet?.is === "own" && OwnAdd && <OwnAdd onClose={() => setSheet(null)} />}
+          {sheet?.is === "other" && sheet.draw(() => setSheet(null))}
         </div>
       </div>
     </AppContext>

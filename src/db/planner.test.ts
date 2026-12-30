@@ -139,7 +139,7 @@ describe("restoring a backup", () => {
     try {
       const from = await loadPlanner(other.db);
       const file = backupOf({ ...from, profile: { ...from.profile, name: "Asha", startedOn: "2026-12-20", look: { scene: "train", light: "morning", layout: "top", letters: "round" }, shown: ["h"] }, habits: [habit({})], logs: { h: { [TODAY]: { amount: 1, done: true } } } }, [{ id: "a", type: "image/webp", data: Buffer.from("RIFF0000WEBPhibi").toString("base64") }]);
-      expect(await restorePlanner(other.db, file)).toBe(5);
+      expect(await restorePlanner(other.db, file)).toBe(7);
       expect(await loadPlanner(other.db)).toEqual(file.planner);
       expect(await photoFiles(other.db)).toEqual(file.photos);
       await expect(restorePlanner(other.db, file)).rejects.toThrow(/already has things/);
