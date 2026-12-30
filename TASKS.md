@@ -18,7 +18,7 @@ The one list of what is next. Every Claude account and every computer uses this 
 
 ## Next
 
-- [ ] **Draw what is left of round 2** for the owner to approve: work, bills and savings, reminders, connected apps. The page Money is there already. Same way as `design/round1.html`. No app code before the yes.
+- [ ] (Doing: `chore/round2-pages`) **Draw what is left of round 2** for the owner to approve: work, bills and savings, reminders, connected apps. The page Money is there already. Same way as `design/round1.html`. No app code before the yes.
 - [ ] **Build round 2**, in this order: application numbers and interviews, how long savings last, bills, then the rest. Details in `docs/plan.md`.
 
 ## Later
@@ -27,6 +27,8 @@ The one list of what is next. Every Claude account and every computer uses this 
 - [ ] What is left of round 4: posts, projects, lists and search. Draw first, then build.
 
 ## Small things
+
+Doing all of these: `fix/small-things`
 
 - [ ] Show the day of the last weekly backup on the More page, so a missed one is noticed.
 - [ ] A habit on six days could say "Every day but Sunday" instead of naming six days.
