@@ -1,23 +1,44 @@
-/* Settings: how it looks, chosen from small previews, and the habits. */
-.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.looks+.looks{margin-top:22px}
-.looks h2{grid-column:1/-1}
-.looks:has(.abc){grid-template-columns:repeat(2,minmax(0,1fr))}
-.look:has(.whole){grid-column:span 2;display:grid;grid-template-rows:1fr auto}
+/* Settings: four parts in one card, and how Hibi looks, chosen from small previews. */
+[data-page=Settings]{--in:24px}
 [data-page=Settings] .p-body{container-type:inline-size}
-@container (min-width:600px){.looks:has(.abc){grid-template-columns:repeat(4,minmax(0,1fr))}.looks:has(.whole){grid-template-columns:repeat(6,minmax(0,1fr))}}
-:is(.look,.order,.newh){--pick:var(--accent);--page:#fff;--block:#fff;--bar:#c3c9d6}
-.app[data-time=night] :is(.look,.order,.newh){--pick:var(--mark);--page:#11163c;--block:#2b326f;--bar:#7f88c4}
+:is(.look,.mini-see,.order,.newh){--pick:var(--accent);--page:#fff;--block:#fff;--bar:#c3c9d6}
+.app[data-time=night] :is(.look,.mini-see,.order,.newh){--pick:var(--mark);--page:#11163c;--block:#2b326f;--bar:#7f88c4}
+
+/* Look: rows, of which one is open */
+.fold+.fold{border-top:1px solid var(--line)}
+.app .fold button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;width:calc(100% + 20px);min-height:64px;margin:4px -10px;padding:6px 10px;border-radius:17px;text-align:left}
+@media (hover:hover){.app .fold button:hover{background:var(--wash)}}
+.app .fold button:active{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.app .fold button:focus-visible{outline-offset:-3px}
+.fold .txt{letter-spacing:0;font:500 16px/1.4 var(--body)}
+.fold .txt b{font:var(--dw) 20px/1.25 var(--display);letter-spacing:var(--ds)}
+.fold h2 .i{grid-column:3;margin-right:-5px;color:var(--muted);transition:rotate .26s cubic-bezier(.3,.8,.3,1)}
+.fold [aria-expanded=true]>.i{rotate:180deg}
+.f-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.3,.8,.3,1)}
+.fold:has([aria-expanded=true]) .f-body{grid-template-rows:1fr}
+.f-body>div{min-height:0;margin:0 -10px;padding:0 10px;overflow:hidden}
+.mini-see{width:66px;animation:fade .2s}
+.app .mini-see .see{height:42px;aspect-ratio:auto;margin:0;border-radius:11px}
+.app .mini-see .abc{display:grid;place-items:center;padding:0}
+.mini-see .abc b{font-size:21px}
+
+/* The choices, all on one grid */
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;padding:6px 0 22px}
+.looks:has(.abc),.looks:has(.whole){grid-template-columns:repeat(2,minmax(0,1fr))}
+.look:has(.whole){grid-column:1/-1}
 .look{position:relative;display:block;text-align:center;font-size:16px;font-weight:600;line-height:1.25;cursor:pointer}
 .see{position:relative;display:block;overflow:hidden;aspect-ratio:116/74;margin-bottom:8px;border-radius:15px;background:var(--wash);transition:box-shadow .15s,scale .15s}
 @media (hover:hover){.look:hover .see{box-shadow:0 0 0 3px var(--ring)}}
-.look:active .see{scale:.97}
+.look:active .see{scale:.98}
 .look:has(:checked) .see{box-shadow:0 0 0 3px var(--pick)}
-.look:has(:focus-visible) .see{outline:3px solid var(--focus);outline-offset:5px}
-.ok{position:absolute;right:-8px;top:-8px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--pick);color:#fff;scale:0;transition:scale .2s cubic-bezier(.3,1.5,.5,1)}
+.look:has(:focus-visible) .see{outline:3px solid var(--focus);outline-offset:4px}
+.ok{position:absolute;right:7px;top:7px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--pick);color:#fff;box-shadow:0 0 0 2px var(--page);scale:0;transition:scale .2s cubic-bezier(.3,1.5,.5,1)}
 .app .ok .i{width:14px;height:14px}
 .app[data-time=night] .ok{color:var(--mark-ink)}
 :checked~.ok{scale:1}
+.looks:has(.whole) .see{aspect-ratio:2}
+.looks .see.whole{aspect-ratio:auto;height:max(44px,12.5cqw)}
+@container (min-width:380px){.looks:has(.whole){grid-template-columns:repeat(4,minmax(0,1fr))}.looks:has(.whole) .see:not(.whole){aspect-ratio:116/74}}
 
 /* The page in small */
 .see .pic.still{inset:0;animation:fade .25s}
@@ -26,10 +47,10 @@
 .see>:is(.wide,.thin) rect{fill:var(--block);filter:drop-shadow(0 1px 1.5px rgba(18,20,58,.34))}
 .see>:is(.wide,.thin) .key{fill:var(--accent)}
 .see>:is(.wide,.thin) .gone{stroke:var(--accent)}
-.see.whole{aspect-ratio:auto}
 .see>.hours{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
 .in-top,.in-route,.abc{background:var(--page);box-shadow:0 0 0 1px var(--line)}
 .in-top .pic.still{inset:0 0 45%;border-radius:0 0 9px 9px}
+.in-top>.hours{height:56%}
 .in-route .pic.still{inset:5% 54% 5% 3.5%;border-radius:10px}
 
 /* Each style in its own letters */
@@ -38,9 +59,10 @@
 .abc span{color:var(--muted)}
 
 /* The habits */
+.habs{padding-top:9px}
 .habs .when{margin-right:34px}
-.habs>p{padding:3px 0 8px;font-size:16px;color:var(--muted);text-wrap:pretty}
-.order li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;margin:0 -10px;padding:7px 10px;border-radius:17px;scroll-margin:90px 0 120px}
+.habs>p{padding:4px 0 10px;font-size:16px;color:var(--muted);text-wrap:pretty}
+.order li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;margin:0 -10px;padding:14px 10px;border-radius:17px}
 .order li+li::before{content:"";position:absolute;inset:0 10px auto;border-top:1px solid var(--line)}
 .app .grip{width:44px;height:44px;margin-left:-20px;padding-left:8px;display:grid;place-items:center;color:var(--muted);cursor:grab;touch-action:none;user-select:none}
 @media (hover:hover){.app .grip:hover{color:var(--ink)}}
@@ -57,44 +79,41 @@
 .held .grip{cursor:grabbing}
 .put{animation:put .2s cubic-bezier(.2,.9,.3,1)}
 @keyframes put{from{translate:0 var(--y)}}
-.app .newh{display:flex;align-items:center;gap:10px;width:calc(100% + 20px);margin:4px -10px 0;padding:7px 10px 7px 34px;border-radius:17px}
+.app .newh{display:flex;align-items:center;gap:10px;width:calc(100% + 20px);margin:0 -10px;padding:18px 10px 18px 34px;border-radius:17px}
 @media (hover:hover){.order li:has(.pick:hover),.app .newh:hover{background:var(--wash)}}
 .order li:has(.pick:active),.app .newh:active{background:color-mix(in srgb,var(--ink) 13%,transparent)}
 .newh .tile{background:none;box-shadow:none;border:2px dashed var(--ring);color:var(--pick)}
 
+/* The tabs stand on the card, at its top, and only what is under them scrolls. */
+.s-tabs{z-index:3}
+.s-tabs .tabs{--ink:var(--g-ink);--muted:var(--g-muted);--wash:color-mix(in srgb,var(--g-ink) 7%,transparent)}
 @container dev (min-width:760px){
-  :where([data-layout=around]){
-    &[data-page=Settings] .scroll{overflow:hidden auto}
-    &[data-page=Settings] :is(.panel,.wid){position:relative;left:134px;right:auto;top:20px;bottom:auto;width:440px}
-    &[data-page=Settings] .panel .p-body{padding:18px 22px 22px}
-    &[data-page=Settings] .wid{display:block;margin:16px 0 20px;padding-bottom:20px}
-    &[data-page=Settings] .top{position:sticky;top:40px;left:0;height:0;margin-left:600px}
+  .app[data-page=Settings][data-layout=around]{
+    --card-w:clamp(420px,44cqw,600px);
+    .s-tabs{position:absolute;left:calc(135px + var(--in));top:41px;width:calc(var(--card-w) - 2px - 2*var(--in))}
+    .top{left:calc(162px + var(--card-w))}
+    .panel{width:var(--card-w);padding-top:76px}
+    .p-body{padding:12px var(--in) 22px;scroll-padding:16px 0 30px;mask:linear-gradient(transparent,#000 12px calc(100% - 22px),transparent)}
+  }
+  .app[data-page=Settings][data-layout=top]{
+    .s-tabs{grid-area:list;margin:21px 25px 0}
+    .panel .p-body{padding:84px 24px 20px}
   }
 }
 @container dev (max-width:759px){
   .see:has(>.thin){aspect-ratio:85/100}
   .in-top .pic.still{inset:0 0 50%}
   .in-route .pic.still{inset:0 0 52%;border-radius:0 0 10px 10px}
-  :where([data-layout=around]){
-    &.app[data-page=Settings] .panel .p-body{padding:18px 20px}
-  }
-}
-
-/* Four parts. The bar stands over whichever is open. */
-@container dev (min-width:760px){
-  .app[data-page=Settings][data-layout=around]{
-    .s-tabs{position:relative;z-index:2;width:440px;margin:20px 0 0 134px}
-    .s-tabs .tabs{--wash:var(--g2);--ink:var(--g-ink);--muted:var(--g-muted);border:1px solid var(--g-line);box-shadow:0 18px 50px -22px rgba(16,12,48,.5)}
-    .top{top:40px;margin-top:-34px;margin-bottom:34px}
-    :is(.panel,.wid){top:12px;margin-top:0;margin-bottom:32px}
-  }
-}
-@container dev (max-width:759px){
   .app[data-page=Settings]{
-    .s-tabs{padding:calc(var(--sat) - 2px) 12px 0}
-    .s-tabs .tabs{--wash:var(--g2);--muted:var(--g-muted);--ink:var(--g-ink);position:relative;z-index:2;pointer-events:auto;box-shadow:0 8px 24px -14px rgba(16,12,48,.5)}
+    .scroll{scroll-padding:calc(var(--sat) + 68px) 0 var(--foot)}
+    /* What scrolls under the tabs blurs away. It only follows the scroll, so it stays on with reduced motion. */
+    .s-tabs{position:sticky;top:0;padding:calc(var(--sat) - 2px) 12px 0}
+    .s-tabs::before{content:"";position:absolute;z-index:-1;inset:0 0 -12px;backdrop-filter:blur(18px);-webkit-mask:linear-gradient(#000 calc(100% - 20px),transparent);mask:linear-gradient(#000 calc(100% - 20px),transparent);pointer-events:none}
+    @supports (animation-timeline:scroll()){.s-tabs::before{opacity:0;animation:strip linear both!important;animation-timeline:scroll()!important;animation-range:0 48px!important}}
+    .s-tabs .tabs{--wash:var(--bar);box-shadow:0 8px 24px -14px rgba(16,12,48,.5)}
     .tabs button{padding:0 4px}
-    :is(.wid,.panel){margin-bottom:var(--foot)}
+    .panel{margin-bottom:var(--foot)}
+    .panel .p-body{padding:10px 20px}
   }
   .app[data-page=Settings][data-layout=around]:not([data-page=Today],[data-page=Lock]) .top{height:200px;padding-top:12px}
 }

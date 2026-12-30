@@ -38,7 +38,6 @@
     .date{margin:0 140px 0 0}
     .date+.hello{margin-top:19px}
     &[data-page=Goals] .top{top:88px}
-    &[data-page=Settings] .top{position:sticky;margin:0 20px 0 auto}
   }
 }
 /* In a low window the words on these pages stand on the land, so there is mist behind them. */

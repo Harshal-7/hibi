@@ -1,8 +1,9 @@
 "use client";
 
-import { useDeferredValue, useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 
 import { clock, dayName } from "@/lib/day";
+import { smooth } from "@/lib/dom";
 import { LETTERS, LIGHTS, OFFERED_LAYOUTS, SCENE_IDS, type Look } from "@/lib/look";
 import { SCENES } from "@/scene/scenes";
 
@@ -34,16 +35,12 @@ const LIGHT_NAMES: Record<Look["light"], string> = { clock: "Follows the clock",
 const LETTER_NAMES: Record<Look["letters"], string> = { clean: "Clean", milestone: "Milestone", round: "Round", book: "Book" };
 
 /** One of a few, each shown in small. The app follows at once, so the page around it is the big preview. */
-function Choice<T extends string>({ title, all, now, pick, show }: { title: string; all: readonly T[]; now: T; pick: (x: T) => void; show: (x: T) => React.ReactNode }) {
-  return (
-    <div className="looks" role="radiogroup" aria-label={title}>
-      <h2>{title}</h2>
-      {all.map((x) => <label key={x} className="look"><input type="radio" className="sr" name={title} checked={x === now} onChange={() => pick(x)} />{show(x)}<span className="ok"><Icon name="check" weight={3.6} /></span></label>)}
-    </div>
-  );
+function Choice<T extends string>({ title, all, now, pick, show, big }: { title: string; all: readonly T[]; now: T; pick: (x: T) => void; show: (x: T, drawn: boolean) => React.ReactNode; /** Its small pictures are big drawings. */ big?: boolean }) {
+  const drawn = useFrames(big ? all.length : 0);
+  return <div className="looks" role="radiogroup" aria-label={title}>{all.map((x, i) => <label key={x} className="look"><input type="radio" className="sr" name={title} checked={x === now} onChange={() => pick(x)} />{show(x, drawn > i)}<span className="ok"><Icon name="check" weight={3.6} /></span></label>)}</div>;
 }
 
-/** Counts up to `n`, one a frame. The small pictures are big drawings, so the page answers first and then they come one by one. */
+/** Counts up to `n`, one a frame. So the page answers first, and then the drawings come one by one. */
 function useFrames(n: number): number {
   const [at, setAt] = useState(0);
   useEffect(() => {
@@ -54,16 +51,50 @@ function useFrames(n: number): number {
   return at;
 }
 
+type Row = { title: string; /** What is chosen, in words. */ now: string; /** And in small. */ peek: React.ReactNode; body: React.ReactNode };
+/** How long a row takes to open or close, in ms. As in settings.css. */
+const TURN = 260;
+/** Rows of which one is open. Only that one is drawn, and the one that closes until it is shut. */
+function Rows({ all }: { all: Row[] }) {
+  const id = useId(), list = useRef<HTMLDivElement>(null), [{ open, last, turning }, set] = useState<{ open: number | null; last: number | null; turning: boolean }>({ open: 0, last: null, turning: false });
+  useEffect(() => {
+    if (!turning) return;
+    const t = setTimeout(() => {
+      set((s) => ({ ...s, last: null, turning: false }));
+      if (open != null) list.current?.children[open].scrollIntoView({ block: "nearest", behavior: smooth() });
+    }, TURN);
+    return () => clearTimeout(t);
+  }, [open, turning]);
+  return (
+    <div className="folds" ref={list}>
+      {all.map(({ title, now, peek, body }, i) => {
+        const on = i === open;
+        return (
+          <section key={title} className="fold">
+            <h2><button type="button" id={`${id}b${i}`} aria-expanded={on} aria-controls={`${id}p${i}`} onClick={() => set({ open: on ? null : i, last: open, turning: true })}><span className="txt"><b>{title}</b><span>{now}</span></span>{!on && <span className="mini-see" aria-hidden>{peek}</span>}<Icon name="chevron-down" weight={2.6} /></button></h2>
+            <div className="f-body" id={`${id}p${i}`} role="region" aria-labelledby={`${id}b${i}`} inert={!on}><div>{(on || i === last) && body}</div></div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+const Drawn = ({ layout }: { layout: Look["layout"] }) => <><svg className="wide" viewBox="0 0 116 74" aria-hidden>{LAYOUT[layout].laptop}</svg><svg className="thin" viewBox="0 0 85 100" aria-hidden>{LAYOUT[layout].phone}</svg></>;
+
 export function SettingsPage() {
-  const { p, today, minute, light, change } = useApp(), { look } = p.profile, sample = `${dayName(today).slice(0, 3)}, ${clock(minute)}`;
-  const chosen = useDeferredValue(look.scene), drawn = useFrames(SCENE_IDS.length + OFFERED_LAYOUTS.length);
+  const { p, today, minute, light, change } = useApp(), { look } = p.profile, sample = `${dayName(today).slice(0, 3)}, ${clock(minute)}`, chosen = useDeferredValue(look.scene);
   LETTERS.forEach(preloadLetters);
   return (
-    <>
-      <Choice title="Picture" all={SCENE_IDS} now={look.scene} pick={(scene) => change([{ do: "look", scene }])} show={(scene) => <><span className="see">{drawn > SCENE_IDS.indexOf(scene) && <Still scene={scene} light={light} />}</span>{SCENES[scene].meta.name}</>} />
-      <Choice title="Time of day" all={LIGHTS} now={look.light} pick={(light) => change([{ do: "look", light }])} show={(light) => <><span className={`see ${light === "clock" ? "whole" : ""}`}><Hours scene={chosen} lights={light === "clock" ? DAY : [light]} /></span>{LIGHT_NAMES[light]}</>} />
-      <Choice title="Layout" all={OFFERED_LAYOUTS} now={look.layout} pick={(layout) => change([{ do: "look", layout }])} show={(layout) => <><span className={`see in-${layout}`}>{drawn > SCENE_IDS.length + OFFERED_LAYOUTS.indexOf(layout) && <Still scene={chosen} light={light} />}<svg className="wide" viewBox="0 0 116 74" aria-hidden>{LAYOUT[layout].laptop}</svg><svg className="thin" viewBox="0 0 85 100" aria-hidden>{LAYOUT[layout].phone}</svg></span>{LAYOUT[layout].name}</>} />
-      <Choice title="Letters" all={LETTERS} now={look.letters} pick={(letters) => change([{ do: "look", letters }])} show={(letters) => <span className="see abc" data-letters={letters}><b>{LETTER_NAMES[letters]}</b><span aria-hidden>{sample}</span></span>} />
-    </>
+    <Rows all={[
+      { title: "Picture", now: SCENES[look.scene].meta.name, peek: <span className="see"><Still scene={chosen} light={light} /></span>,
+        body: <Choice big title="Picture" all={SCENE_IDS} now={look.scene} pick={(scene) => change([{ do: "look", scene }])} show={(scene, drawn) => <><span className="see">{drawn && <Still scene={scene} light={light} />}</span>{SCENES[scene].meta.name}</>} /> },
+      { title: "Time of day", now: look.light === "clock" ? `${LIGHT_NAMES.clock}, now ${LIGHT_NAMES[light].toLowerCase()}` : LIGHT_NAMES[look.light], peek: <span className="see"><Hours scene={chosen} lights={[light]} /></span>,
+        body: <Choice title="Time of day" all={LIGHTS} now={look.light} pick={(light) => change([{ do: "look", light }])} show={(light) => <><span className={`see ${light === "clock" ? "whole" : ""}`}><Hours scene={chosen} lights={light === "clock" ? DAY : [light]} /></span>{LIGHT_NAMES[light]}</>} /> },
+      { title: "Layout", now: LAYOUT[look.layout].name, peek: <span className={`see in-${look.layout}`}><Hours scene={chosen} lights={[light]} /><Drawn layout={look.layout} /></span>,
+        body: <Choice big title="Layout" all={OFFERED_LAYOUTS} now={look.layout} pick={(layout) => change([{ do: "look", layout }])} show={(layout, drawn) => <><span className={`see in-${layout}`}>{drawn && <Still scene={chosen} light={light} />}<Drawn layout={layout} /></span>{LAYOUT[layout].name}</>} /> },
+      { title: "Letters", now: LETTER_NAMES[look.letters], peek: <span className="see abc" data-letters={look.letters}><b>Aa</b></span>,
+        body: <Choice title="Letters" all={LETTERS} now={look.letters} pick={(letters) => change([{ do: "look", letters }])} show={(letters) => <span className="see abc" data-letters={letters}><b>{LETTER_NAMES[letters]}</b><span aria-hidden>{sample}</span></span>} /> },
+    ]} />
   );
 }

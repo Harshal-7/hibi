@@ -12,14 +12,15 @@ const TABS = [["look", "Look"], ["habits", "Habits"], ["reminders", "Reminders"]
 const SUBS: Record<SettingsPart, string> = { look: "How Hibi looks.", habits: "Your habits, and their order.", reminders: "When Hibi speaks up.", connected: "What fills Hibi in for you." };
 export const settingsPageWords = ({ part }: View): Words => ["Settings", SUBS[part as SettingsPart]];
 
-/** Settings in four parts. Each one alone fits a screen. */
+const PARTS: Record<SettingsPart, React.ComponentType> = { look: SettingsPage, habits: HabitSettings, reminders: ReminderSettings, connected: LinkSettings };
+/** Settings in four parts, all in the same card. The tabs stay while a part scrolls. */
 export function SettingsPages({ hello }: { hello: React.ReactNode }) {
-  const { part, go } = useApp();
+  const { part, go } = useApp(), now = part as SettingsPart, Part = PARTS[now];
   return (
     <>
-      <div className="s-tabs"><Tabs label="Settings" all={TABS} now={part as SettingsPart} pick={(x) => go("Settings", x)} /></div>
+      <div className="s-tabs"><Tabs label="Settings" all={TABS} now={now} pick={(x) => go("Settings", x)} /></div>
       <div className="top"><div className="hello">{hello}</div></div>
-      {part === "habits" ? <div className="wid"><HabitSettings /></div> : <section className="panel glass"><div className="p-body">{part === "reminders" ? <ReminderSettings /> : part === "connected" ? <LinkSettings /> : <SettingsPage />}</div></section>}
+      <section className="panel glass"><div className="p-body" key={now}><Part /></div></section>
     </>
   );
 }

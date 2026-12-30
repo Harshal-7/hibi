@@ -80,7 +80,7 @@ export function HabitSettings() {
   const shift = (i: number) => (!held ? 0 : i === held.from ? held.y : i > held.from && i <= held.to ? -held.size : i < held.from && i >= held.to ? held.size : 0);
 
   return (
-    <section className="glass habs">
+    <div className="habs">
       <div className="hd"><h2>Habits</h2>{habits.length > 0 && <span className="when" aria-hidden>On the Habits card</span>}</div>
       {habits.length ? <p>Each habit is on Today’s list on its days. The switch also puts it on the Habits card. Pick one to change it.</p> : <Nothing text="No habits yet. Start with something small." />}
       <ul ref={list} className={`order ${held ? "moving" : ""}`}>
@@ -99,6 +99,6 @@ export function HabitSettings() {
       <button type="button" className="newh" onClick={() => open({ kind: "habit" })}><span className="tile sm"><Icon name="plus" weight={2.6} /></span><b>New habit</b></button>
       <p id="how-to-move" hidden>Drag it, or press the arrow keys up and down.</p>
       <p className="sr" role="status">{said}</p>
-    </section>
+    </div>
   );
 }
