@@ -2,8 +2,8 @@
 
 A private planner for one person: today's list, to-dos, calendar, habits and goals, over a drawn picture
 where someone moves on as things get done. The sky follows the clock, or stays at the time of day you pick.
-Three pictures, three layouts and four styles of letters can be chosen in Settings. Under More are money, sleep,
-walks around an island, a vision board, the year in colours, postcards from old days, and when you last did something.
+Three pictures, three layouts and four styles of letters can be chosen in Settings. Under More are money with
+bills and savings, work, sleep, walks around an island, a vision board, the year in colours, postcards from old days, and when you last did something.
 
 **Live:** https://hibi.huhharshal.com (locked with a passphrase)
 
@@ -13,7 +13,7 @@ walks around an island, a vision board, the year in colours, postcards from old 
 | [TASKS.md](TASKS.md) | What is next, what is being done, what is finished |
 | [docs/plan.md](docs/plan.md) | Every planned feature, in four rounds |
 | [docs/start-here.html](docs/start-here.html) | Steps and prompts for a new Claude account or computer. Download it or open it from a clone. |
-| [design/round1.html](design/round1.html), [design/today.html](design/today.html) | The clickable design pages. Open them in a browser from a clone. |
+| [design/round1.html](design/round1.html), [design/round2.html](design/round2.html), [design/today.html](design/today.html) | The clickable design pages. Open them in a browser from a clone. |
 
 ## Run it on your computer
 
@@ -66,7 +66,7 @@ into an empty planner: `pnpm db:restore <file>`. A weekly copy also needs its fo
   1. `node e2e/setup.mjs`
   2. `DATABASE_URL=postgres://hibi:hibi@localhost:54330/hibi_e2e pnpm exec next start -H localhost -p 3011` (after a build)
   3. `node e2e/pages.mjs laptop`, or `phone`. The same for `settings`, `sleep`, `walk`, `last-time`, `money`, `board`,
-     `year` and `postcards`, each after step 1 again.
+     `year`, `postcards`, `work`, `bills` and `connect`, each after step 1 again.
 
   They also run in any other look: `node e2e/pages.mjs laptop fort.top.round`, or `fort.top.round.night` for one light.
 

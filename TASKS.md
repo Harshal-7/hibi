@@ -18,8 +18,8 @@ The one list of what is next. Every Claude account and every computer uses this 
 
 ## Next
 
-- [ ] (Doing: `chore/round2-pages`) **Draw what is left of round 2** for the owner to approve: work, bills and savings, reminders, connected apps. The page Money is there already. Same way as `design/round1.html`. No app code before the yes.
-- [ ] **Build round 2**, in this order: application numbers and interviews, how long savings last, bills, then the rest. Details in `docs/plan.md`.
+- [ ] (Doing: `feature/round-2`) **Build round 2**: Work, Savings, Bills, Budget, Reminders and Connected, as drawn in `design/round2.html`. It holds the twelve small things of `fix/small-things` too.
+- [ ] **Connect it for real**, after round 2 is live: the owner's own keys for reminders, their calendar, and the apps that send something. The steps are in the README, "Connect other things".
 
 ## Later
 
@@ -40,6 +40,8 @@ The one list of what is next. Every Claude account and every computer uses this 
 - [x] Seven pages under More: Money, Vision board, Sleep, Walk, When did I last, The year in colours, Postcards (30 Dec 2026)
 - [x] Made-up data apart from real data: `pnpm demo` (30 Dec 2026)
 - [x] Fixed: a weekly event on the wrong weekday, a kept draft with its old day, a long note in Money. The browser checks of Money and Postcards no longer depend on the day (30 Dec 2026)
+- [x] The rest of round 2 drawn and approved, all eleven picks as recommended (30 Dec 2026)
+- [x] The traveller and every stop stay in the open beside the list, with less beach. A new undo message, large enough to read, that waits while you point at it (30 Dec 2026)
 - [x] Twelve small things (30 Dec 2026):
   - Today: the tick ticks, a tap on the name opens the form.
   - Calendar opens in the view it was left in, and things at the same hour show their names.

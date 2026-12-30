@@ -26,17 +26,17 @@ Picked by the owner from a page of sketches.
 
 ## Round 2: work and money
 
-- **Applications.** Numbers from the owner's own tracker: sent, replied, interviews, and up to three follow-ups for today. `job-numbers`
-- **Interviews.** Date, company, prep sheet and a checklist. On the calendar too. `job-interviews`
-- **Work log.** Save wins as they happen, ready for reviews. `job-worklog`
-- **Google Calendar.** Read only. Invites appear by themselves, through the calendar's secret address, which is typed into the app's settings and never into a chat. `link-gcal`
-- **Michi ticks itself.** Finishing the day's study in [Michi](https://github.com/Harshal-7/michi) ticks the habit here, through one small locked address. `link-michi`
-- **Claude can add things.** "Add this to my planner" from a Claude Code chat. `link-claude`
+- **Applications.** Numbers from the owner's own tracker: sent, replied, interviews, and up to three follow-ups for today. `job-numbers` Built: Work, with the numbers sent by the tracker.
+- **Interviews.** Date, company, prep sheet and a checklist. On the calendar too. `job-interviews` Built: Work.
+- **Work log.** Save wins as they happen, ready for reviews. `job-worklog` Built: Wins, on Work.
+- **Google Calendar.** Read only. Invites appear by themselves, through the calendar's secret address, which is typed into the app's settings and never into a chat. `link-gcal` Built: Settings, Connected.
+- **Michi ticks itself.** Finishing the day's study in [Michi](https://github.com/Harshal-7/michi) ticks the habit here, through one small locked address. `link-michi` Built here. Michi has to send it.
+- **Claude can add things.** "Add this to my planner" from a Claude Code chat. `link-claude` Built: `scripts/hibi-send.mjs`.
 - **Log spending in two taps.** `money-log` Built: Money.
-- **How long savings last,** in months. `money-runway`
-- **Bills, subscriptions and renewals,** with a heads-up. `money-bills`
-- **Monthly budget and saving targets.** `money-budget`
-- **Reminders on phone and computer.** Web push. Vercel's free timer runs once a day and not at an exact minute, so exact times go through Upstash QStash. `link-reminders`
+- **How long savings last,** in months. `money-runway` Built: Money, Savings.
+- **Bills, subscriptions and renewals,** with a heads-up. `money-bills` Built: Money, Bills.
+- **Monthly budget and saving targets.** `money-budget` Built: Money, Budget.
+- **Reminders on phone and computer.** Web push. Vercel's free timer runs once a day and not at an exact minute, so exact times go through Upstash QStash. `link-reminders` Built: Settings, Reminders.
 
 ## Round 3: health, journal and the year
 

@@ -4,7 +4,7 @@ For anyone, or any Claude account, picking this up. Read this, then [TASKS.md](T
 
 ## What it is
 
-A private planner for one person: today's list, to-dos, calendar, habits and goals, and seven smaller pages under More.
+A private planner for one person: today's list, to-dos, calendar, habits and goals, and eight smaller pages under More.
 A drawn scene moves on by one stop each time something is done, and its sky follows the clock. Every feature fills itself
 in or takes under ten seconds to log.
 
@@ -15,6 +15,7 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 - **Round 1 is built:** Today, To-dos, Calendar, Habits, Goals, More and the lock page, on laptop and phone.
 - **Settings are built:** the picture, the time of day, the layout, the letters and the habits. The choice is saved with the planner, so every device has it.
 - **Seven pages under More are built:** Money, Vision board, Sleep, Walk, When did I last, The year in colours and Postcards. [docs/plan.md](docs/plan.md) says what each one does.
+- **Round 2 is built** on the branch `feature/round-2`: Work, the parts Savings, Bills and Budget of Money, Reminders and Connected in Settings, and what of it stands on Today and in the calendar. Not live until it is merged.
 - **Live since 30 December 2026** at https://hibi.huhharshal.com: Vercel, a Neon database in Singapore, and a private Blob store for the Sunday backups.
 - **What is next:** [TASKS.md](TASKS.md).
 - **Checked:** 544 unit tests, types, lint, a production build, and 623 browser checks in Chrome at laptop and phone size. The pages were also checked in other pictures, layouts and letters, and the phone screens in Safari's engine.
@@ -55,8 +56,14 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 - Add form: "The card", picked out of three. What was typed in a new one stays when it is closed with a tap outside, until the end of the day. A day or a time that is tapped after that wins over the old one.
 - A weekly event repeats on the weekday of its day, until other weekdays are picked.
 - On a phone the bar has Today, Calendar, plus, Goals and More. To-dos and Habits are the first two on More.
-- Today shows at most two lines above the list, in this order: last night's sleep, a birthday, a postcard, something it is time for again.
+- Today shows at most two lines above the list, in this order: last night's sleep, an interview tomorrow, a bill due within a week, what was left last month, a birthday, a postcard, something it is time for again.
 - Money: "a day" is what is left, divided by the days left, and today counts. What repeats every month counts from the 1st.
+- Savings: a normal month is the average of the last three full months. Something that came once can be left out, or the month typed by hand. Saving targets are kept apart from the savings themselves.
+- Bills: one that pays itself goes on the river on its day. A place that has a monthly amount counts the bill already, so nothing is added twice.
+- Work: every application is a kite, up to 130 of them. At most three people to write to a day, the longest wait first, as one row on Today. "Later" is three days.
+- Google Calendar is only read. Its events stand on Today without a circle and don't count for the day.
+- What another app sends never undoes what was changed in Hibi.
+- Reminders show on a locked phone, so they name nothing private and no amounts.
 - Vision board: photos are made small in the browser and lose the place where they were taken. They are kept in the database, with a small copy for More. The weekly backups keep each photo once, and delete it only when no kept backup needs it.
 - Sleep: eight hours or more is a full moon. One night is one stretch, without naps.
 - Walk: an island with 24 stops, 120 km around. A new distance for one walk counts from that day on. When did I last: "how often" is learned from the last times, or set.
@@ -77,9 +84,10 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 | All planned features | [docs/plan.md](docs/plan.md) |
 | Steps and prompts, as a page | [docs/start-here.html](docs/start-here.html) |
 | Round 1 pages with every part of the app, clickable | [design/round1.html](design/round1.html) |
+| Round 2 pages, as approved. The app has moved on since | [design/round2.html](design/round2.html) |
 | The first sketch of the pictures, layouts and letters in Settings | [design/today.html](design/today.html) |
-| How to change and rebuild those two | [design/src/README.md](design/src/README.md) |
+| How to change and rebuild the first and the last of these | [design/src/README.md](design/src/README.md) |
 | Rules for a new picture | [design/src/BRIEF.md](design/src/BRIEF.md) |
 | Code map, checks, going online | [README.md](README.md) |
 
-The two design pages hold a made-up day. Download them or open them from a clone: GitHub shows only their code.
+The three design pages hold a made-up day. Download them or open them from a clone: GitHub shows only their code.
