@@ -19,6 +19,7 @@
     "db:restore": "tsx scripts/db.ts restore",
     "auth:hash": "node scripts/auth-hash.mjs",
     "auth:secret": "node scripts/auth-secret.mjs",
+    "push:keys": "node scripts/push-keys.mjs",
     "icons": "node scripts/draw-icons.mjs",
     "scene": "node scripts/scene-css.mjs"
   },

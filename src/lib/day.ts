@@ -39,6 +39,9 @@ export const afterMidnight = (minute: number) => minute < DAY_STARTS_AT * 60;
 /** Where a time lies in a day that ends at 4 am: 12:30 am comes after 11 pm. */
 export const inDay = (min: number) => (min >= 0 && afterMidnight(min) ? min + 1440 : min);
 
+/** The instant `min` minutes after a day's midnight in India. For a time in a day of the app, put it through `inDay` first. */
+export const atMinute = (d: Day, min: number): number => ms(d) - IST_MS + min * 6e4;
+
 export const addDays = (d: Day, n: number): Day => fromMs(ms(d) + n * DAY_MS);
 /** Whole days from `a` to `b`: 1 for tomorrow, negative for the past. */
 export const daysBetween = (a: Day, b: Day): number => Math.round((ms(b) - ms(a)) / DAY_MS);

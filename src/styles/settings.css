@@ -79,3 +79,22 @@
     &.app[data-page=Settings] .panel .p-body{padding:18px 20px}
   }
 }
+
+/* Four parts. The bar stands over whichever is open. */
+@container dev (min-width:760px){
+  .app[data-page=Settings][data-layout=around]{
+    .s-tabs{position:relative;z-index:2;width:440px;margin:20px 0 0 134px}
+    .s-tabs .tabs{--wash:var(--g2);--ink:var(--g-ink);--muted:var(--g-muted);border:1px solid var(--g-line);box-shadow:0 18px 50px -22px rgba(16,12,48,.5)}
+    .top{top:40px;margin-top:-34px;margin-bottom:34px}
+    :is(.panel,.wid){top:12px;margin-top:0;margin-bottom:32px}
+  }
+}
+@container dev (max-width:759px){
+  .app[data-page=Settings]{
+    .s-tabs{padding:calc(var(--sat) - 2px) 12px 0}
+    .s-tabs .tabs{--wash:var(--g2);--muted:var(--g-muted);--ink:var(--g-ink);position:relative;z-index:2;pointer-events:auto;box-shadow:0 8px 24px -14px rgba(16,12,48,.5)}
+    .tabs button{padding:0 4px}
+    :is(.wid,.panel){margin-bottom:var(--foot)}
+  }
+  .app[data-page=Settings][data-layout=around]:not([data-page=Today],[data-page=Lock]) .top{height:200px;padding-top:12px}
+}

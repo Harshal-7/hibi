@@ -6,6 +6,7 @@ import { startTransition, useEffect, useEffectEvent, useLayoutEffect, useRef, us
 import { signOut } from "@/lib/auth/actions";
 import { dayOf, minuteOf, type Day } from "@/lib/day";
 import { fadeTo, smooth } from "@/lib/dom";
+import { useLinks } from "@/lib/links/use-links";
 import { helloAt, lightOf, LOOK_COOKIE, lookToCookie, type Light, type Look } from "@/lib/look";
 import { autoBills } from "@/lib/planner/bills";
 import { applyAll } from "@/lib/planner/changes";
@@ -99,6 +100,7 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
   useEffect(() => store.start(), [store]);
   useEffect(() => sendPhotos(), []);
   const p = useSyncExternalStore(store.subscribe, store.get, store.get), saving = useSyncExternalStore(store.subscribe, store.getSaving, store.getSaving);
+  useLinks(p.links, () => store.refresh(true));
 
   const { look } = p.profile, lookCookie = lookToCookie(look);
   const turning = useTurning(lightOf(look, minute));

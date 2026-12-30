@@ -18,6 +18,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the sign-in page, the weekly backup (it checks its own key) and what a browser fetches without a cookie.
-  matcher: ["/((?!sign-in|api/cron/|_next/static|_next/image|fonts/|favicon\\.ico|icon\\.svg|apple-icon\\.png|icons/|manifest\\.webmanifest|robots\\.txt).*)"],
+  // Everything except the sign-in page, what checks a key of its own (the scheduled calls, QStash and what sends to Hibi) and what a browser fetches without a cookie.
+  matcher: ["/((?!sign-in|api/cron/|api/in/|api/remind$|sw\\.js$|_next/static|_next/image|fonts/|favicon\\.ico|icon\\.svg|apple-icon\\.png|icons/|manifest\\.webmanifest|robots\\.txt).*)"],
 };

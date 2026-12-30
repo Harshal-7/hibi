@@ -3,14 +3,13 @@
 import { useDeferredValue, useEffect, useState } from "react";
 
 import { clock, dayName } from "@/lib/day";
-import { LAYOUTS, LETTERS, LIGHTS, SCENE_IDS, type Look } from "@/lib/look";
+import { LETTERS, LIGHTS, OFFERED_LAYOUTS, SCENE_IDS, type Look } from "@/lib/look";
 import { SCENES } from "@/scene/scenes";
 
 import { useApp } from "./app-context";
 import { Icon } from "./icon";
 import { preloadLetters } from "./letters";
 import { Still } from "./picture";
-import { HabitSettings } from "./settings-habits";
 import { DAY, Hours } from "./settings-light";
 
 /** The page in small, on a laptop and on a phone: its cards and lines, drawn over the chosen picture. */
@@ -55,23 +54,16 @@ function useFrames(n: number): number {
   return at;
 }
 
-export function SettingsPage({ hello }: { hello: React.ReactNode }) {
+export function SettingsPage() {
   const { p, today, minute, light, change } = useApp(), { look } = p.profile, sample = `${dayName(today).slice(0, 3)}, ${clock(minute)}`;
-  const chosen = useDeferredValue(look.scene), drawn = useFrames(SCENE_IDS.length + LAYOUTS.length);
+  const chosen = useDeferredValue(look.scene), drawn = useFrames(SCENE_IDS.length + OFFERED_LAYOUTS.length);
   LETTERS.forEach(preloadLetters);
   return (
     <>
-      <div className="top"><div className="hello">{hello}</div></div>
-      <section className="panel glass">
-        <div className="p-body">
-          <Choice title="Picture" all={SCENE_IDS} now={look.scene} pick={(scene) => change([{ do: "look", scene }])} show={(scene) => <><span className="see">{drawn > SCENE_IDS.indexOf(scene) && <Still scene={scene} light={light} />}</span>{SCENES[scene].meta.name}</>} />
-          <Choice title="Time of day" all={LIGHTS} now={look.light} pick={(light) => change([{ do: "look", light }])} show={(light) => <><span className={`see ${light === "clock" ? "whole" : ""}`}><Hours scene={chosen} lights={light === "clock" ? DAY : [light]} /></span>{LIGHT_NAMES[light]}</>} />
-          <Choice title="Layout" all={LAYOUTS} now={look.layout} pick={(layout) => change([{ do: "look", layout }])} show={(layout) => <><span className={`see in-${layout}`}>{drawn > SCENE_IDS.length + LAYOUTS.indexOf(layout) && <Still scene={chosen} light={light} />}<svg className="wide" viewBox="0 0 116 74" aria-hidden>{LAYOUT[layout].laptop}</svg><svg className="thin" viewBox="0 0 85 100" aria-hidden>{LAYOUT[layout].phone}</svg></span>{LAYOUT[layout].name}</>} />
-          <Choice title="Letters" all={LETTERS} now={look.letters} pick={(letters) => change([{ do: "look", letters }])} show={(letters) => <span className="see abc" data-letters={letters}><b>{LETTER_NAMES[letters]}</b><span aria-hidden>{sample}</span></span>} />
-        </div>
-      </section>
-      <div className="wid"><HabitSettings /></div>
+      <Choice title="Picture" all={SCENE_IDS} now={look.scene} pick={(scene) => change([{ do: "look", scene }])} show={(scene) => <><span className="see">{drawn > SCENE_IDS.indexOf(scene) && <Still scene={scene} light={light} />}</span>{SCENES[scene].meta.name}</>} />
+      <Choice title="Time of day" all={LIGHTS} now={look.light} pick={(light) => change([{ do: "look", light }])} show={(light) => <><span className={`see ${light === "clock" ? "whole" : ""}`}><Hours scene={chosen} lights={light === "clock" ? DAY : [light]} /></span>{LIGHT_NAMES[light]}</>} />
+      <Choice title="Layout" all={OFFERED_LAYOUTS} now={look.layout} pick={(layout) => change([{ do: "look", layout }])} show={(layout) => <><span className={`see in-${layout}`}>{drawn > SCENE_IDS.length + OFFERED_LAYOUTS.indexOf(layout) && <Still scene={chosen} light={light} />}<svg className="wide" viewBox="0 0 116 74" aria-hidden>{LAYOUT[layout].laptop}</svg><svg className="thin" viewBox="0 0 85 100" aria-hidden>{LAYOUT[layout].phone}</svg></span>{LAYOUT[layout].name}</>} />
+      <Choice title="Letters" all={LETTERS} now={look.letters} pick={(letters) => change([{ do: "look", letters }])} show={(letters) => <span className="see abc" data-letters={letters}><b>{LETTER_NAMES[letters]}</b><span aria-hidden>{sample}</span></span>} />
     </>
   );
 }
-export const settingsWords = (): [string, string] => ["Settings", "How Hibi looks, and your habits."];

@@ -139,7 +139,7 @@ async function save(tx: DbOrTx, c: Change): Promise<void> {
 }
 
 /** All of them or none, in order. */
-export async function saveChanges(db: Db, changes: Change[]): Promise<void> {
+export async function saveChanges(db: DbOrTx, changes: Change[]): Promise<void> {
   await db.transaction(async (tx) => {
     for (const c of changes) await save(tx, c);
   });
