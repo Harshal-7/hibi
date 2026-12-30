@@ -2,7 +2,7 @@
 import { day, end, hands, is, open, phone, signIn } from "./browser.mjs";
 
 await signIn();
-const p = await open("/"), { text, saved, go, button, pause, fits, planner, change } = hands(p);
+const p = await open("/"), { text, saved, button, pause, fits, planner, change } = hands(p);
 const row = (name) => p.locator(".panel li", { hasText: name }).first(), toast = () => text(".toast span"), sheet = p.locator(".iv"), box = p.locator(".cmp textarea");
 const reload = async () => { await saved(); await p.reload(); await p.waitForSelector(".kites .m-label"); };
 

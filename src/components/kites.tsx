@@ -22,6 +22,8 @@ export const Kite = ({ x = 0, y = 0, size = 1, turn = 0, tone, plain, tail = 0, 
   </g>
 );
 
+/** More small ones than this, wide and on a phone, would only be a grey sky. The number itself stands on the card. */
+const MOST = [130, 76] as const;
 export type Big = { id: string; tone: Tone; /** 0 is far away, 1 is today. */ near: number };
 type Spot = { x: number; y: number };
 type Box = [left: number, top: number, right: number, bottom: number];
@@ -54,7 +56,7 @@ export function Sky({ sent, replied, big, label, children }: { sent: number; rep
     const spots = big.map((k, i) => { const size = unit * (0.85 + 0.75 * k.near), x = small ? w * [0.17, 0.51, 0.83][i] : w * [0.14, 0.47, 0.8][i], y = small ? h * 0.36 + (1 - k.near) * 6 : h * [0.34, 0.22, 0.4][i]; 
       // In a low window the tail is shorter, so the name under it stays in the sky.
       return { ...k, x: Math.max(66, n < 2 ? w * 0.3 : x), y, size, tail: small ? 30 : Math.max(16, Math.min(70, (h - y - 66) / size - 32)) }; });
-    const label = small ? [62, 60] : [84, 60], taken = spots.map(({ x, y, size, tail }): Box => [x - Math.max(label[0], 26 * size), y - 32 * size, x + Math.max(label[0], 26 * size), y + (32 + tail) * size + label[1]]), count = Math.max(0, sent - n), s = (small ? 0.27 : 0.4) * (count > 60 ? 0.8 : 1);
+    const label = small ? [62, 60] : [84, 60], taken = spots.map(({ x, y, size, tail }): Box => [x - Math.max(label[0], 26 * size), y - 32 * size, x + Math.max(label[0], 26 * size), y + (32 + tail) * size + label[1]]), count = Math.min(Math.max(0, sent - n), small ? MOST[1] : MOST[0]), s = (small ? 0.27 : 0.4) * (count > 110 ? 0.66 : count > 60 ? 0.8 : 1);
     return { spots, s, rest: scatter(count, w, h * (small ? 0.78 : 0.6), taken, 30 * s), w, h };
   }, [box, big, sent]);
   return (
