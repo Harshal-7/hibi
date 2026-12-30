@@ -66,9 +66,9 @@ All of this is optional. Without it Hibi works as before, and Settings says what
 **Reminders.** The server sends them to each browser itself, and Upstash QStash (free) wakes it up at the right minute.
 
 1. Run `pnpm push:keys --vercel` once. It makes `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` and sends them to Vercel.
-2. Make a free account at https://console.upstash.com and open QStash. Its Quickstart shows `QSTASH_TOKEN`,
-   `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`. Add all three in Vercel, under Settings, Environment
-   Variables, for Production. An account in the American region also needs `QSTASH_URL=https://qstash-us-east-1.upstash.io`.
+2. Make a free account at https://console.upstash.com, open QStash and your region, and copy the box ".env" under
+   Quickstart. Then run `pnpm qstash:keys`: it takes `QSTASH_URL`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY` and
+   `QSTASH_NEXT_SIGNING_KEY` from the clipboard to Vercel, and sets `HIBI_URL`. Nothing is shown or saved.
 3. Redeploy: in Vercel, open the newest deployment and pick Redeploy.
 4. On every device, open Settings, Reminders, and turn on "Reminders on this device". On an iPhone, put Hibi on the Home
    Screen first and open it from there.
