@@ -185,7 +185,7 @@
 .app .ev.gc{background:#fff;box-shadow:inset 0 0 0 1.8px var(--c)}
 .app[data-time=night] .ev.gc{background:#1f2660;box-shadow:inset 0 0 0 1.8px #a9bdff}
 .app .few .gc{background:none;box-shadow:inset 0 0 0 1.6px var(--c)}
-.row.invite{cursor:default}
+.row[data-kind=invite]{cursor:default}
 
 
 /* The first step of an empty page */

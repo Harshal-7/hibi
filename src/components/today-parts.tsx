@@ -69,7 +69,7 @@ export function End({ x }: { x: Item }) {
 export function Row({ x }: { x: Item }) {
   const app = useApp();
   return (
-    <li className={`row ${x.done ? "done" : ""} ${app.just === x.id ? "just" : ""} ${x.kind}`} data-id={x.id}>
+    <li className={`row ${x.done ? "done" : ""} ${app.just === x.id ? "just" : ""}`} data-id={x.id} data-kind={x.kind}>
       <Tile x={x} hollow={x.kind === "invite"} />
       <div className="txt"><Name x={x} /><Facts x={x} /></div>
       <End x={x} />

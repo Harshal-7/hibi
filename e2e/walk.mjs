@@ -75,6 +75,7 @@ is("and back to walking", (await far()) === all, `${await far()}`);
 
 // Without a habit, and the first one
 await go("Settings");
+await p.locator(".tabs").getByRole("button", { name: "Habits" }).click();
 await button("Delete Walk").click();
 await go("Walk");
 is("no walking habit yet", /^No walking habit yet/.test(await text(".nothing")), await text(".panel"));

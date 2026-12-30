@@ -8,13 +8,13 @@ const reload = async () => { await saved(); await p.reload(); await p.waitForSel
 
 // Today
 const list = () => p.locator(phone ? ".panel" : ".app").first().innerText();
-is("Today has one row for the messages", (await p.locator(".row.follow").count()) === 1 && /3 follow-ups/.test(await text(".row.follow")), await list());
-is("what comes from Google has no circle and says so", (await p.locator(".row.invite [role=checkbox]").count()) === 0 && /from Google/.test(await text(".row.invite")), await text(".row.invite"));
+is("Today has one row for the messages", (await p.locator(".row[data-kind=follow]").count()) === 1 && /3 follow-ups/.test(await text(".row[data-kind=follow]")), await list());
+is("what comes from Google has no circle and says so", (await p.locator(".row[data-kind=invite] [role=checkbox]").count()) === 0 && /from Google/.test(await text(".row[data-kind=invite]")), await text(".row[data-kind=invite]"));
 is("the day before an interview is said over the list", /Northwind is tomorrow at 11 am/.test(await text(".heads.soon")), await text(".heads.soon"));
 await p.locator(".heads.soon").first().click();
 is("and it opens the interview", (await sheet.count()) === 1 && /Northwind/.test(await sheet.innerText()));
 await p.keyboard.press("Escape");
-await p.locator(".row.follow .nm2").click();
+await p.locator(".row[data-kind=follow] .nm2").click();
 await p.waitForSelector(".app[data-page=Work]");
 is("the row opens Work, at its own address", p.url().endsWith("/work"), p.url());
 

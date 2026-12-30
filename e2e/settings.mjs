@@ -3,7 +3,9 @@ import { day, end, hands, is, open, phone, signIn } from "./browser.mjs";
 
 await signIn();
 const p = await open("/"), { text, saved, go, button, named, add, pause, middle, drag, fits, change } = hands(p);
-const settings = async () => { await go("Settings"); await p.waitForSelector(".newh"); };
+/** Settings has four parts. */
+const part = (name) => p.locator(".tabs").getByRole("button", { name }).click();
+const settings = async () => { await go("Settings"); await part("Habits"); await p.waitForSelector(".newh"); };
 const focused = () => p.evaluate(() => document.activeElement.ariaLabel ?? document.activeElement.textContent);
 
 // The habits
@@ -19,7 +21,7 @@ const move = async (name, n) => {
 };
 
 await settings();
-is("own address", p.url().endsWith("/settings"), p.url());
+is("own address", p.url().endsWith("/settings/habits"), p.url());
 is("every habit is there", (await list()) === "Coding practice, Kanji, Walk, Read before bed", await list());
 is("the first three are on the card", (await onCard()) === "Coding practice, Kanji, Walk", await onCard());
 await p.getByRole("switch", { name: /^Kanji/ }).click();
@@ -63,6 +65,8 @@ await p.reload();
 is("all of it stays after a reload", (await list()) === full && (await onCard()) === chosen, `${await list()} / ${await onCard()}`);
 
 // The look
+await part("Look");
+is("the look has the short address", p.url().endsWith("/settings"), p.url());
 const look = (page) => page.locator(".app").evaluate(({ dataset: d }) => `${d.scene}.${d.layout}.${d.letters}`);
 const looks = [["Night train", "train.around.clean"], ["Hill road", "road.around.clean"], ["Fort trek", "fort.around.clean"], ["On top", "fort.top.clean"], ["All around", "fort.around.clean"], ["On top", "fort.top.clean"], ["Milestone", "fort.top.milestone"], ["Round", "fort.top.round"], ["Clean", "fort.top.clean"]];
 is("a layout that is switched off isn’t offered", (await p.getByRole("radio", { name: "As a route" }).count()) === 0);
@@ -111,6 +115,8 @@ await hands(clocked).saved();
 await clocked.context().close();
 
 // The last habit, and the lock
+await part("Habits");
+await p.waitForSelector(".order li");
 for (let n = await p.locator(".order li").count(); n; n--) { await p.locator(".order .ed").first().click(); await p.waitForTimeout(450); }
 is("an empty list says so", /^No habits yet/.test(await text(".habs .nothing")), await text(".habs .nothing"));
 is("and the next step has the focus", (await focused()) === "New habit", await focused());
