@@ -1,4 +1,6 @@
 // The two new parts of Settings, on a laptop and a phone: Connected, with the keys really used, and Reminders. Nothing outside is called.
+import { readFileSync } from "node:fs";
+
 import { day, end, hands, is, open, phone, signIn } from "./browser.mjs";
 
 await signIn();
@@ -10,10 +12,37 @@ const says = async (what) => { await p.locator(".toast", { hasText: what }).firs
 /** What a script on the Mac does: only the key, no cookie. Each run has an address of its own, as ten wrong keys from one are enough. */
 const from = `test-${Date.now()}`;
 const send = async (name, key, body) => { const res = await fetch(`${site}/api/in/${name}`, { method: "POST", headers: { "x-real-ip": from, ...(key && { authorization: `Bearer ${key}` }) }, body: JSON.stringify(body) }), { error = "" } = await res.json(); return { status: res.status, error }; };
+/** What was copied last. */
+const copied = () => p.evaluate(() => navigator.clipboard.readText());
+/** The first step of a tracker in a Google sheet, and the way from this Mac. */
+const sheet = async () => {
+  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  is("the sheet has three steps", (await row("Job tracker").locator("ol li").count()) === 3);
+  await row("Job tracker").getByRole("button", { name: "Copy the script" }).click();
+  await says("Script copied");
+  is("the script is the one for the sheet", (await copied()) === readFileSync("public/hibi-sheet.txt", "utf8"));
+  await button("From this Mac instead").click();
+  is("a file on this Mac goes through Terminal", /security add-generic-password .*hibi-tracker/.test(await row("Job tracker").innerText()));
+  is("and it fits", await fits());
+  await button("From the sheet instead").click();
+};
+/** The second: the key works as soon as it is copied, and the last step stays. */
+const keep = async (key) => {
+  await row("Job tracker").getByRole("button", { name: "Done" }).click();
+  is("Done waits for the key", /Copy the key first/.test(await row("Job tracker").locator("[role=alert]").innerText()) && (await send("tracker", key, {})).status === 401);
+  await button("Copy the key").click();
+  await says("Key copied");
+  is("the key is copied and works", (await copied()) === key && (await send("tracker", key, { sent: 1, replied: 0 })).status === 200);
+  is("the last step is still there", /pick Connect/.test(await row("Job tracker").innerText()) && !(await button("From this Mac instead").count()));
+  is("the three steps fit", await fits());
+};
 /** Makes a new key, whether there was one or not, and gives it back. */
 const makeKey = async (name) => {
   if (await row(name).getByRole("button", { name: /^Change the link/ }).count()) { await row(name).getByRole("button", { name: /^Change the link/ }).click(); await row(name).getByRole("button", { name: "Use a new key" }).click(); } else await flip(name);
-  const key = await row(name).locator("code").first().innerText();
+  if (name === "Job tracker") await sheet();
+  // Of the tracker, the script comes before the key.
+  const key = await row(name).locator("code", { hasText: /^hibi_/ }).innerText();
+  if (name === "Job tracker") await keep(key);
   await row(name).getByRole("button", { name: "Done" }).click();
   await says(`${name} is on`);
   return key;

@@ -59,8 +59,8 @@ export function LinkSettings() {
       const setUp = () => { setSetting(name); setMore(null); };
       return (
         <li key={name} className={on ? "" : "off"}>
-          <button type="button" role="switch" aria-checked={on} aria-expanded={link ? undefined : open} onClick={() => flip(name)}><Tile x={x} size="sm" /><span className="txt"><b>{x.name}</b><span className={on ? `live${link?.problem ? " bad" : ""}` : ""}>{on ? <><u />{link?.problem ? "Needs a look" : link?.at ? `Updated ${since(link.at, today)}` : "Waits for the first update"}</> : open && !link ? "Two steps" : link ? "Paused" : "Off"}</span></span><i className="sw" /></button>
-          {open ? <SetUp name={name} anew={!!link} close={() => setSetting(null)} /> : <>
+          <button type="button" role="switch" aria-checked={on} aria-expanded={link ? undefined : open} onClick={() => flip(name)}><Tile x={x} size="sm" /><span className="txt"><b>{x.name}</b><span className={on ? `live${link?.problem ? " bad" : ""}` : ""}>{on ? <><u />{link?.problem ? "Needs a look" : link?.at ? `Updated ${since(link.at, today)}` : "Waits for the first update"}</> : open && !link ? (name === "tracker" ? "Three steps" : "Two steps") : link ? "Paused" : "Off"}</span></span><i className="sw" /></button>
+          {open && name === "tracker" ? <TrackerSetUp anew={!!link} close={() => setSetting(null)} /> : open ? <SetUp name={name} anew={!!link} close={() => setSetting(null)} /> : <>
             {on && link?.problem && <div className="wrong"><p role="status">{link.problem}{link.at && ` The last time it worked was ${since(link.at, today)}. What came until then is still here.`}</p>{name === "google" && <button type="button" className="mini" disabled={busy} onClick={again}>{busy ? "Reading…" : "Try again"}</button>}<button type="button" className="mini" onClick={setUp}>{fresh}</button></div>}
             <p>{does(name)} {x.cannot}{link && <> <button type="button" className="lk" aria-expanded={more === name} aria-label={`Change the link to ${x.name}`} onClick={() => setMore(more === name ? null : name)}>Change</button></>}</p>
             {link && more === name && <div className="acts">{!(on && link.problem) && <button type="button" className="mini" onClick={setUp}>{fresh}</button>}<button type="button" className="mini" onClick={() => forget(name)}>Forget it</button></div>}
@@ -76,8 +76,67 @@ function Copy({ label, text }: { label: string; text: string }) {
   const copy = async () => { try { await navigator.clipboard.writeText(text); toast("Copied"); } catch { toast("Your browser didn’t allow copying."); } };
   return <span className="key"><code>{text}</code><button type="button" className="mini" aria-label={`Copy ${label}`} onClick={copy}>Copy</button></span>;
 }
+/** Goes to the clipboard, or false. The text may still be on its way: Safari only allows it right at the tap. */
+async function toClipboard(text: string | Promise<string>): Promise<boolean> {
+  try {
+    if (typeof text === "string") await navigator.clipboard.writeText(text);
+    else await navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then((x) => new Blob([x], { type: "text/plain" })) })]);
+    return true;
+  } catch { return false; }
+}
+/** The script for a Google sheet (public/hibi-sheet.txt). Signed out, the sign-in page would come instead. */
+async function sheetScript(): Promise<string> {
+  const res = await fetch("/hibi-sheet.txt", { cache: "no-store" });
+  if (!res.ok || res.redirected) throw new Error("There is no script.");
+  return res.text();
+}
+/**
+ * The job tracker lives in a Google sheet, or in a file on this Mac. For the sheet the key counts from the moment it is
+ * copied, as it is pasted there before anyone is done here. So "Done" only closes, and never takes away a key that is needed.
+ */
+function TrackerSetUp({ anew, close }: { anew: boolean; close: () => void }) {
+  const { toast, refresh } = useApp(), [mac, setMac] = useState(false), [had] = useState(anew), [key] = useState(newKey), [kept, setKept] = useState(false), [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  const copyScript = async () => {
+    const script = sheetScript(), copied = await toClipboard(script);
+    toast(copied ? "Script copied" : await script.then(() => "Your browser didn’t allow copying.", () => AWAY));
+  };
+  const copyKey = async () => {
+    if (busy) return;
+    const copying = toClipboard(key);
+    setError("");
+    if (!kept) {
+      setBusy(true);
+      const wrong = await ask("tracker", "POST", { key });
+      setBusy(false);
+      if (wrong) return setError(wrong);
+      setKept(true);
+      await refresh();
+    }
+    toast((await copying) ? "Key copied" : "Your browser didn’t allow copying. Select the key and copy it yourself.");
+  };
+  const done = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!kept) return setError("Copy the key first. It works from then on.");
+    close();
+    toast(`${ABOUT.tracker.name} is on`);
+  };
+  const way = <p className="or">{mac ? "Is it in a Google sheet?" : "Is it a file on this Mac?"} <button type="button" className="lk" onClick={() => setMac(!mac)}>{mac ? "From the sheet instead" : "From this Mac instead"}</button></p>;
+  if (mac) return <SetUp name="tracker" anew={anew} close={close}>{way}</SetUp>;
+  return (
+    <form className="setup" onSubmit={done}>
+      <ol>
+        <li>On a computer, open your Google sheet, then Extensions, Apps Script. Delete what is there, paste this script and save it.{had && " If it is there already, go on with step 2."}<span className="key"><code>The script</code><button type="button" className="mini" onClick={copyScript}>Copy the script</button></span></li>
+        <li>Copy this key. It is only shown now{had ? ", and the old one stops working" : ""}.<span className="key"><code>{key}</code><button type="button" className="mini" aria-label="Copy the key" disabled={busy} onClick={copyKey}>Copy</button></span></li>
+        <li>Reload the sheet. Open its new menu Hibi and pick Connect. Google asks once for permission. Then paste the key, and tap Done here.</li>
+      </ol>
+      {error && <p role="alert">{error}</p>}
+      <div className="s-do"><button type="submit" className="go new">Done</button>{had && !kept && <button type="button" className="mini" onClick={close}>Cancel</button>}</div>
+      {!kept && way}
+    </form>
+  );
+}
 /** The two steps. A key counts from the moment "Done" is tapped, and is gone from here then. */
-function SetUp({ name, anew, close }: { name: LinkName; anew: boolean; close: () => void }) {
+function SetUp({ name, anew, close, children }: { name: LinkName; anew: boolean; close: () => void; children?: React.ReactNode }) {
   const { toast, refresh } = useApp(), [key] = useState(newKey), [text, setText] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false), google = name === "google";
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,6 +157,7 @@ function SetUp({ name, anew, close }: { name: LinkName; anew: boolean; close: ()
       </ol>
       {error && <p role="alert">{error}</p>}
       <div className="s-do"><button type="submit" className="go new" disabled={busy}>{google ? (busy ? "Connecting…" : "Connect") : "Done"}</button>{anew && <button type="button" className="mini" onClick={close}>Cancel</button>}</div>
+      {children}
     </form>
   );
 }

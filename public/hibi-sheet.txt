@@ -1,0 +1,133 @@
+/**
+ * Hibi for a Google sheet: sends the numbers of a job tracker, and who to write to when.
+ *
+ * In the sheet: Extensions, Apps Script. Delete what is there, paste all of this, save, and reload the sheet.
+ * A new menu Hibi appears. Pick Connect and paste the key from Hibi (Settings, Connected, Job tracker).
+ *
+ * It reads five columns of one tab, finds them by their name in the first row, and changes nothing in the sheet.
+ * Links, emails, pay and notes are never read. The key is kept with this script, not in a cell.
+ *
+ * It may only see this one sheet:
+ * @OnlyCurrentDoc
+ */
+const HIBI = "https://hibi.huhharshal.com/api/in/tracker", TAB = "Applications", EVERY_HOURS = 6;
+const COLUMNS = ["Company", "Status", "Applied", "Next step", "Follow-up on"];
+const SENT = ["Applied", "Replied", "Interview", "Offer", "Rejected", "No response"], ANSWERED = ["Replied", "Interview", "Offer", "Rejected"], OPEN = ["Applied", "Replied"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// ---------- The menu ----------
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu("Hibi").addItem("Connect", "hibiConnect").addItem("Send now", "hibiSendNow").addItem("Stop sending", "hibiStop").addToUi();
+}
+function hibiConnect() {
+  // Asks again when a permission was left out the first time.
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+  const ui = SpreadsheetApp.getUi(), box = ui.prompt("Connect to Hibi", "Paste the key from Hibi: Settings, Connected, Job tracker.", ui.ButtonSet.OK_CANCEL);
+  if (box.getSelectedButton() !== ui.Button.OK) return;
+  const key = box.getResponseText().trim();
+  if (!isKey_(key)) return tell_("This isn’t a key of Hibi. It starts with hibi_ and has 48 characters. Copy it again in Hibi, then pick Connect again.");
+  let sent, wrong;
+  try { sent = send_(key); } catch (e) { wrong = e; }
+  // A key that Hibi doesn't know is not kept. After any other trouble it is, and the next time may work.
+  if (wrong && wrong.status === 401) return tell_("Not connected. " + wrong.message);
+  PropertiesService.getDocumentProperties().setProperty("key", key);
+  removeTriggers_();
+  ScriptApp.newTrigger("hibiEverySixHours").timeBased().everyHours(EVERY_HOURS).create();
+  tell_(wrong ? "The key is saved, but nothing was sent yet. " + wrong.message + "\n\nThe sheet tries again every " + EVERY_HOURS + " hours, or when you pick Send now."
+    : "Connected. " + sent + "\n\nFrom now on the sheet sends by itself every " + EVERY_HOURS + " hours.");
+}
+function hibiSendNow() {
+  let text;
+  try { text = send_(savedKey_()); } catch (e) { text = "Not sent. " + e.message; }
+  tell_(text);
+}
+function hibiStop() {
+  removeTriggers_();
+  PropertiesService.getDocumentProperties().deleteProperty("key");
+  tell_("Stopped. The key is gone from this sheet, and nothing is sent any more. What is in Hibi stays.");
+}
+/** Google runs this one. Nobody is looking, so there is no box: what it throws comes as an email from Google. */
+function hibiEverySixHours() {
+  try { Logger.log(send_(savedKey_())); } catch (e) {
+    if (!e.passing) throw e;
+    Logger.log("Not sent, and tried again next time. " + e.message);
+  }
+}
+
+// ---------- Sending ----------
+function send_(key) {
+  const update = read_(), options = { method: "post", contentType: "application/json", headers: { Authorization: "Bearer " + key }, payload: JSON.stringify(update), followRedirects: false, muteHttpExceptions: true, timeoutSeconds: 30 };
+  let answer;
+  try { answer = UrlFetchApp.fetch(HIBI, options); } catch (e) {
+    const why = String(e.message).split(key).join("…");
+    // A missing permission doesn't go away by itself.
+    throw trouble_("Hibi can’t be reached. Google says: " + why, 0, !/permission|authori[sz]/i.test(why));
+  }
+  const status = answer.getResponseCode();
+  if (status !== 200) {
+    const next = { 401: " Then pick Hibi, Connect in the sheet.", 409: " Or pick Hibi, Stop sending in the sheet." }[status] || "";
+    throw trouble_((errorIn_(answer.getContentText()) || "Hibi answered " + status + ".") + next, status, status >= 500 || status === 429);
+  }
+  return "Sent to Hibi: " + update.sent + " sent, " + update.replied + " replied, " + update.follow.length + " to write to.";
+}
+/** What Hibi itself says is wrong. */
+function errorIn_(text) {
+  try { const x = JSON.parse(text).error; return typeof x === "string" ? x : ""; } catch (e) { return ""; }
+}
+/** `passing`: it may well work the next time. */
+function trouble_(text, status, passing) {
+  const e = new Error(text);
+  e.status = status || 0;
+  e.passing = !!passing;
+  return e;
+}
+function isKey_(key) { return /^hibi_[\w-]{43}$/.test(key || ""); }
+function savedKey_() {
+  const key = PropertiesService.getDocumentProperties().getProperty("key");
+  if (!isKey_(key)) throw trouble_("There is no key yet. Pick Hibi, Connect in the sheet.");
+  return key;
+}
+function removeTriggers_() {
+  ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === "hibiEverySixHours").forEach((t) => ScriptApp.deleteTrigger(t));
+}
+function tell_(text) { const ui = SpreadsheetApp.getUi(); ui.alert("Hibi", text, ui.ButtonSet.OK); }
+
+// ---------- Reading ----------
+/** Two numbers, and who to write to when. Interviews aren't sent, as the sheet has no day and time for them. */
+function read_() {
+  const book = SpreadsheetApp.getActiveSpreadsheet(), zone = book.getSpreadsheetTimeZone(), sheet = book.getSheetByName(TAB);
+  if (!sheet) throw trouble_("This sheet has no tab “" + TAB + "”.");
+  const count = sheet.getLastRow() - 1, width = sheet.getLastColumn(), heads = width ? sheet.getRange(1, 1, 1, width).getValues()[0].map((x) => String(x).trim().toLowerCase()) : [];
+  const at = COLUMNS.map((name) => heads.indexOf(name.toLowerCase())), missing = COLUMNS.filter((_, i) => at[i] < 0);
+  if (missing.length) throw trouble_("The first row of “" + TAB + "” has no column " + missing.map((x) => "“" + x + "”").join(", ") + ".");
+  const columns = count > 0 ? at.map((i) => sheet.getRange(2, i + 1, count, 1).getValues()) : [], rows = [];
+  for (let i = 0; i < count; i++) {
+    const [company, status, applied, next, follow] = columns.map((x) => x[i][0]);
+    if ([company, status, applied, next, follow].some((x) => x !== "")) rows.push({ company, status, next, applied: day_(applied, zone, i + 2, "Applied"), on: day_(follow, zone, i + 2, "Follow-up on") });
+  }
+  // A sheet in the middle of an upload would take every follow-up out of Hibi.
+  if (!rows.length) throw trouble_("The tab “" + TAB + "” has no rows yet.");
+  const today = number_(Utilities.formatDate(new Date(), zone, "yyyy-MM-dd")), sent = rows.filter((r) => r.applied || SENT.includes(r.status));
+  const follow = rows.filter((r) => {
+    if (!OPEN.includes(r.status) || !r.on || !String(r.company).trim()) return false;
+    // What waited for more than a week is too old for a short message.
+    const days = number_(r.on) - today;
+    return days >= -7 && days <= 14;
+  }).map((r) => ({ who: cut_(r.company, 80), why: cut_(r.next || (r.applied ? "Sent on " + Number(r.applied.slice(8)) + " " + MONTHS[Number(r.applied.slice(5, 7)) - 1] + ", no answer yet" : ""), 160), on: r.on }));
+  follow.sort((a, b) => (a.on < b.on ? -1 : a.on > b.on ? 1 : 0));
+  return { sent: sent.length, replied: sent.filter((r) => ANSWERED.includes(r.status)).length, follow: follow.slice(0, 60) };
+}
+/** "2027-01-31" from a date or a text, "" from an empty cell. */
+function day_(x, zone, row, column) {
+  if (x && typeof x.getTime === "function") return Utilities.formatDate(x, zone, "yyyy-MM-dd");
+  const text = String(x).trim();
+  if (!text) return "";
+  // A day like 31 February is moved on by JavaScript, so it doesn't come back the same.
+  const time = /^\d{4}-\d\d-\d\d$/.test(text) ? Date.parse(text + "T00:00:00Z") : NaN;
+  if (isNaN(time) || new Date(time).toISOString().slice(0, 10) !== text) throw trouble_("Row " + row + ", “" + column + "” isn’t a date. Write it like 2027-01-31.");
+  return text;
+}
+/** Days since 1970, so two days can be compared. */
+function number_(day) { return Date.parse(day + "T00:00:00Z") / 864e5; }
+/** Letters and not their halves, so an emoji is never cut in two. */
+function cut_(x, most) { return Array.from(String(x)).slice(0, most).join(""); }

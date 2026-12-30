@@ -86,6 +86,23 @@ it shows the key once, and what to do with it. On a Mac the key goes into the Ke
 node scripts/hibi-send.mjs tracker update.json
 ```
 
+**From a Google sheet.** A job tracker in a Google sheet can send by itself, every 6 hours. Do this on a computer:
+
+1. In Hibi, open Settings, Connected, Job tracker, and tap "Copy the script".
+2. In the sheet, open Extensions, Apps Script. Delete what is there, paste the script and save it.
+3. In Hibi, copy the key. It works from that moment. Leave this page open.
+4. Reload the sheet. After a few seconds there is a new menu Hibi: pick Connect.
+5. Google asks for permission once, and says "Google hasn’t verified this app", because the script is your own. Click
+   Advanced, then "Go to …". Only do this for a script you pasted yourself. If no box for the key opens after that, pick
+   Connect again.
+6. Paste the key. The sheet says what it sent. Then tap Done in Hibi.
+
+The tab has to be called Applications, and its first row needs Company, Status, Applied, Next step and Follow-up on, in any
+order. Nothing else is read, and interviews are not sent, as the sheet has no time for them. Dates are read in the time
+zone of the sheet (File, Settings), so check that it is yours. The sheet can stay private (Share: Restricted). Whoever may
+edit it could also get at the key. "Send now" and "Stop sending" are in the same menu. When something is wrong, Google
+sends an email that says what. The script is [public/hibi-sheet.txt](public/hibi-sheet.txt).
+
 The top of [scripts/hibi-send.mjs](scripts/hibi-send.mjs) says what each one may send. With a key an app can
 send its own things; nothing in the planner can be read with it.
 
