@@ -18,8 +18,7 @@ The one list of what is next. Every Claude account and every computer uses this 
 
 ## Next
 
-- [ ] (Doing: `feature/round-2`) **Build round 2**: Work, Savings, Bills, Budget, Reminders and Connected, as drawn in `design/round2.html`. It holds the twelve small things of `fix/small-things` too.
-- [ ] **Connect it for real**, after round 2 is live: the owner's own keys for reminders, their calendar, and the apps that send something. The steps are in the README, "Connect other things".
+- [ ] **Connect it for real**: the owner's own keys for reminders, their calendar, and the apps that send something. The steps are in the README, "Connect other things".
 
 ## Later
 
@@ -59,3 +58,4 @@ The one list of what is next. Every Claude account and every computer uses this 
 
 - A button that puts a downloaded file back. It would write over the whole planner, with no way back. For an empty planner there is `pnpm db:restore`.
 - Walks along the old road to Kyoto. They go around an island with Hibi's own places now.
+- [x] Round 2 built: Work, Savings, Bills, Budget, Reminders and Connected, and a Google sheet that sends its numbers (30 Dec 2026)

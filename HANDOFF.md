@@ -15,7 +15,7 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 - **Round 1 is built:** Today, To-dos, Calendar, Habits, Goals, More and the lock page, on laptop and phone.
 - **Settings are built,** in four parts: Look, Habits, Reminders and Connected. The choice is saved with the planner, so every device has it.
 - **Seven pages under More are built:** Money, Vision board, Sleep, Walk, When did I last, The year in colours and Postcards. [docs/plan.md](docs/plan.md) says what each one does.
-- **Round 2 is built** on the branch `feature/round-2`: Work, the parts Savings, Bills and Budget of Money, Reminders and Connected in Settings, and what of it stands on Today and in the calendar. Not live until it is merged.
+- **Round 2 is built:** Work, the parts Savings, Bills and Budget of Money, Reminders and Connected in Settings, and what of it stands on Today and in the calendar.
 - **Live since 30 December 2026** at https://hibi.huhharshal.com: Vercel, a Neon database in Singapore, and a private Blob store for the Sunday backups.
 - **What is next:** [TASKS.md](TASKS.md).
 - **Checked:** 691 unit tests, types, lint, a production build, and 912 browser checks in Chrome at laptop and phone size. The pages were also checked in other pictures, layouts and letters, and the phone screens in Safari's engine.
