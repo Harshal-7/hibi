@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { backupOf } from "@/lib/planner/backup";
 import { changeSchema } from "@/lib/planner/change-schema";
 import { applyAll } from "@/lib/planner/changes";
-import { event, flow, goal, habit, payment, pin, planner, rare, TODAY, todo } from "@/lib/planner/testing";
+import { bill, event, flow, follow, goal, habit, interview, payment, pin, planner, rare, target, TODAY, todo, win } from "@/lib/planner/testing";
 import type { Change } from "@/lib/planner/types";
 
 import type { Db } from "./client";
@@ -62,7 +62,29 @@ describe("saving the planner", () => {
     { do: "payment", row: payment({ id: "m2", flowId: "f2" }) },
     { do: "pin", row: pin({ goalId: "g", sort: 5 }) },
     { do: "pin", row: pin({ id: "p2", kind: "photo", picture: "photo-1", x: -40, turn: -4 }) },
+    { do: "follow", row: follow({}) },
+    { do: "follow", row: follow({ id: "fu2", done: TODAY }) },
+    { do: "interview", row: interview({ list: [{ t: "Water", k: false }], sheet: "https://example.com/prep" }) },
+    { do: "interview", row: interview({ done: true }) },
+    { do: "interview", row: interview({ id: "i2" }) },
+    { do: "win", row: win({}) },
+    { do: "win", row: win({ id: "w2", date: "2027-01-02" }) },
+    { do: "bill", row: bill({}) },
+    { do: "bill", row: bill({ id: "b2", every: "year", auto: true, flowId: "f", paidOn: TODAY, told: "2027-02-20" }) },
+    { do: "target", row: target({ by: "2027-08-01" }) },
+    { do: "target", row: target({ id: "s2", has: 500 }) },
+    { do: "money", savings: 290_000 },
+    { do: "money", normal: 24_000, leftOut: ["m"], asked: "2026-12" },
+    { do: "limit", flowId: "f", amount: 9000 },
+    { do: "limit", flowId: "f2", amount: 100 },
+    { do: "limit", flowId: "f2", amount: null },
+    { do: "remind", morning: { on: false, at: 480 } },
     { do: "remove", kind: "goal", id: "g" },
+    { do: "remove", kind: "follow", id: "fu2" },
+    { do: "remove", kind: "interview", id: "i2" },
+    { do: "remove", kind: "win", id: "w2" },
+    { do: "remove", kind: "bill", id: "b2" },
+    { do: "remove", kind: "target", id: "s2" },
     { do: "remove", kind: "rare", id: "r2" },
     { do: "remove", kind: "payment", id: "m" },
     { do: "remove", kind: "flow", id: "f2" },
