@@ -17,7 +17,7 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 - **Seven pages under More are built:** Money, Vision board, Sleep, Walk, When did I last, The year in colours and Postcards. [docs/plan.md](docs/plan.md) says what each one does.
 - **Live since 30 December 2026** at https://hibi.huhharshal.com: Vercel, a Neon database in Singapore, and a private Blob store for the Sunday backups.
 - **What is next:** [TASKS.md](TASKS.md).
-- **Checked:** 520 unit tests, types, lint, a production build, and 578 browser checks in Chrome at laptop and phone size. The pages were also checked in other pictures, layouts and letters, and the phone screens in Safari's engine.
+- **Checked:** 544 unit tests, types, lint, a production build, and 623 browser checks in Chrome at laptop and phone size. The pages were also checked in other pictures, layouts and letters, and the phone screens in Safari's engine.
 - **Not checked yet:** a real phone.
 
 ## Start on a new computer or account
@@ -57,13 +57,15 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 - On a phone the bar has Today, Calendar, plus, Goals and More. To-dos and Habits are the first two on More.
 - Today shows at most two lines above the list, in this order: last night's sleep, a birthday, a postcard, something it is time for again.
 - Money: "a day" is what is left, divided by the days left, and today counts. What repeats every month counts from the 1st.
-- Vision board: photos are made small in the browser and lose the place where they were taken. They are kept in the database, and in every backup.
+- Vision board: photos are made small in the browser and lose the place where they were taken. They are kept in the database, with a small copy for More. The weekly backups keep each photo once, and delete it only when no kept backup needs it.
 - Sleep: eight hours or more is a full moon. One night is one stretch, without naps.
-- Walk: an island with 24 stops, 120 km around. When did I last: "how often" is learned from the last times, or set.
+- Walk: an island with 24 stops, 120 km around. A new distance for one walk counts from that day on. When did I last: "how often" is learned from the last times, or set.
 - A postcard comes back after a month and after a year.
 - The planner is read again when its window gets the focus, not every minute. Otherwise the database would never sleep, and that can cost money.
 - Every action is a small change that can be sent twice without harm. That is what makes it work offline.
 - Goal progress is simply steps done out of all steps.
+- On Today, a tap on the tick ticks and a tap on the name opens the form.
+- While private things are hidden they are blurred, and a screen reader says "private" in their place.
 - Preview builds have no database, so a branch can never touch real data.
 - The test passphrase in `.env.example` is public. The live site refuses it.
 
