@@ -4,12 +4,13 @@ import { useState } from "react";
 
 import { daysBetween, many, type Day } from "@/lib/day";
 import { isSecond, leaveLine, smooth } from "@/lib/dom";
+import { reordered } from "@/lib/planner/changes";
 import { capital } from "@/lib/planner/parse";
 import { agoText, COMMON, didOn, dueRares, everyText, exactText, lookFor, nextRare, rareBack, rareFacts, rareToday, readEvery, roughly, thirst, type RareFacts } from "@/lib/planner/rares";
 import type { Change, Planner } from "@/lib/planner/types";
 
 import { newId, useApp, type View, type Words } from "./app-context";
-import { lowerFirst } from "./bits";
+import { lowerFirst, Place } from "./bits";
 import { Modes, Pill, Stepper } from "./composer/parts";
 import { PastMonth } from "./composer/past-month";
 import { Thing } from "./composer/thing";
@@ -31,11 +32,14 @@ const placeAfter = (p: Planner) => Math.max(COMMON.length - 1, ...p.rares.map((r
 function RareForm({ old, place, onClose, onDone = onClose }: { old?: RareFacts; place?: number; onClose: () => void; onDone?: () => void }) {
   const app = useApp(), { p, today } = app, [name, setName] = useState(old?.rare.name ?? (place == null ? "" : COMMON[place])), [picked, setPicked] = useState<Partial<ReturnType<typeof lookFor>>>(old ? { tile: old.rare.tile, icon: old.rare.icon } : {});
   const [every, setEvery] = useState(old?.rare.every ?? null), [last, setLast] = useState<Day | null>(null), [far, setFar] = useState(false), [error, setError] = useState("");
+  const all = p.rares, was = all.findIndex((r) => r.id === old?.rare.id), [at, setAt] = useState(was);
   const look = { ...lookFor(name), ...picked }, days = roughly(today), known = days.some(([, d]) => d === last);
   const save = () => {
     const title = name.trim(), id = old?.rare.id ?? newId();
     if (!title) return setError("Give it a name first.");
-    const row = { id, ...look, name: title, every, sort: old?.rare.sort ?? place ?? placeAfter(p) }, changes: Change[] = [{ do: "rare", row }, ...(last ? [didOn(row, last)] : [])];
+    const row = { id, ...look, name: title, every, sort: old?.rare.sort ?? place ?? placeAfter(p), plant: old?.rare.plant ?? null }, changes: Change[] = [{ do: "rare", row }, ...(last ? [didOn(row, last)] : [])];
+    // Each keeps its own plant wherever it stands.
+    if (at !== was) changes.push(...reordered(all.map((r) => (r.id === id ? row : r)).map((r) => ({ ...r, plant: r.plant ?? r.sort })), id, at).map((x): Change => ({ do: "rare", row: x })));
     app.toast(old ? "Saved" : `Added: ${title}`);
     onDone();
     if (old) return app.change(changes);
@@ -63,6 +67,7 @@ function RareForm({ old, place, onClose, onDone = onClose }: { old?: RareFacts; 
           <div className="r-pills" role="group" aria-label="Often used">{RHYTHMS.map((n) => <Pill key={n} on={every === n} onClick={() => setEvery(n)}>{exactText(n)}</Pill>)}</div>
           <Stepper label="Days between" value={many(every, "day")} read={(t) => { const n = readEvery(t); if (n) setEvery(n); }} step={(up) => setEvery(Math.min(3650, Math.max(1, every + (up ? 1 : -1))))} />
         </>}
+        {old && all.length > 1 && <Place at={at} of={all.length} set={setAt} />}
       </>}
     </Thing>
   );

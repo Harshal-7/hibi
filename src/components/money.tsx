@@ -8,14 +8,14 @@ import { byDay, firstMonth, fixedIn, monthOf, readSpend, rupees, type Month } fr
 import type { Flow, Payment } from "@/lib/planner/types";
 
 import { newId, useApp, type View, type Words } from "./app-context";
-import { Arrows, lowerFirst, Nothing } from "./bits";
+import { Arrows, lowerFirst, Nothing, Priv } from "./bits";
 import { Icon, Tile } from "./icon";
 import { Amount, goesTo, PlaceForm, Places, Spend, useSpend } from "./money-forms";
 import { River, Sum } from "./money-river";
 import { FirstVisit } from "./money-start";
 import { AddLine } from "./quick";
 
-const Big = ({ n }: { n: number }) => <span className="priv">{rupees(n)}</span>;
+const Big = ({ n }: { n: number }) => <Priv as="span">{rupees(n)}</Priv>;
 /** What each day still has. That is what this page is opened for. */
 export function moneyWords({ p, today }: View): Words {
   const m = monthOf(p, today, today), month = monthName(today);

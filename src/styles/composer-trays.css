@@ -99,3 +99,7 @@
   .app .mon .arr button{min-width:44px;height:44px}.app .mon-d button{height:44px}
   .mon-d{gap:0}
 }
+/* Its place among the others */
+.c-place{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.app .c-place h3{margin:0}
+.app .c-place .step button{width:44px;height:44px}

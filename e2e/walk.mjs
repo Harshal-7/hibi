@@ -23,7 +23,9 @@ is("a walk adds 3 km", (await far()) === before + 3, `${before} > ${await far()}
 is("and moves the hiker", (await hiker()) !== from, await hiker());
 await tick.click();
 is("taking it back brings both back", (await far()) === before && (await hiker()) === from, `${await far()}, ${await hiker()}`);
+await button("Longer walk").click();
 for (let n = 0; n < 24 && (await left()) > (await each()); n++) await button("Longer walk").click();
+is("a longer walk leaves the ones before it as they were", (await far()) === before && (await each()) > 3, `${before} > ${await far()}, ${await each()}`);
 const goal = await text(".w-next b");
 is("a stop ahead has no stamp yet", !/reached/.test(await stamp(goal).getAttribute("aria-label")), goal);
 await tick.click();
@@ -82,6 +84,7 @@ await add();
 is("the walk starts at home", /stone bridge/.test(await text(".hello h1")) && (await left()) === 5, await text(".hello"));
 await go("More");
 const tile = p.locator(".world,.mlist").getByRole("button", { name: /^Walk/ });
+is("and when the last weekly backup was made", /^Made on Sun, \d+ \w+\. The next one is on Sunday\.$/.test(await text(".mlist .copy span:last-child")), await text(".mlist .copy"));
 is("More says how far it is", /5 km to the stone bridge/.test(await tile.innerText()), await tile.innerText());
 
 await end(p);

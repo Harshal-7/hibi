@@ -84,6 +84,15 @@ is("no sideways scroll", await fits());
 await reload();
 is("and that stays too", (await says("Call Aunt Leela")) === "9 days ago" && (await plant("Wash the bike").count()) === 1, await says("Call Aunt Leela"));
 
+// Another place on the shelf
+const shelf = async () => (await p.locator(".shelf [data-id] .r-see b").allInnerTexts()), pots = () => p.locator(".shelf [data-id] .potted").evaluateAll((all) => all.map((e) => e.innerHTML.length)), [names, looks] = [await shelf(), await pots()];
+await look(names[0]);
+await button("Change").click();
+await button("One place later").click();
+await add();
+const [names2, looks2] = [await shelf(), await pots()];
+is("a thing can be moved, and takes its plant along", names2[0] === names[1] && names2[1] === names[0] && looks2[0] === looks[1] && looks2[1] === looks[0], `${names} > ${names2} / ${looks} > ${looks2}`);
+
 // An empty shelf
 while (await p.locator(".r-did").count()) { await p.locator(".r-see").first().click(); await button("Change").click(); await form.getByRole("button", { name: "Delete" }).click(); await pause(); }
 is("an empty shelf has something to start with", (await p.locator(".ghost").count()) === 6, String(await p.locator(".ghost").count()));

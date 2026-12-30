@@ -1,5 +1,6 @@
 import { weekOf, type Day } from "@/lib/day";
 
+import { ONE_WALK } from "./changes";
 import type { Habit, HabitLog, Planner } from "./types";
 
 /** A stop on the way around the island. `the` is its name inside a sentence, `km` how far it is from home. */
@@ -17,8 +18,8 @@ export const STOPS: Stop[] = LEGS.map(([name, the], i) => ({ name, the, km: LEGS
 
 /** The habit that moves you: the chosen one, the first with footsteps on it, or the first that is called a walk. */
 export const walkHabit = ({ habits, profile: { walk } }: Planner): Habit | null => habits.find((h) => h.id === walk?.habitId) ?? habits.find((h) => h.icon === "footprints") ?? habits.find((h) => /\bwalk/i.test(h.name)) ?? null;
-/** What one time of a habit goes that only says yes. */
-export const eachWalk = (p: Planner) => p.profile.walk?.km ?? 3;
+/** What one time of a habit goes that only says yes: now, or on a day before it was changed. */
+export const eachWalk = ({ profile: { walk } }: Planner, day?: Day) => (day && walk?.before?.find((x) => day < x.to)?.km) || (walk?.km ?? ONE_WALK);
 /** How much of a habit is one km, when it says by itself how far it went: 12 minutes, 1300 steps. Else null, and one time goes as far as is set. */
 export const perKm = (h: Habit): number | null => (h.type === "mins" ? 12 : h.type !== "count" ? null : /^(km|kilomet)/i.test(h.unit.trim()) ? 1 : /^step/i.test(h.unit.trim()) ? 1300 : null);
 /** A day that was done with a small part of today's goal, or with many times of it, was counted in something else then: the habit was changed since. */
@@ -41,7 +42,7 @@ export type Walked = {
 };
 const round2 = (n: number) => Math.round(n * 100) / 100;
 export function walked(p: Planner): Walked {
-  const habit = walkHabit(p), each = eachWalk(p), days = habit ? Object.entries(p.logs[habit.id] ?? {}).map(([d, log]): [Day, number] => [d, kmOf(habit, log, each)]).filter(([, km]) => km > 0).sort(([a], [b]) => (a < b ? -1 : 1)) : [];
+  const habit = walkHabit(p), each = eachWalk(p), days = habit ? Object.entries(p.logs[habit.id] ?? {}).map(([d, log]): [Day, number] => [d, kmOf(habit, log, eachWalk(p, d))]).filter(([, km]) => km > 0).sort(([a], [b]) => (a < b ? -1 : 1)) : [];
   const km = round2(days.reduce((n, [, x]) => n + x, 0)), rounds = Math.floor(km / ROUND), at = round2(km - rounds * ROUND), last = STOPS.findLastIndex((s) => s.km <= at), left = round2((STOPS[last + 1]?.km ?? ROUND) - at);
   const recent = days.slice(-5), usual = recent.length ? recent.reduce((n, [, x]) => n + x, 0) / recent.length : each;
   return { habit, km, days, rounds, at, last, next: last + 1, left, walks: Math.max(1, Math.ceil(round2(left / usual))) };

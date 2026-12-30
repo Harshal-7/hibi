@@ -10,7 +10,7 @@ import { ahead, eachWalk, kmText, perKm, reachedOn, ROUND, STOPS, walked, weekWa
 import { defs } from "@/scene/island.mjs";
 import { stamp } from "@/scene/island-places.mjs";
 
-import { useApp, type View, type Words } from "./app-context";
+import { spoken, useApp, type View, type Words } from "./app-context";
 import { Count, Nothing, Priv, Tick, Way } from "./bits";
 import { Icon, Tile } from "./icon";
 import { aboutStops, flagAt, IslandAround, setLooking, useLooking } from "./walk-map";
@@ -39,8 +39,8 @@ function TodayWalk({ h }: { h: Habit }) {
     <div className={`w-now ${h.tile} ${app.just === h.id ? "just" : ""}`}>
       <Tile x={h} />
       <div className="txt"><Priv on={isPrivate(p, h.goalId)}>{h.name}</Priv><span>{done ? "Done today" : far ? "How far today?" : "Did you walk today?"}</span></div>
-      {!far ? <Tick on={done} label={h.name} onClick={() => log({ do: "log", habitId: h.id, date: today, amount: done ? 0 : Math.max(h.target, amount), done: !done })} /> : (
-        <Count names={[`Less ${h.name}`, `More ${h.name}`]} less={amount > 0 && (() => log(bumpHabit(p, h, today, -step)))} more={() => log(bumpHabit(p, h, today, step))} n={amount} unit={h.type === "mins" ? " min" : ` ${h.unit}`} met={done} />
+      {!far ? <Tick on={done} label={spoken(app, h.name, isPrivate(p, h.goalId))} onClick={() => log({ do: "log", habitId: h.id, date: today, amount: done ? 0 : Math.max(h.target, amount), done: !done })} /> : (
+        <Count names={["Less", "More"].map((x) => `${x} ${spoken(app, h.name, isPrivate(p, h.goalId))}`) as [string, string]} less={amount > 0 && (() => log(bumpHabit(p, h, today, -step)))} more={() => log(bumpHabit(p, h, today, step))} n={amount} unit={h.type === "mins" ? " min" : ` ${h.unit}`} met={done} />
       )}
     </div>
   );
@@ -111,7 +111,7 @@ function Choose({ h, label }: { h: Habit | null; label: string }) {
 }
 /** What moves you, and how far one time of it goes. */
 function Counts({ h }: { h: Habit }) {
-  const { p, change } = useApp(), each = eachWalk(p), per = perKm(h), by = (n: number) => change([{ do: "walk", habitId: h.id, km: Math.min(30, Math.max(0.5, each + n)) }]);
+  const { p, today, change } = useApp(), each = eachWalk(p), per = perKm(h), earlier = !per && !!p.profile.walk?.before && Object.keys(p.logs[h.id] ?? {}).some((d) => eachWalk(p, d) !== each), by = (n: number) => change([{ do: "walk", habitId: h.id, km: Math.min(30, Math.max(0.5, each + n)), from: today }]);
   return (
     <section className="w-set">
       <h2>What counts</h2>
@@ -121,6 +121,7 @@ function Counts({ h }: { h: Habit }) {
           <Count names={["Shorter walk", "Longer walk"]} less={each > 0.5 && (() => by(-0.5))} more={each < 30 && (() => by(0.5))} n={Math.round(each * 10) / 10} unit=" km" />
         </div>
       )}
+      {earlier && <p>Walks before the change keep their distance.</p>}
     </section>
   );
 }

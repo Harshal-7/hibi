@@ -108,6 +108,8 @@ export function readAmount(text: string): number | null {
   return n >= 1 && n <= MOST ? n : null;
 }
 
+/** "1 200" and "1 20 000" are one number too. Three figures before a space are not: "bus 500 240". */
+const joined = (s: string) => s.replace(/(?<![\p{L}\p{N}.,/-])\d{1,2}(?: \d{2})* \d{3}(?![\p{L}\p{N}/]| \d{2,3}(?!\d)|[.,]\d)/gu, (x) => x.replaceAll(" ", ""));
 /** A number in a line that can be an amount: not a part of a word, of "5/1" or of "-50". */
 const NUMBER = new RegExp(`(?<![\\p{L}\\p{N}.,/₹]|(?:^|\\s)-)(?:${SIGN}\\s*)?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:k|l|${LARGE}))?(?:\\s*${AFTER})?(?![\\p{L}\\p{N}/]|\\.\\d)`, "giu");
 
@@ -119,6 +121,7 @@ export function readSpend(text: string, p: Money, today: Day, on = today): Said 
     const m = new RegExp(`(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`, "iu").exec(rest), d = m && find(m, today);
     if (m && d) { date = d; rest = `${rest.slice(0, m.index)} ${rest.slice(m.index + m[0].length)}`; break; }
   }
+  rest = joined(rest);
   // "2 coffees 240": the amount has a sign, or it is the last word, or the largest. "2l" is milk, so a single l has to be a capital.
   const numbers = [...rest.matchAll(NUMBER)].filter((m) => !/\dl$/.test(m[0])).map((m) => ({ at: m.index, all: m[0], sign: !/^\d[\d,.]*$/.test(m[0]), n: readAmount(m[0]) ?? 0 }));
   const one = numbers.find((n) => n.sign) ?? numbers.find((n) => !rest.slice(n.at + n.all.length).trim()) ?? numbers.toSorted((a, b) => b.n - a.n)[0];

@@ -130,6 +130,8 @@ describe("a line", () => {
     expect(say("2 coffees 240")).toEqual([240, "2 coffees", TODAY, null]);
     expect(say("2l milk 130")).toEqual([130, "2l milk", TODAY, null]);
     expect(say("₹90 for 3 bananas")).toEqual([90, "3 bananas", TODAY, null]);
+    expect([say("food 1 200"), say("1 20 000 car"), say("food 1 200 5/1")].map((x) => x[0])).toEqual([1200, 120_000, 1200]);
+    expect([say("bus 500 240"), say("2 coffees 240"), say("12 34 rice"), say("food 1 200 300")].map((x) => x[0])).toEqual([240, 240, 34, 300]);
     expect(say("7up 40")).toEqual([40, "7up", TODAY, null]);
     expect(say("2 coffees 240 food")).toEqual([240, "2 coffees", TODAY, "food"]);
     expect(say("food 120 5/1")).toEqual([120, "5/1", TODAY, "food"]);

@@ -3,6 +3,9 @@ import type { Change, Planner, Profile } from "./types";
 const upsert = <T extends { id: string }>(xs: T[], row: T): T[] => (xs.some((x) => x.id === row.id) ? xs.map((x) => (x.id === row.id ? row : x)) : [...xs, row]);
 const without = <T>(record: Record<string, T>, drop: (key: string) => boolean): Record<string, T> => Object.fromEntries(Object.entries(record).filter(([k]) => !drop(k)));
 
+/** How far one walk goes until someone says so, in km. */
+export const ONE_WALK = 3;
+
 type ProfileChange = Extract<Change, { do: "profile" | "look" | "shown" | "walk" }>;
 /** The profile after a change to it. The server saves exactly this, so it can't drift from what the browser shows. */
 export function nextProfile(me: Profile, c: ProfileChange): Profile {
@@ -15,8 +18,12 @@ export function nextProfile(me: Profile, c: ProfileChange): Profile {
     }
     case "shown":
       return { ...me, shown: c.habits };
-    case "walk":
-      return { ...me, walk: { habitId: c.habitId, km: c.km } };
+    case "walk": {
+      const { do: _, from, ...set } = c, was = me.walk?.before ?? [], km = me.walk?.km ?? ONE_WALK;
+      // Several steps on one day are one change: what counted before that day is what stays.
+      const before = set.before ?? (from && km !== c.km && !was.some((x) => x.to >= from) ? [...was, { to: from, km }] : was);
+      return { ...me, walk: { habitId: c.habitId, km: c.km, ...(before.length && { before }) } };
+    }
   }
 }
 
@@ -78,5 +85,13 @@ export function applyChange(p: Planner, c: Change): Planner {
     case "order":
       return { ...p, habits: p.habits.map((h) => (c.habits.includes(h.id) ? { ...h, sort: c.habits.indexOf(h.id) } : h)).sort(inOrder) };
   }
+}
+/** Puts one of them in another place, and gives the ones whose `sort` has to change for that. */
+export function reordered<T extends { id: string; sort: number }>(rows: T[], id: string, to: number): T[] {
+  const row = rows.find((x) => x.id === id), next = row ? rows.filter((x) => x !== row).toSpliced(to, 0, row) : rows;
+  let last = -Infinity;
+  // They share out the numbers they had. Two that were the same can't stay so.
+  const sorts = rows.map((x) => x.sort).sort((a, b) => a - b).map((n) => (last = Math.max(n, last + 1)));
+  return next.flatMap((x, i) => (x.sort === sorts[i] ? [] : [{ ...x, sort: sorts[i] }]));
 }
 export const applyAll = (p: Planner, changes: Change[]) => changes.reduce(applyChange, p);

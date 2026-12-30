@@ -9,6 +9,7 @@ import { course, scaleOf, type Water } from "@/lib/planner/money-course";
 import { pondOf } from "@/lib/planner/money-plan";
 
 import { useApp } from "./app-context";
+import { Priv } from "./bits";
 import { skin, small } from "./money-land";
 
 /** There is room for this many places. The smaller ones share one arm. */
@@ -34,7 +35,7 @@ export function RiverTile() {
   return (
     <div ref={box} className="m-tile" aria-hidden style={skin(light)}>
       <svg aria-hidden="true" dangerouslySetInnerHTML={{ __html: art }} />
-      {m.got > 0 && <span><b className="priv">{rupees(m.left)}</b>{m.left < 0 ? "over" : "left"}</span>}
+      {m.got > 0 && <span><Priv>{rupees(m.left)}</Priv>{m.left < 0 ? "over" : "left"}</span>}
     </div>
   );
 }

@@ -9,7 +9,7 @@ export const todo = (x: Partial<Todo>): Todo => ({ id: "t", ...tiled, title: "Th
 export const event = (x: Partial<PlannerEvent>): PlannerEvent => ({ id: "e", ...tiled, title: "Event", date: TODAY, min: null, len: 60, repeat: "", days: [], birthday: false, goalId: null, ...x });
 export const habit = (x: Partial<Habit>): Habit => ({ id: "h", ...tiled, name: "Habit", pattern: "days", on: [0, 1, 2, 3, 4, 5, 6], times: 3, type: "yes", target: 1, unit: "", min: null, goalId: null, startOn: "2027-01-01", sort: 0, ...x });
 export const goal = (x: Partial<Goal>): Goal => ({ id: "g", ...tiled, name: "Goal", by: null, note: "", steps: [], priv: false, sort: 0, ...x });
-export const rare = (x: Partial<Rare>): Rare => ({ id: "r", ...tiled, name: "Rare", every: null, sort: 0, ...x });
+export const rare = (x: Partial<Rare>): Rare => ({ id: "r", ...tiled, name: "Rare", every: null, sort: 0, plant: null, ...x });
 export const flow = (x: Partial<Flow>): Flow => ({ id: "f", ...tiled, name: "Food", way: "out", monthly: [], sort: 0, ...x });
 export const payment = (x: Partial<Payment>): Payment => ({ id: "m", flowId: "f", date: TODAY, amount: 100, note: "", ...x });
 export const pin = (x: Partial<Pin>): Pin => ({ id: "p", kind: "note", picture: null, text: "Steady", tile: "orange", goalId: null, x: 100, y: 100, size: 200, turn: 0, sort: 0, ...x });
