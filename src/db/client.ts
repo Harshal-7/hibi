@@ -25,8 +25,13 @@ export function createDb(connectionString: string, options: { max?: number } = {
   return drizzle(pool, { schema, casing: "snake_case" });
 }
 
+/** The made-up planner of `pnpm demo`: a database of its own, on this computer only. */
+const DEMO_URL = "postgres://hibi:hibi@localhost:54330/hibi_demo";
+/** The one switch between made-up and real data: HIBI_DATA=demo shows the made-up planner. On Vercel it is always the real one. */
+export const isDemo = () => process.env.HIBI_DATA === "demo" && !process.env.VERCEL;
+
 export function databaseUrl(): string {
-  const url = process.env.DATABASE_URL;
+  const url = isDemo() ? DEMO_URL : process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL isn't set. See .env.example.");
   return url;
 }

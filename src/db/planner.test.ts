@@ -1,12 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { backupOf } from "@/lib/planner/backup";
-import { applyAll, changeSchema } from "@/lib/planner/changes";
-import { event, goal, habit, TODAY, todo } from "@/lib/planner/testing";
+import { changeSchema } from "@/lib/planner/change-schema";
+import { applyAll } from "@/lib/planner/changes";
+import { event, flow, goal, habit, payment, pin, planner, rare, TODAY, todo } from "@/lib/planner/testing";
 import type { Change } from "@/lib/planner/types";
 
 import type { Db } from "./client";
-import { loadPlanner, restorePlanner, saveChanges } from "./planner";
+import { dropLoosePhotos, photoFiles, savePhoto } from "./photos";
+import { isEmpty, loadPlanner, restorePlanner, saveChanges } from "./planner";
+import { profile } from "./schema";
 import { createTestDb } from "./test/test-db";
 
 let db: Db, drop: () => Promise<void>;
@@ -34,7 +37,35 @@ describe("saving the planner", () => {
     { do: "day", date: TODAY, closed: true, mood: 4, line: "Line" },
     { do: "profile", name: "Someone", word: { year: "2027", word: "Steady" } },
     { do: "profile", lastDownload: TODAY },
+    { do: "look", scene: "fort", light: "night", layout: "route", letters: "round" },
+    { do: "look", layout: "top" },
+    { do: "habit", row: habit({ id: "h2", sort: 1_800_000_000_001 }) },
+    { do: "order", habits: ["h2", "h"] },
+    { do: "shown", habits: ["h2", "gone"] },
+    { do: "night", date: TODAY, bed: -20, up: null },
+    { do: "night", date: TODAY, bed: -20, up: 410 },
+    { do: "night", date: "2027-01-19", bed: 30, up: 400 },
+    { do: "night", date: "2027-01-19", bed: null, up: null },
+    { do: "walk", habitId: "h", km: 2.5 },
+    { do: "rare", row: rare({ every: null, sort: 1_800_000_000_001 }) },
+    { do: "rare", row: rare({ id: "r2", every: 90 }) },
+    { do: "did", rareId: "r", date: "2027-01-03", on: true },
+    { do: "did", rareId: "r", date: TODAY, on: true },
+    { do: "did", rareId: "r", date: "2027-01-10", on: true },
+    { do: "did", rareId: "r", date: "2027-01-10", on: false },
+    { do: "did", rareId: "r2", date: TODAY, on: true },
+    { do: "flow", row: flow({ monthly: [{ from: "2027-01", amount: 18_000 }] }) },
+    { do: "flow", row: flow({ id: "f2", way: "in", sort: 1 }) },
+    { do: "payment", row: payment({ note: "Lunch" }) },
+    { do: "payment", row: payment({ amount: 250, note: "" }) },
+    { do: "payment", row: payment({ id: "m2", flowId: "f2" }) },
+    { do: "pin", row: pin({ goalId: "g", sort: 5 }) },
+    { do: "pin", row: pin({ id: "p2", kind: "photo", picture: "photo-1", x: -40, turn: -4 }) },
     { do: "remove", kind: "goal", id: "g" },
+    { do: "remove", kind: "rare", id: "r2" },
+    { do: "remove", kind: "payment", id: "m" },
+    { do: "remove", kind: "flow", id: "f2" },
+    { do: "remove", kind: "pin", id: "p2" },
     { do: "remove", kind: "habit", id: "h" },
     { do: "remove", kind: "event", id: "e" },
   ];
@@ -48,14 +79,37 @@ describe("saving the planner", () => {
       expect(await loadPlanner(db)).toEqual({ ...here, logs: Object.fromEntries(Object.entries(here.logs).filter(([, v]) => Object.keys(v).length)) });
     }
   });
+  it("gives a planner from before there was a choice the first look and the first three habits", async () => {
+    const { look: _, shown: __, walk: ___, ...old } = (await loadPlanner(db)).profile;
+    await db.update(profile).set({ data: old });
+    expect((await loadPlanner(db)).profile).toEqual({ ...old, look: { scene: "road", light: "clock", layout: "around", letters: "clean" }, shown: null, walk: null });
+  });
   it("saves a batch whole or not at all", async () => {
     const before = await loadPlanner(db), bad = { do: "todo", row: { ...todo({ id: "x" }), title: null } } as unknown as Change;
     await expect(saveChanges(db, [{ do: "todo", row: todo({ id: "y" }) }, bad])).rejects.toThrow();
     expect(await loadPlanner(db)).toEqual(before);
   });
   it("refuses what isn't a change", () => {
-    for (const c of [{ do: "todo", row: { ...todo({}), date: "2027-02-30" } }, { do: "todo", row: { ...todo({}), title: " " } }, { do: "habit", row: { ...habit({}), on: [7] } }, { do: "drop" }, null]) expect(changeSchema.safeParse(c).success).toBe(false);
+    for (const c of [{ do: "todo", row: { ...todo({}), date: "2027-02-30" } }, { do: "todo", row: { ...todo({}), title: " " } }, { do: "habit", row: { ...habit({}), on: [7] } }, { do: "look", scene: "moon" }, { do: "look", light: "noon" }, { do: "drop" }, null]) expect(changeSchema.safeParse(c).success).toBe(false);
   });
+});
+
+describe("photos of the board", () => {
+  it("stay while a pin shows them, and in the first week", async () => {
+    const data = Buffer.from("x"), type = "image/webp", ids = async () => (await photoFiles(db)).map((x) => x.id).sort();
+    for (const id of ["shown", "loose", "loose"]) await savePhoto(db, { id, type, data });
+    await saveChanges(db, [{ do: "pin", row: pin({ id: "p3", kind: "photo", picture: "shown" }) }]);
+    await dropLoosePhotos(db);
+    expect(await ids()).toEqual(["loose", "shown"]);
+    await dropLoosePhotos(db, Date.now() + 8 * 864e5);
+    expect(await ids()).toEqual(["shown"]);
+  });
+});
+
+it("keeps the order of things that are saved together", async () => {
+  const ids = ["z9", "a1", "m5", "b2", "y8", "c3"];
+  await saveChanges(db, ids.map((id): Change => ({ do: "todo", row: todo({ id, title: id }) })));
+  expect((await loadPlanner(db)).todos.map((t) => t.id).filter((id) => ids.includes(id))).toEqual(ids);
 });
 
 describe("restoring a backup", () => {
@@ -63,10 +117,12 @@ describe("restoring a backup", () => {
     const other = await createTestDb();
     try {
       const from = await loadPlanner(other.db);
-      const file = backupOf({ ...from, profile: { ...from.profile, name: "Asha", startedOn: "2026-12-20" }, habits: [habit({})], logs: { h: { [TODAY]: { amount: 1, done: true } } } });
-      expect(await restorePlanner(other.db, file)).toBe(3);
+      const file = backupOf({ ...from, profile: { ...from.profile, name: "Asha", startedOn: "2026-12-20", look: { scene: "train", light: "morning", layout: "top", letters: "round" }, shown: ["h"] }, habits: [habit({})], logs: { h: { [TODAY]: { amount: 1, done: true } } } }, [{ id: "a", type: "image/webp", data: Buffer.from("RIFF0000WEBPhibi").toString("base64") }]);
+      expect(await restorePlanner(other.db, file)).toBe(5);
       expect(await loadPlanner(other.db)).toEqual(file.planner);
+      expect(await photoFiles(other.db)).toEqual(file.photos);
       await expect(restorePlanner(other.db, file)).rejects.toThrow(/already has things/);
+      expect([planner(), planner({ nights: { [TODAY]: { bed: 0, up: 400 } } })].map(isEmpty)).toEqual([true, false]);
     } finally {
       await other.drop();
     }

@@ -1,13 +1,17 @@
 /** Reads the whole planner and saves changes to it. */
-import { and, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 
 import { dayOf, type Day } from "@/lib/day";
+import { readLook } from "@/lib/look";
 import { changesFromBackup } from "@/lib/planner/backup";
+import { photoType } from "@/lib/planner/board";
+import { nextProfile } from "@/lib/planner/changes";
 import type { Change, Planner, Profile } from "@/lib/planner/types";
 
 import type { Db, DbOrTx } from "./client";
-import { days, events, eventsSeen, goals, habitLogs, habits, profile, todos } from "./schema";
+import { savePhoto } from "./photos";
+import { days, events, eventsSeen, flows, goals, habitLogs, habits, nights, payments, pins, profile, rareDays, rares, todos } from "./schema";
 
 /** The year Hibi is for starts on 1 January 2027; opened before that, it starts the day it is first opened. */
 const FIRST_DAY: Day = "2027-01-01";
@@ -16,31 +20,43 @@ function plain<T extends { createdAt: Date; updatedAt: Date }>({ createdAt: _, u
   return row;
 }
 
-async function loadProfile(db: DbOrTx, now: number): Promise<Profile> {
-  const [row] = await db.select().from(profile).where(eq(profile.id, 1));
-  if (row) return row.data;
-  const today = dayOf(now), data: Profile = { name: "", startedOn: today < FIRST_DAY ? today : FIRST_DAY, words: {}, lastDownload: null };
+/** `lock` keeps other devices from changing it until this one is done. */
+async function loadProfile(db: DbOrTx, now: number, lock = false): Promise<Profile> {
+  const mine = db.select().from(profile).where(eq(profile.id, 1)), [row] = await (lock ? mine.for("update") : mine);
+  // Planners saved before there was a choice have no look, no list of shown habits and no walk.
+  if (row) return { ...row.data, look: readLook(row.data.look), shown: row.data.shown ?? null, walk: row.data.walk ?? null };
+  const today = dayOf(now), data: Profile = { name: "", startedOn: today < FIRST_DAY ? today : FIRST_DAY, words: {}, lastDownload: null, look: readLook(null), shown: null, walk: null };
   await db.insert(profile).values({ id: 1, data }).onConflictDoNothing();
   return data;
 }
 
 export async function loadPlanner(db: DbOrTx, now = Date.now()): Promise<Planner> {
-  const [me, t, e, seen, h, logs, g, d] = await Promise.all([
+  const [me, t, e, seen, h, logs, g, d, n, r, did, f, money, board] = await Promise.all([
     loadProfile(db, now),
-    db.select().from(todos).orderBy(todos.createdAt),
-    db.select().from(events).orderBy(events.createdAt),
+    db.select().from(todos).orderBy(todos.createdAt, todos.id),
+    db.select().from(events).orderBy(events.createdAt, events.id),
     db.select().from(eventsSeen),
     db.select().from(habits).orderBy(habits.sort),
     db.select().from(habitLogs),
     db.select().from(goals).orderBy(goals.sort),
     db.select().from(days),
+    db.select().from(nights),
+    db.select().from(rares).orderBy(rares.sort),
+    db.select().from(rareDays).orderBy(desc(rareDays.date)),
+    db.select().from(flows).orderBy(flows.sort),
+    db.select().from(payments).orderBy(payments.createdAt, payments.id),
+    db.select().from(pins).orderBy(pins.sort),
   ]);
   const byHabit: Planner["logs"] = {};
   for (const l of logs) (byHabit[l.habitId] ??= {})[l.date] = { amount: l.amount, done: l.done };
+  const byRare: Planner["did"] = {};
+  for (const x of did) (byRare[x.rareId] ??= []).push(x.date);
   return {
     profile: me, todos: t.map(plain), events: e.map(plain), habits: h.map(plain), goals: g.map(plain), logs: byHabit,
     seen: Object.fromEntries(seen.map((s) => [`${s.eventId}@${s.date}`, true as const])),
     days: Object.fromEntries(d.map((x) => [x.date, { closed: x.closed, mood: x.mood, line: x.line }])),
+    nights: Object.fromEntries(n.map((x) => [x.date, { bed: x.bed, up: x.up }])),
+    rares: r.map(plain), did: byRare, flows: f.map(plain), payments: money.map(plain), pins: board.map(plain),
   };
 }
 
@@ -49,29 +65,25 @@ function fresh(table: PgTable): Record<string, SQL> {
   const snake = (k: string) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
   return Object.fromEntries(Object.keys(getTableColumns(table)).filter((k) => !["id", "createdAt", "updatedAt"].includes(k)).map((k) => [k, sql.raw(`excluded."${snake(k)}"`)]));
 }
-const TABLES = { todo: todos, event: events, habit: habits, goal: goals };
+const TABLES = { todo: todos, event: events, habit: habits, goal: goals, rare: rares, flow: flows, payment: payments, pin: pins };
 
 async function save(tx: DbOrTx, c: Change): Promise<void> {
   const updatedAt = new Date();
   switch (c.do) {
-    case "todo":
-      await tx.insert(todos).values(c.row).onConflictDoUpdate({ target: todos.id, set: { ...fresh(todos), updatedAt } });
+    case "todo": case "event": case "habit": case "goal": case "rare": case "flow": case "payment": case "pin": {
+      const table = TABLES[c.do];
+      // Things saved together keep their order: `now()` is the same for all of them.
+      await tx.insert(table).values({ ...c.row, createdAt: sql`clock_timestamp()` }).onConflictDoUpdate({ target: table.id, set: { ...fresh(table), updatedAt } });
       return;
-    case "event":
-      await tx.insert(events).values(c.row).onConflictDoUpdate({ target: events.id, set: { ...fresh(events), updatedAt } });
-      return;
-    case "habit":
-      await tx.insert(habits).values(c.row).onConflictDoUpdate({ target: habits.id, set: { ...fresh(habits), updatedAt } });
-      return;
-    case "goal":
-      await tx.insert(goals).values(c.row).onConflictDoUpdate({ target: goals.id, set: { ...fresh(goals), updatedAt } });
-      return;
+    }
     case "remove": {
       const table = TABLES[c.kind];
       await tx.delete(table).where(eq(table.id, c.id));
       if (c.kind === "event") await tx.delete(eventsSeen).where(eq(eventsSeen.eventId, c.id));
       if (c.kind === "habit") await tx.delete(habitLogs).where(eq(habitLogs.habitId, c.id));
-      if (c.kind === "goal") for (const linked of [todos, events, habits]) await tx.update(linked).set({ goalId: null }).where(eq(linked.goalId, c.id));
+      if (c.kind === "rare") await tx.delete(rareDays).where(eq(rareDays.rareId, c.id));
+      if (c.kind === "flow") await tx.delete(payments).where(eq(payments.flowId, c.id));
+      if (c.kind === "goal") for (const linked of [todos, events, habits, pins]) await tx.update(linked).set({ goalId: null }).where(eq(linked.goalId, c.id));
       return;
     }
     case "log": {
@@ -89,12 +101,25 @@ async function save(tx: DbOrTx, c: Change): Promise<void> {
       await tx.insert(days).values({ date, closed, mood, line }).onConflictDoUpdate({ target: days.date, set: { closed, mood, line, updatedAt } });
       return;
     }
-    case "profile": {
-      const old = await loadProfile(tx, Date.now());
-      const data: Profile = { ...old, name: c.name ?? old.name, words: c.word ? { ...old.words, [c.word.year]: c.word.word } : old.words, lastDownload: c.lastDownload ?? old.lastDownload };
-      await tx.update(profile).set({ data }).where(eq(profile.id, 1));
+    case "night": {
+      const { date, bed, up } = c;
+      if (bed == null && up == null) await tx.delete(nights).where(eq(nights.date, date));
+      else await tx.insert(nights).values({ date, bed, up }).onConflictDoUpdate({ target: nights.date, set: { bed, up, updatedAt } });
       return;
     }
+    case "did":
+      if (c.on) await tx.insert(rareDays).values({ rareId: c.rareId, date: c.date }).onConflictDoNothing();
+      else await tx.delete(rareDays).where(and(eq(rareDays.rareId, c.rareId), eq(rareDays.date, c.date)));
+      return;
+    case "walk":
+    case "profile":
+    case "look":
+    case "shown":
+      await tx.update(profile).set({ data: nextProfile(await loadProfile(tx, Date.now(), true), c) }).where(eq(profile.id, 1));
+      return;
+    case "order":
+      for (const [sort, id] of c.habits.entries()) await tx.update(habits).set({ sort, updatedAt }).where(eq(habits.id, id));
+      return;
   }
 }
 
@@ -105,12 +130,19 @@ export async function saveChanges(db: Db, changes: Change[]): Promise<void> {
   });
 }
 
+/** There is nothing in it but the profile. */
+export const isEmpty = ({ profile: _, ...rest }: Planner) => Object.values(rest).every((x) => !Object.keys(x).length);
 /** Fills an empty planner from a backup file. One with things in it is never touched. */
 export async function restorePlanner(db: Db, file: unknown): Promise<number> {
-  const { startedOn, changes } = changesFromBackup(file), now = await loadPlanner(db);
-  if (now.todos.length + now.events.length + now.habits.length + now.goals.length + Object.keys(now.days).length > 0) throw new Error("The planner already has things in it. Nothing was changed.");
+  const { startedOn, changes, photos } = changesFromBackup(file), now = await loadPlanner(db);
+  if (!isEmpty(now)) throw new Error("The planner already has things in it. Nothing was changed.");
   await db.transaction(async (tx) => {
     for (const c of changes) await save(tx, c);
+    for (const { id, data } of photos) {
+      const bytes = Buffer.from(data, "base64"), type = photoType(bytes);
+      if (!type) throw new Error("A photo in the file isn’t one. Nothing was changed.");
+      await savePhoto(tx, { id, type, data: bytes });
+    }
     await tx.update(profile).set({ data: { ...(await loadProfile(tx, Date.now())), startedOn } }).where(eq(profile.id, 1));
   });
   return changes.length;

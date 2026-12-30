@@ -1,4 +1,4 @@
-import { addDays, addMonths, clock, DAY_NAMES, dayName, daysBetween, inYear, mondayOf, shortDay, weekday, weekOf, yearOf, type Day } from "@/lib/day";
+import { addDays, addMonths, clock, DAY_NAMES, dayName, daysBetween, inDay, inYear, lengthText, mondayOf, shortDate, weekday, weekOf, yearOf, type Day } from "@/lib/day";
 
 import type { Change, Goal, Habit, HabitLog, Mark, Planner, PlannerEvent, Todo, Tone } from "./types";
 
@@ -38,12 +38,14 @@ export function due(p: Planner, h: Habit, d: Day): boolean {
 }
 const track = (p: Planner, h: Habit, today: Day): Track => ({ due: (d) => h.on.includes(weekday(d)), did: (d) => did(p, h, d), start: earliest(p, h), today });
 /** Filling in a day before the habit began pulls its start back to there. */
-const earliest = (p: Planner, h: Habit): Day => Object.keys(logOf(p, h)).reduce((a, b) => (b < a ? b : a), h.startOn);
+export const earliest = (p: Planner, h: Habit): Day => Object.keys(logOf(p, h)).reduce((a, b) => (b < a ? b : a), h.startOn);
 
-export function habitState(p: Planner, h: Habit, d: Day, today: Day): DayState {
-  if (h.pattern === "days") return stateIn(track(p, h, today), d);
-  return did(p, h, d) ? "on" : d === today ? (due(p, h, d) ? "now" : "off") : d > today ? "next" : "off";
+/** The same for many days: where the habit starts is looked up once. */
+export function habitStates(p: Planner, h: Habit, days: Day[], today: Day): DayState[] {
+  const t = track(p, h, today);
+  return days.map((d) => (h.pattern === "days" ? stateIn(t, d) : t.did(d) ? "on" : d === today ? (due(p, h, d) ? "now" : "off") : d > today ? "next" : "off"));
 }
+export const habitState = (p: Planner, h: Habit, d: Day, today: Day): DayState => habitStates(p, h, [d], today)[0];
 /** In days, or in full weeks for "3 times a week" (this week joins once it has its three). */
 export function habitRun(p: Planner, h: Habit, today: Day): number {
   if (h.pattern === "days") return runIn(track(p, h, today));
@@ -60,9 +62,16 @@ export function daysText(on: number[]): string {
 }
 export const timesText = (n: number) => (n === 1 ? "Once a week" : `${n} times a week`);
 export const patternText = (h: Habit) => (h.pattern === "times" ? timesText(h.times) : daysText(h.on));
-export const amountText = (h: Habit) => (h.type === "yes" ? "" : `${h.target} ${h.type === "mins" ? "min" : h.unit}`);
-/** How much one tap on + adds. */
-export const stepOf = (target: number) => (target < 15 ? (target >= 10 ? 5 : 1) : Math.max(5, Math.round(target / 15) * 5));
+/** The habits on the card on Today: the chosen ones, or the first three. */
+export const habitsOnToday = ({ habits, profile: { shown } }: Planner) => (shown ? habits.filter((h) => shown.includes(h.id)) : habits.slice(0, 3));
+export const amountText = (h: Habit) => (h.type === "yes" ? "" : h.type === "mins" ? lengthText(h.target) : `${h.target} ${h.unit}`);
+/** How much one tap on + adds. A few taps reach the target, with round numbers when it is large. */
+export const stepOf = (target: number) => {
+  if (target < 15) return target >= 10 ? 5 : 1;
+  if (target < 150) return Math.max(5, Math.round(target / 15) * 5);
+  const ten = 10 ** Math.floor(Math.log10(target / 3));
+  return ([5, 2].find((n) => n * ten <= target / 3) ?? 1) * ten;
+};
 
 // ---------- To-dos ----------
 export const REPEAT_TEXT = { day: "Every day", week: "Every week", month: "Every month", year: "Every year" } as const;
@@ -74,7 +83,7 @@ export function fromText(t: Todo, today: Day): string {
   const from = t.movedFrom ?? (overdue(t, today) ? t.date : null);
   if (!from) return "";
   const n = daysBetween(from, today);
-  return n === 1 ? "From yesterday" : n > 1 && n < 7 ? `From ${dayName(from)}` : n >= 7 ? `From ${shortDay(from).split(", ")[1]}` : "";
+  return n === 1 ? "From yesterday" : n > 1 && n < 7 ? `From ${dayName(from)}` : n >= 7 ? `From ${shortDate(from)}` : "";
 }
 
 /** The next day of a repeating to-do after `after`, counted from its first day. */
@@ -105,9 +114,11 @@ export function toggleTodo(p: Planner, t: Todo, d: Day, newId: () => string): Ch
 
 export const LISTS = ["inbox", "today", "soon", "someday"] as const;
 export type ListName = (typeof LISTS)[number];
+/** A ticked one stays in its list until the day is over, so a slip can be taken back. */
 export function inList(p: Planner, list: ListName, today: Day): Todo[] {
+  const here = (t: Todo) => (list === "soon" ? !!t.date && t.date > today : !t.date && t.list === list) && (!t.doneOn || t.doneOn === today);
   return p.todos
-    .filter((t) => (list === "today" ? onDay(t, today, today) : list === "soon" ? !!t.date && t.date > today && !t.doneOn : !t.date && t.list === list))
+    .filter((t) => (list === "today" ? onDay(t, today, today) : here(t)))
     .sort((a, b) => (a.date ?? "").localeCompare(b.date ?? "") || (a.min ?? 1140) - (b.min ?? 1140));
 }
 
@@ -139,32 +150,46 @@ export type Item = {
 };
 const ANY_HABIT = 1290, ANY_TODO = 1140, CLOSE_AT = 1350;
 export const isPrivate = (p: Planner, goalId: string | null) => !!goalId && !!p.goals.find((g) => g.id === goalId)?.priv;
-export const partOf = (min: number) => (min < 720 ? 0 : min < 1020 ? 1 : 2);
-const hours = (n: number) => (n >= 60 && n % 60 === 0 ? `${n / 60} hour${n === 60 ? "" : "s"}` : `${n} min`);
+/** Morning, afternoon or evening. */
+export const partOf = (min: number) => (inDay(min) < 720 ? 0 : inDay(min) < 1020 ? 1 : 2);
+const byClock = (a: Item, b: Item) => inDay(a.min) - inDay(b.min);
 
 /** Everything on a day, in order: events, habits, to-dos and birthdays. */
 export function thingsOn(p: Planner, d: Day, today: Day): Item[] {
   const events = p.events.filter((e) => falls(e, d)).map((e): Item => ({
     id: e.id, kind: e.birthday ? "birthday" : "event", title: e.title, tile: e.tile, icon: e.icon, min: e.min ?? -1, at: e.min == null ? "" : clock(e.min), allDay: e.min == null,
-    len: e.len, meta: e.min == null ? "All day" : hours(e.len), done: !!p.seen[`${e.id}@${d}`], main: false, priv: isPrivate(p, e.goalId),
+    len: e.len, meta: e.min == null ? "All day" : lengthText(e.len), done: !!p.seen[`${e.id}@${d}`], main: false, priv: isPrivate(p, e.goalId),
   }));
   const habits = p.habits.filter((h) => due(p, h, d)).map((h): Item => ({
     id: h.id, kind: "habit", title: h.name, tile: h.tile, icon: h.icon, min: h.min ?? ANY_HABIT, at: h.min == null ? "" : clock(h.min), allDay: h.min == null,
-    len: h.type === "mins" ? h.target : 30, meta: h.type === "mins" ? hours(h.target) : amountText(h) || patternText(h), done: did(p, h, d), main: false, priv: isPrivate(p, h.goalId),
+    len: h.type === "mins" ? h.target : 30, meta: amountText(h) || patternText(h), done: did(p, h, d), main: false, priv: isPrivate(p, h.goalId),
   }));
   const todos = p.todos.filter((t) => onDay(t, d, today)).map((t): Item => ({
     id: t.id, kind: "todo", title: t.title, tile: t.tile, icon: t.icon, min: t.min ?? ANY_TODO, at: t.min == null ? "" : clock(t.min), allDay: t.min == null, len: 30,
     meta: (d === today && fromText(t, today)) || (t.repeat ? REPEAT_TEXT[t.repeat] : p.goals.find((g) => g.id === t.goalId)?.name) || "To-do", done: !!t.doneOn, main: t.main, priv: isPrivate(p, t.goalId),
   }));
-  return [...events, ...habits, ...todos].sort((a, b) => a.min - b.min);
+  return [...events, ...habits, ...todos].sort(byClock);
 }
 
+/** What can be ticked on a day: no birthdays, and nothing that lasts all day. */
+export const ticksOn = (p: Planner, d: Day, today: Day) => thingsOn(p, d, today).filter((x) => x.kind !== "birthday" && !(x.kind === "event" && x.allDay));
 /** The Today list: what can be ticked, ending with "Close the day". A closed day hides the habits and events nobody did. */
 export function todayList(p: Planner, d: Day, today: Day): Item[] {
   const closed = !!p.days[d]?.closed;
-  const xs = thingsOn(p, d, today).filter((x) => x.kind !== "birthday" && !(x.kind === "event" && x.allDay) && (!closed || x.done || x.kind === "todo"));
+  const xs = ticksOn(p, d, today).filter((x) => !closed || x.done || x.kind === "todo");
   const end: Item = { id: "close", kind: "close", title: "Close the day", tile: "night", icon: "moon-star", min: CLOSE_AT, at: clock(CLOSE_AT), allDay: false, len: 2, meta: "2 minutes", done: closed, main: false, priv: false };
-  return d > today ? xs : [...xs, end].sort((a, b) => a.min - b.min);
+  return d > today ? xs : [...xs, end].sort(byClock);
+}
+
+/** A day as stops on a route: by the clock, then what has no time (the main thing first), then the end of the day. */
+export function stopsOf(items: Item[]): Item[] {
+  const place = (x: Item) => (x.kind === "close" ? 3 : !x.allDay ? 0 : x.main ? 1 : 2);
+  return [...items].sort((a, b) => place(a) - place(b));
+}
+/** The stop for now: what is going on, or else what comes next. What is over is passed by, done or not. */
+export function stopAt(stops: Item[], minute: number): Item | undefined {
+  const open = stops.filter((x) => !x.done);
+  return open.findLast((x) => !x.allDay && inDay(x.min) <= minute && minute < inDay(x.min) + x.len) ?? open.find((x) => x.allDay || x.kind === "close" || inDay(x.min) > minute) ?? open[0];
 }
 
 /** What ticking or unticking a row does. A to-do of a coming day that is ticked early was done today. */
@@ -197,6 +222,8 @@ export function closeDay(p: Planner, d: Day, today: Day, drop: Set<string>, mood
 }
 
 // ---------- Goals ----------
+/** Ticks a step of a goal, or unticks it. */
+export const tickStep = (g: Goal, i: number): Change => ({ do: "goal", row: { ...g, steps: g.steps.map((s, j) => (j === i ? { ...s, k: !s.k } : s)) } });
 export function goalFacts(p: Planner, g: Goal, today: Day) {
   const done = g.steps.filter((s) => s.k).length, now = g.steps.find((s) => !s.k), week = weekOf(today);
   const byDate = g.by ? Math.min(1, Math.max(0, daysBetween(p.profile.startedOn, today) / Math.max(1, daysBetween(p.profile.startedOn, g.by)))) : 0;

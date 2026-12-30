@@ -1,6 +1,6 @@
-import { bigint, boolean, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp } from "drizzle-orm/pg-core";
 
-import type { Goal, Mark, Profile, Tone } from "@/lib/planner/types";
+import type { Flow, Goal, Mark, Older, Pin, Profile, Tone } from "@/lib/planner/types";
 
 /**
  * Ids are made in the browser, so a change can be shown before it is saved and sent twice without harm.
@@ -10,10 +10,10 @@ import type { Goal, Mark, Profile, Tone } from "@/lib/planner/types";
 const day = () => date({ mode: "string" });
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp({ withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date());
-const look = () => ({ id: text().primaryKey(), tile: text().$type<Tone>().notNull(), icon: text().$type<Mark>().notNull(), createdAt: createdAt(), updatedAt: updatedAt() });
+const tiled = () => ({ id: text().primaryKey(), tile: text().$type<Tone>().notNull(), icon: text().$type<Mark>().notNull(), createdAt: createdAt(), updatedAt: updatedAt() });
 
 export const todos = pgTable("todos", {
-  ...look(),
+  ...tiled(),
   title: text().notNull(),
   date: day(),
   list: text().$type<"inbox" | "someday">().notNull(),
@@ -28,7 +28,7 @@ export const todos = pgTable("todos", {
 }, (t) => [index().on(t.date)]);
 
 export const events = pgTable("events", {
-  ...look(),
+  ...tiled(),
   title: text().notNull(),
   date: day().notNull(),
   min: smallint(),
@@ -42,7 +42,7 @@ export const events = pgTable("events", {
 export const eventsSeen = pgTable("events_seen", { eventId: text().notNull(), date: day().notNull() }, (t) => [primaryKey({ columns: [t.eventId, t.date] })]);
 
 export const habits = pgTable("habits", {
-  ...look(),
+  ...tiled(),
   name: text().notNull(),
   pattern: text().$type<"days" | "times">().notNull(),
   on: jsonb().$type<number[]>().notNull(),
@@ -58,7 +58,7 @@ export const habits = pgTable("habits", {
 export const habitLogs = pgTable("habit_logs", { habitId: text().notNull(), date: day().notNull(), amount: integer().notNull(), done: boolean().notNull(), updatedAt: updatedAt() }, (t) => [primaryKey({ columns: [t.habitId, t.date] })]);
 
 export const goals = pgTable("goals", {
-  ...look(),
+  ...tiled(),
   name: text().notNull(),
   by: day(),
   note: text().notNull(),
@@ -70,8 +70,38 @@ export const goals = pgTable("goals", {
 /** One row per day that was closed: the mood and the line are the start of the journal (round 3). */
 export const days = pgTable("days", { date: day().primaryKey(), closed: boolean().notNull(), mood: smallint(), line: text().notNull(), updatedAt: updatedAt() });
 
-/** One row: the name in the greeting, the words of the years, the first day. */
-export const profile = pgTable("profile", { id: integer().primaryKey().default(1), data: jsonb().$type<Profile>().notNull(), updatedAt: updatedAt() });
+/** One row: the name in the greeting, the words of the years, the first day, and what was chosen. Planners from before a choice don't have it. */
+export const profile = pgTable("profile", { id: integer().primaryKey().default(1), data: jsonb().$type<Older<Profile, "look" | "shown" | "walk">>().notNull(), updatedAt: updatedAt() });
+
+/** The night before a day, in minutes from that day's midnight. */
+export const nights = pgTable("nights", { date: day().primaryKey(), bed: smallint(), up: smallint(), updatedAt: updatedAt() });
+
+/** Things done once in a while, and the days they were done. */
+export const rares = pgTable("rares", { ...tiled(), name: text().notNull(), every: smallint(), sort: bigint({ mode: "number" }).notNull() });
+export const rareDays = pgTable("rare_days", { rareId: text().notNull(), date: day().notNull() }, (t) => [primaryKey({ columns: [t.rareId, t.date] })]);
+
+/** Where money comes from and goes to, and each payment. Amounts are whole rupees. */
+export const flows = pgTable("flows", { ...tiled(), name: text().notNull(), way: text().$type<Flow["way"]>().notNull(), monthly: jsonb().$type<Flow["monthly"]>().notNull(), sort: bigint({ mode: "number" }).notNull() });
+export const payments = pgTable("payments", { id: text().primaryKey(), flowId: text().notNull(), date: day().notNull(), amount: integer().notNull(), note: text().notNull(), createdAt: createdAt(), updatedAt: updatedAt() }, (t) => [index().on(t.date)]);
+
+/** The vision board, and its photos. A photo is made small in the browser before it is sent. */
+export const pins = pgTable("pins", {
+  id: text().primaryKey(),
+  kind: text().$type<Pin["kind"]>().notNull(),
+  picture: text(),
+  text: text().notNull(),
+  tile: text().$type<Tone>().notNull(),
+  goalId: text(),
+  x: smallint().notNull(),
+  y: smallint().notNull(),
+  size: smallint().notNull(),
+  turn: smallint().notNull(),
+  sort: bigint({ mode: "number" }).notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+const bytes = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+export const photos = pgTable("photos", { id: text().primaryKey(), type: text().notNull(), data: bytes().notNull(), createdAt: createdAt() });
 
 /** Signed-in devices. The cookie's id is kept only as a hash. */
 export const authSessions = pgTable("auth_sessions", {

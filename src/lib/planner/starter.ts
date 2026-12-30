@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { Day } from "@/lib/day";
 
-import { changeSchema } from "./changes";
+import { changeSchema } from "./change-schema";
 import type { Change, Goal, Habit, PlannerEvent, Todo } from "./types";
 
 /** The starter file only names what differs from these. See data/starter.example.json. */

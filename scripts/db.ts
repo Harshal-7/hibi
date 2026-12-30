@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { createDb } from "@/db/client";
 import { runMigrations } from "@/db/migrate";
-import { loadPlanner, restorePlanner, saveChanges } from "@/db/planner";
+import { isEmpty, loadPlanner, restorePlanner, saveChanges } from "@/db/planner";
 import { dayOf } from "@/lib/day";
 import { changesFromStarter } from "@/lib/planner/starter";
 
@@ -42,7 +42,7 @@ async function main(command = "") {
       return console.log("Migrations applied.");
     }
     const now = await loadPlanner(db), file = process.argv[3] ?? "data/starter.json";
-    if (now.todos.length + now.events.length + now.habits.length + now.goals.length > 0) throw new Error("The planner already has things in it. Nothing was changed.");
+    if (!isEmpty(now)) throw new Error("The planner already has things in it. Nothing was changed.");
     const changes = changesFromStarter(JSON.parse(readFileSync(file, "utf8")), dayOf(Date.now()));
     await saveChanges(db, changes);
     console.log(`Filled in from ${file}: ${changes.length} things.`);

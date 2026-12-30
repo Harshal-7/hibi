@@ -1,15 +1,38 @@
-import * as road from "@/scene/road.mjs";
+import { afterMidnight } from "./day";
 
 /**
- * How Hibi looks. Everything that depends on the picture, the layout or the letters reads it from here,
- * so a settings page can swap them later (plan: `design-settings`). A new picture is one more entry in
- * SCENES plus its colours from `pnpm scene`.
+ * How Hibi looks: a picture, the light on it, a layout and letters. The first of each is what a new planner starts with.
+ * A new one is one more name here, and then what the types ask for. They can't ask for styles: a picture has some in
+ * pictures.css and route.css (its other colours come from `pnpm scene`), a layout has its own stylesheet, letters are in
+ * letters.css.
  */
-export const SCENES = { road };
-export type Look = { scene: keyof typeof SCENES; layout: "around"; letters: "clean" };
-export const LOOK: Look = { scene: "road", layout: "around", letters: "clean" };
+export const SCENE_IDS = ["road", "fort", "train"] as const;
+/** `clock` goes with the time of day by itself. The others hold one light. */
+export const LIGHTS = ["clock", "morning", "day", "evening", "night"] as const;
+export const LAYOUTS = ["around", "top", "route"] as const;
+export const LETTERS = ["clean", "milestone", "round", "book"] as const;
+export type Look = { scene: (typeof SCENE_IDS)[number]; light: (typeof LIGHTS)[number]; layout: (typeof LAYOUTS)[number]; letters: (typeof LETTERS)[number] };
+export type Light = Exclude<Look["light"], "clock">;
 
-export type Light = "morning" | "day" | "evening" | "night";
-/** The sky follows the clock in India. */
-export const lightAt = (minute: number): Light => (minute < 300 ? "night" : minute < 660 ? "morning" : minute < 990 ? "day" : minute < 1140 ? "evening" : "night");
-export const helloAt = (minute: number) => (minute < 240 ? "Good evening" : minute < 720 ? "Good morning" : minute < 1020 ? "Good afternoon" : "Good evening");
+/** The font files of each style of letters, in public/fonts. Only the chosen ones are fetched. */
+export const FONT_FILES: Record<Look["letters"], string[]> = { clean: ["bricolage", "geist"], milestone: ["besley", "geist"], round: ["baloo", "nunito"], book: ["literata"] };
+
+const oneOf = <T extends string>(all: readonly T[], x: unknown): T => all.find((a) => a === x) ?? all[0];
+/** A saved look. What is missing, or no longer exists, falls back to the first of its kind. */
+export function readLook(saved: unknown): Look {
+  const { scene, light, layout, letters } = (saved ?? {}) as Record<string, unknown>;
+  return { scene: oneOf(SCENE_IDS, scene), light: oneOf(LIGHTS, light), layout: oneOf(LAYOUTS, layout), letters: oneOf(LETTERS, letters) };
+}
+
+/** The lock page is drawn before anyone is signed in, so this device also keeps the look in a cookie. */
+export const LOOK_COOKIE = "hibi_look";
+export const lookToCookie = (l: Look) => [l.scene, l.layout, l.letters, l.light].join(".");
+export function lookFromCookie(value = ""): Look {
+  const [scene, layout, letters, light] = value.split(".");
+  return readLook({ scene, light, layout, letters });
+}
+
+/** The light of an hour in India. */
+const lightAt = (minute: number): Light => (minute < 300 ? "night" : minute < 660 ? "morning" : minute < 990 ? "day" : minute < 1140 ? "evening" : "night");
+export const lightOf = ({ light }: Look, minute: number): Light => (light === "clock" ? lightAt(minute) : light);
+export const helloAt = (minute: number) => (afterMidnight(minute) ? "Good evening" : minute < 720 ? "Good morning" : minute < 1020 ? "Good afternoon" : "Good evening");

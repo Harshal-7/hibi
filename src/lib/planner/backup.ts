@@ -1,21 +1,27 @@
 import { z } from "zod";
 
 import { isDay, type Day } from "@/lib/day";
+import { readLook } from "@/lib/look";
 
-import { changeSchema } from "./changes";
-import type { Change, Planner } from "./types";
+import { changeSchema } from "./change-schema";
+import type { Change, Older, Planner } from "./types";
 
 /** The file that "Download everything" and the weekly backup write. */
-export type Backup = { app: "hibi"; version: 1; savedAt: string; planner: Planner };
-export const backupOf = (planner: Planner, now = new Date()): Backup => ({ app: "hibi", version: 1, savedAt: now.toISOString(), planner });
+export type Backup = { app: "hibi"; version: 1; savedAt: string; planner: Planner; photos: PhotoFile[] };
+/** A photo of the vision board, written as base64. */
+export type PhotoFile = { id: string; type: string; data: string };
+export const backupOf = (planner: Planner, photos: PhotoFile[] = [], now = new Date()): Backup => ({ app: "hibi", version: 1, savedAt: now.toISOString(), planner, photos });
 
-const fileSchema = z.object({ app: z.literal("hibi"), version: z.literal(1), planner: z.looseObject({ profile: z.looseObject({ startedOn: z.string().refine(isDay) }) }) });
+const photoSchema = z.object({ id: z.string().min(1).max(64), type: z.string().startsWith("image/"), data: z.base64() });
+const fileSchema = z.object({ app: z.literal("hibi"), version: z.literal(1), photos: z.array(photoSchema).default([]), planner: z.looseObject({ profile: z.looseObject({ startedOn: z.string().refine(isDay) }) }) });
 
 /** Every change that builds the planner in a backup file again. Refuses the whole file if one thing in it is wrong. */
-export function changesFromBackup(file: unknown): { startedOn: Day; changes: Change[] } {
-  const p = fileSchema.parse(file).planner as unknown as Planner;
+export function changesFromBackup(file: unknown): { startedOn: Day; changes: Change[]; photos: PhotoFile[] } {
+  const { planner, photos } = fileSchema.parse(file), p = planner as unknown as Older<Planner, "nights" | "rares" | "did" | "flows" | "payments" | "pins">;
   const list: Change[] = [
     { do: "profile", name: p.profile.name, ...(p.profile.lastDownload ? { lastDownload: p.profile.lastDownload } : {}) },
+    { do: "look", ...readLook(p.profile.look) },
+    ...(p.profile.shown ? [{ do: "shown", habits: p.profile.shown } as const] : []),
     ...Object.entries(p.profile.words).map(([year, word]): Change => ({ do: "profile", word: { year, word } })),
     ...p.goals.map((row): Change => ({ do: "goal", row })),
     ...p.habits.map((row): Change => ({ do: "habit", row })),
@@ -24,8 +30,15 @@ export function changesFromBackup(file: unknown): { startedOn: Day; changes: Cha
     ...Object.entries(p.logs).flatMap(([habitId, days]) => Object.entries(days).map(([date, l]): Change => ({ do: "log", habitId, date, ...l }))),
     ...Object.keys(p.seen).map((key): Change => ({ do: "seen", eventId: key.slice(0, key.lastIndexOf("@")), date: key.slice(key.lastIndexOf("@") + 1), on: true })),
     ...Object.entries(p.days).map(([date, note]): Change => ({ do: "day", date, ...note })),
+    ...(p.profile.walk ? [{ do: "walk", ...p.profile.walk } as const] : []),
+    ...Object.entries(p.nights ?? {}).map(([date, night]): Change => ({ do: "night", date, ...night })),
+    ...(p.rares ?? []).map((row): Change => ({ do: "rare", row })),
+    ...Object.entries(p.did ?? {}).flatMap(([rareId, days]) => days.map((date): Change => ({ do: "did", rareId, date, on: true }))),
+    ...(p.flows ?? []).map((row): Change => ({ do: "flow", row })),
+    ...(p.payments ?? []).map((row): Change => ({ do: "payment", row })),
+    ...(p.pins ?? []).map((row): Change => ({ do: "pin", row })),
   ];
-  return { startedOn: p.profile.startedOn, changes: z.array(changeSchema).parse(list) };
+  return { startedOn: p.profile.startedOn, changes: z.array(changeSchema).parse(list), photos };
 }
 
 /** Which weekly copies to delete: all but the newest `keep`. Names sort by day. */

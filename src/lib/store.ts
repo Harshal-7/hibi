@@ -37,8 +37,9 @@ export class Store {
     if (left.length) { this.set(applyAll(this.planner, left.map((w) => w.change))); void this.flush(); }
     const wake = () => { if (document.visibilityState === "visible") { void this.flush(); void this.refresh(); } };
     addEventListener("online", wake);
+    addEventListener("focus", wake);
     document.addEventListener("visibilitychange", wake);
-    return () => { removeEventListener("online", wake); document.removeEventListener("visibilitychange", wake); clearTimeout(this.timer); };
+    return () => { removeEventListener("online", wake); removeEventListener("focus", wake); document.removeEventListener("visibilitychange", wake); clearTimeout(this.timer); };
   }
 
   change(changes: Change[]) {
