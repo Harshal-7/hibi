@@ -45,6 +45,9 @@ export async function signIn() {
   await p.context().close();
 }
 
+/** Only two lines show over Today at a time. These two leave room for the ones after them. */
+export const QUIET = [{ do: "remove", kind: "interview", id: "north" }, { do: "remove", kind: "bill", id: "domain" }];
+
 /** What a person does on any page: reads, goes to another page, fills in the add form. */
 export function hands(p) {
   const text = (s) => p.locator(s).first().innerText();

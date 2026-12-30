@@ -1,5 +1,5 @@
 // Reads postcards the way a person would, on a laptop and a phone.
-import { day, end, hands, is, open, phone, signIn } from "./browser.mjs";
+import { day, end, hands, is, open, phone, QUIET, signIn } from "./browser.mjs";
 
 await signIn();
 const p = await open("/"), { text, saved, planner, change, go, button, middle, drag, fits } = hands(p), card = p.locator(".pc-hang:not([aria-hidden]) article");
@@ -21,7 +21,7 @@ is("and there is a first step", (await button("Close the day").count()) === 1 &&
 // A line from a year ago, one from long before that, one from the days before
 const ago = `${today.slice(0, 4) - 1}${today.slice(4)}`.replace("02-29", "02-28"), old = day(-500), new1 = day(-2);
 await go("Today");
-await change(line(ago, "The first mango of the year."), line(old, "New boots, old hills.", 0), line(new1, "Swam before breakfast.", 4));
+await change(line(ago, "The first mango of the year."), line(old, "New boots, old hills.", 0), line(new1, "Swam before breakfast.", 4), ...QUIET);
 is("the day it comes back, Today says so", /A postcard from a year ago/.test(await text(".pc-today")), await text(".pc-today"));
 await p.locator(".pc-today").click();
 is("it opens with that one", (await message()) === "The first mango of the year." && /Came back today, a year later/.test(await text(".pc-bar")), `${await message()} / ${await text(".pc-bar")}`);

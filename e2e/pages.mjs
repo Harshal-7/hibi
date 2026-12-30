@@ -1,5 +1,5 @@
 // Uses every page the way a person would, on a laptop and a phone.
-import { day, end, hands, is, open, phone, signIn } from "./browser.mjs";
+import { day, end, hands, is, open, phone, QUIET, signIn } from "./browser.mjs";
 
 // The lock
 {
@@ -27,17 +27,17 @@ const counts = async () => (await form.locator("mark").allInnerTexts()).join(", 
 const reload = async () => { await saved(); await p.reload(); await p.waitForSelector(".tick,.row,.md,.gc,.hl,.mlist"); };
 
 // Today
-is("ten things", /^0 of 10/.test(await sub()), await sub());
+is("thirteen things", /^0 of 13/.test(await sub()), await sub());
 await row("Call the bank").locator(".tick").click();
-is("one tick counts", /^1 of 10/.test(await sub()), await sub());
+is("one tick counts", /^1 of 13/.test(await sub()), await sub());
 await reload();
-is("a tick stays after reload", /^1 of 10/.test(await sub()), await sub());
+is("a tick stays after reload", /^1 of 13/.test(await sub()), await sub());
 await row("Coding practice").locator(".tick").click();
-is("habit ticks here too", /^2 of 10/.test(await sub()), await sub());
+is("habit ticks here too", /^2 of 13/.test(await sub()), await sub());
 // Only the circle ticks. The name opens the form, also of the main thing.
 for (const [title, word] of [["Call the bank", "to-do"], ["Coding practice", "habit"], ["Dinner with Meera", "event"], ["Send the two applications", "to-do"]]) {
   await name(title).click();
-  is(`a tap on the name changes the ${word}: ${title}`, (await named.inputValue()) === title && (await form.getAttribute("aria-label")) === `Change ${word}` && /^2 of 10/.test(await sub()), `${await form.getAttribute("aria-label")} ${await sub()}`);
+  is(`a tap on the name changes the ${word}: ${title}`, (await named.inputValue()) === title && (await form.getAttribute("aria-label")) === `Change ${word}` && /^2 of 13/.test(await sub()), `${await form.getAttribute("aria-label")} ${await sub()}`);
   await p.keyboard.press("Escape");
 }
 await name("Call the bank").focus();
@@ -46,7 +46,7 @@ is("Enter on the name opens it too", (await named.inputValue()) === "Call the ba
 await p.keyboard.press("Escape");
 await p.keyboard.press("Tab");
 await p.keyboard.press("Space");
-is("and the next stop of Tab is its circle", /^1 of 10/.test(await sub()), await sub());
+is("and the next stop of Tab is its circle", /^1 of 13/.test(await sub()), await sub());
 await p.keyboard.press("Space");
 /** The circle answers 22 px around its middle. */
 const roomy = (title) => row(title).locator(".tick").evaluate((e) => { e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2; return [[-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5]].every(([dx, dy]) => e.contains(document.elementFromPoint(x + dx, y + dy))); });
@@ -62,10 +62,11 @@ await name("Kanji").click();
 is("and its names open too", (await named.inputValue()) === "Kanji");
 await p.keyboard.press("Escape");
 await p.locator(".date .back").click();
+await change(...QUIET);
 await p.locator(".heads.pink").click();
 is("a gift starts filled in", (await named.inputValue()) === "Gift for Rohan");
 await add();
-is("gift added", /of 11/.test(await sub()), await sub());
+is("gift added", /of 14/.test(await sub()), await sub());
 if (phone) {
   await p.locator(".tabbar .plus").click();
   is("plus is ready to type in", await named.evaluate((e) => e === document.activeElement));

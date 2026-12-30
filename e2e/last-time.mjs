@@ -1,5 +1,5 @@
 // Uses the Last time page and its line on Today the way a person would, on a laptop and a phone.
-import { day, end, hands, is, open, phone, signIn } from "./browser.mjs";
+import { day, end, hands, is, open, phone, QUIET, signIn } from "./browser.mjs";
 
 await signIn();
 const p = await open("/"), { text, saved, change, go, button, form, named, add, pause, fits } = hands(p);
@@ -9,7 +9,7 @@ const focused = () => p.evaluate(() => document.activeElement.innerText || docum
 const reload = async () => { await saved(); await p.reload(); await p.waitForSelector(".shelf"); };
 
 // The line on Today. Only two show at a time and this one comes last, so last night is filled in and the birthday goes.
-await change({ do: "night", date: day(), bed: -20, up: 420 }, { do: "remove", kind: "event", id: "bday" });
+await change({ do: "night", date: day(), bed: -20, up: 420 }, { do: "remove", kind: "event", id: "bday" }, ...QUIET);
 is("Today says once what its time went by for", (await p.locator(".heads.rare").isVisible()) && /Water the big plant, 8 days ago/.test(await text(".heads.rare")), await text(".heads.rare"));
 await p.locator(".heads.rare").click();
 is("one tap and it is done", (await p.locator(".heads.rare").count()) === 0 && (await toast()) === "Done today: Water the big plant", await toast());
