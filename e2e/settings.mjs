@@ -49,14 +49,14 @@ const full = "Kanji, Evening walk, Read before bed, Coding practice, Stretch", c
 is("a new habit comes last, not on the card yet", (await list()) === full && (await onCard()) === chosen, `${await list()} / ${await onCard()}`);
 await button("Delete Evening walk").click();
 is("a habit deleted", !/Evening walk/.test(await list()) && /^Deleted: Evening walk/.test(await text(".toast")), await text(".toast"));
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("undo brings it back, in its place and on the card", (await list()) === full && (await onCard()) === chosen, `${await list()} / ${await onCard()}`);
 await p.keyboard.press("h");
 is("H blurs private names here too", /blur/.test(await p.locator(".order b", { hasText: "Coding practice" }).evaluate((e) => getComputedStyle(e).filter)));
 await pause();
 await p.locator(".order li", { hasText: "Coding practice" }).getByRole("button", { name: "Delete something private" }).click();
 is("and the message leaves the name out", (await text(".toast span")) === "Deleted", await text(".toast span"));
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 await p.keyboard.press("h");
 await saved();
 await p.reload();

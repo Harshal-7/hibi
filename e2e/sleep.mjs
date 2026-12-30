@@ -21,7 +21,7 @@ is("it asks, and the moon is dark", (await text("h1")) === "How was last night?"
 await yes();
 is("one tap and it is filled in", /^\d+ h( \d+)? last night$/.test(await text("h1")) && (await count(".orb[data-dark=false]")) === 1 && !(await dark(0)), await text("h1"));
 is("the message says how long", /^Saved: \d+ h/.test(await text(".toast")), await text(".toast"));
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("undo asks again", (await text("h1")) === "How was last night?", await text("h1"));
 await yes();
 await reload();
@@ -65,7 +65,7 @@ is("that stays after a reload", !(await dark(-12)) && (await text("h1")) === "8 
 await moon(-12).click();
 await form.getByRole("button", { name: "Delete" }).click();
 is("a night deleted", (await dark(-12)) && /^Deleted: [A-Z]\w+day to/.test(await text(".toast")), await text(".toast"));
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("undo brings it back", !(await dark(-12)));
 await moon(0).focus();
 await p.keyboard.press("ArrowUp");

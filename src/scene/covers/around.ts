@@ -2,7 +2,7 @@ import type { Cover } from "../camera";
 import { SCENES } from "../scenes";
 import type { Frame, PageName, Room } from "./index";
 
-export const around = (room: Room): Frame => (room.scene === SCENES.fort ? climb(room) : room.scene === SCENES.train ? ride(room) : drive(room));
+export const around = (room: Room): Frame => (room.scene === SCENES.fort ? climb(room) : room.scene === SCENES.train ? ride(room) : along(room));
 
 /** Where the free part begins on Today, beside the list. In a small window the list is narrower. */
 const list = (w: number) => 160 + Math.max(300, Math.min(400, w * 0.36));
@@ -34,6 +34,22 @@ function drive({ page, scene, small, box, sat, cards }: Room): Frame {
     Lock: { l: Math.max(500, box.w * 0.4), t: 230, r: 40, b: 60 },
   };
   return { ...laptop[page], min: 0.5 };
+}
+
+/** The road itself, from the back of the car at the start to the shack at the sea. */
+const ROAD = { x: 88, y: 470, w: 1322, h: 236 };
+
+/** All stops stand in the free room beside the list, with only a bit of beach behind the last one. When that would be too small, the picture follows the car. */
+function along(room: Room): Frame {
+  const frame = drive(room), { page, scene: { FOCUS }, small, box, land } = room;
+  if (small || page !== "Today") return frame;
+  const { l, t, r, b } = frame, wide = box.w - l - r;
+  // Not smaller than this, or the drawing would end before the road is out from behind the list.
+  const s = Math.max(Math.min(1.5, wide / ROAD.w), l / (ROAD.x - land.x), 0.5), spare = wide - ROAD.w * s;
+  // In a low window the road goes in the middle between the words and the cards. The hills may lie behind the words.
+  const middle = (t + box.h - b + 36) / 2 - (ROAD.y + ROAD.h / 2 - FOCUS.y - FOCUS.h / 2) * s, up = middle - (FOCUS.h * s) / 2;
+  const left = spare < 0 ? l : l + spare / 2 - (ROAD.x - FOCUS.x) * s;
+  return { l: left, t: up, r: spare < 0 ? r : box.w - left - FOCUS.w * s, b: box.h - up - FOCUS.h * s, min: s, max: s };
 }
 
 /** As Hill road, but the rails are flat, so they run right above the cards. The train is long, and its last car comes out from behind the list too. */

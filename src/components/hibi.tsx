@@ -40,6 +40,7 @@ import { TodayPage } from "./today";
 import { todayWords } from "./today-parts";
 import { TodayRoute } from "./today-route";
 import { TodayTop } from "./today-top";
+import { Toast, type Message } from "./toast";
 import { TodosPage, todosWords } from "./todos";
 import { WalkPage, walkWords } from "./walk";
 import { YearPage, yearWords } from "./year";
@@ -63,8 +64,6 @@ const REST: Record<Exclude<AppPage, "Today">, [Page, (view: View) => Words]> = {
   Sleep: [SleepPage, sleepWords], Walk: [WalkPage, walkWords], "Last time": [LastTimePage, lastTimeWords], Money: [MoneyPage, moneyWords], Board: [BoardPage, boardWords], Year: [YearPage, yearWords], Postcards: [PostcardsPage, postcardsWords],
 };
 type Sheet = { is: "form"; kind: FormKind; id?: string; pre?: Prefill } | { is: "close" } | { is: "word" } | { is: "own" };
-/** `gone` keeps the words while the message fades. `walk`: a walk came to a new place. */
-type Message = { text: string; undo?: Change[]; gone?: boolean; walk?: boolean };
 
 /** The clock, once a minute and whenever the tab comes back. The server's time is used first, so both draw the same page. */
 function useNow(first: number): number {
@@ -89,17 +88,11 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
   const [picked, setPicked] = useState<Day | null>(null), date = page === "Today" ? (picked ?? today) : today;
   const [opened, setAt] = useState<Day | null>(null), at = opened ?? today;
   const [sheet, setSheet] = useState<Sheet | null>(null), [message, setMessage] = useState<Message | null>(null), [just, setJust] = useState<string | null>(null);
-  const [hidden, setHidden] = useState(startHidden), [held, setHeld] = useState(false);
-  const root = useRef<HTMLDivElement>(null), scroller = useRef<HTMLDivElement>(null), note = useRef<HTMLDivElement>(null);
+  const [hidden, setHidden] = useState(startHidden);
+  const root = useRef<HTMLDivElement>(null), scroller = useRef<HTMLDivElement>(null), dock = useRef<HTMLDivElement>(null);
   useKeyboard(root);
 
-  const toast = (text: string, undo?: Change[]) => { setMessage({ text, undo }); setHeld(false); };
-  // The time starts once it can be seen, and waits while someone points at it.
-  useEffect(() => {
-    if (!message || message.gone || held || sheet) return;
-    const t = setTimeout(() => setMessage({ ...message, gone: true }), message.undo ? 10_000 : 4000);
-    return () => clearTimeout(t);
-  }, [message, held, sheet]);
+  const tell = (m: Omit<Message, "n">) => setMessage((was) => ({ ...m, n: (was?.n ?? 0) + 1 })), toast = (text: string, undo?: Change[]) => tell({ text, undo });
   const [store] = useState(() => new Store(planner, () => toast("One change couldn’t be saved.")));
   useEffect(() => store.start(), [store]);
   useEffect(() => sendPhotos(), []);
@@ -128,29 +121,20 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
     if (pageAt(window.location.pathname)) document.title = `${page} · Hibi`;
   }, [page]);
 
-  // A message goes above what it would cover, not across its words: the cards on the lower part of a laptop's picture, and the sum on the sea everywhere. A tall card has no room above it.
+  // The sum on the sea is what an amount changes, so on Money the message stays off it.
   useLayoutEffect(() => {
-    if (!message || message.gone) return;
-    const el = note.current!, page = root.current!, clear = look.layout === "top" || page.clientWidth < 760 ? ".m-sum" : ".wid>*,.cside>*,.facts,.gnew,.low,.m-sum";
-    const lift = () => {
-      el.style.marginBottom = "";
-      const at = el.parentElement!.getBoundingClientRect(), cards = [...page.querySelectorAll(clear)].map((e) => e.getBoundingClientRect()).filter((r) => r.top > 200 && r.left < at.right && r.right > at.left).sort((a, b) => b.top - a.top);
-      // From the lowest one up, as above one it can lie on the next.
-      let up = 0;
-      for (const r of cards) if (r.top < at.bottom - up && r.bottom > at.top - up) up = at.bottom - r.top + 14;
-      if (up) el.style.marginBottom = `${up}px`;
-    };
-    lift();
-    // What was just saved can still be on its way onto the page.
-    const t = setTimeout(lift, 60);
-    return () => clearTimeout(t);
-  }, [message, look.layout]);
+    const el = dock.current!, sum = message && !message.gone ? root.current!.querySelector(".m-sum")?.getBoundingClientRect() : null;
+    el.style.marginBottom = "";
+    if (!sum) return;
+    const at = el.getBoundingClientRect();
+    if (sum.top < at.bottom && sum.bottom > at.top && sum.left < at.right && sum.right > at.left) el.style.marginBottom = `${at.bottom - sum.top + 12}px`;
+  }, [message]);
 
   /** Every change goes this way. A walk that reaches the next stop on the island says so. */
   const act = (changes: Change[]) => {
     const walks = changes.some((c) => c.do === "log"), news = walks ? walkNews(p, applyAll(p, changes)) : null;
     store.change(changes);
-    if (news) { setMessage({ text: news, walk: true }); setHeld(false); }
+    if (news) tell({ text: news, walk: true });
     // Taken back, it isn't true any more.
     else if (walks && message?.walk) setMessage(null);
   };
@@ -219,12 +203,7 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
           {around && frame}
           <div ref={scroller} className="scroll" tabIndex={-1}>{!around && frame}<Page key={page} hello={hello} /></div>
           <div className="dock">
-            <div role="status">
-              <div ref={note} className={`toast ${message && !message.gone ? "on" : ""}`} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={(e) => setHeld(e.target.matches(":focus-visible"))} onBlur={() => setHeld(false)}>
-                <span id="message">{message?.text}</span>
-                {message?.undo && <button type="button" aria-describedby="message" aria-keyshortcuts="Control+Z Meta+Z" onClick={() => { undo(); scroller.current!.focus({ preventScroll: true }); }}>Undo</button>}
-              </div>
-            </div>
+            <div role="status" ref={dock}><Toast message={message} wait={!!sheet} undo={() => { undo(); scroller.current!.focus({ preventScroll: true }); }} close={() => setMessage((m) => m && { ...m, gone: true })} /></div>
             <div role="status">{saving === "waiting" && <div className="unsaved">Not saved yet. Trying again.</div>}</div>
           </div>
           <nav className="tabbar" aria-label="Pages" onClick={toTop}>

@@ -10,7 +10,7 @@ const rows = (s = "") => p.locator(".panel .row").filter({ hasText: s }), toast 
 const amount = form.getByRole("textbox", { name: "Amount in rupees" }), note = form.getByRole("textbox", { name: "What it was" });
 const place = (name) => p.locator(".m-places").getByRole("button", { name, exact: true });
 // Not faster than a person: a tap in the same place right after it would count as the second half of a double tap.
-const send = async () => { await form.locator("[type=submit]").click(); await pause(); }, undo = async () => { await p.locator(".toast button").click(); await pause(); };
+const send = async () => { await form.locator("[type=submit]").click(); await pause(); }, undo = async () => { await p.locator(".toast .undo").click(); await pause(); };
 const months = async (name) => { await p.locator(".date:visible").first().getByRole("button", { name }).click(); await p.waitForTimeout(200); };
 
 // The river

@@ -102,7 +102,7 @@ await go("To-dos");
 is("own address", p.url().endsWith("/todos"), p.url());
 await row("Buy a warm cap").getByRole("button", { name: "Today", exact: true }).click();
 is("inbox to today, with undo", (await count(".row")) === 1);
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("undone", (await count(".row")) === 2);
 await p.locator(".lists button").nth(2).click();
 is("upcoming by day", (await count(".part h3")) >= 2);
@@ -141,7 +141,7 @@ await p.locator(".hl li").last().click();
 await p.getByRole("button", { name: "Change Stretch" }).click();
 await form.getByRole("button", { name: "Delete" }).click();
 is("habit deleted", (await count(".hl li")) === 4);
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("habit back", (await count(".hl li")) === 5);
 
 // Calendar
@@ -237,7 +237,7 @@ is("H blurs private goals", /blur/.test(await blur()), await blur());
 await p.locator(".gc", { hasText: "Run 10 km" }).getByRole("button", { name: "Change something private" }).click();
 await form.getByRole("button", { name: "Delete" }).click();
 is("then messages leave private names out", (await text(".toast span")) === "Deleted", await text(".toast span"));
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 await reload();
 is("still blurred after reload", /blur/.test(await blur()));
 // A screen reader can't see the blur, so it isn't told the names: not in the words, and not in the labels.

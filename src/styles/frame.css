@@ -39,17 +39,32 @@
   &[data-time=night] .panel .quick{background:rgba(255,255,255,.12)}
 }
 
-/* Messages: one stack, so they never cover each other, above the keyboard of a tablet. */
-.dock{--up:32px;position:absolute;z-index:15;right:32px;bottom:calc(var(--up) + var(--kb));max-width:min(460px,calc(100% - 64px));display:grid;justify-items:end;pointer-events:none}
+/* Messages: one stack in the middle of the lower edge, so they never cover each other, above the keyboard of a tablet. */
+.dock{--up:22px;position:absolute;z-index:15;left:116px;right:0;bottom:calc(var(--up) + var(--kb));padding:0 20px;display:grid;justify-items:center;pointer-events:none}
+.dock>*{max-width:min(500px,100%)}
 .toast,.unsaved{pointer-events:auto;font-weight:600;line-height:1.35}
-.toast{display:flex;align-items:center;gap:16px;min-height:54px;padding:5px 20px;border-radius:18px;background:#1a2030;color:#fff;font-size:16.5px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 40px -16px rgba(10,8,40,.6);visibility:hidden;opacity:0;transform:translateY(18px);transition:transform .26s cubic-bezier(.2,.9,.3,1),opacity .2s,visibility 0s .2s}
-.app[data-time=night] .toast{background:#f4f3ff;color:var(--sel-ink)}
+.toast{--t:var(--accent);position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 8px 8px 14px;border-radius:20px;overflow:clip;background:#fff;color:#182033;font-size:16.5px;box-shadow:0 0 0 1px rgba(16,12,48,.07),0 2px 6px rgba(16,12,48,.1),0 22px 50px -14px rgba(10,8,40,.5);visibility:hidden;opacity:0;transform:translateY(20px) scale(.97);transition:transform .3s cubic-bezier(.2,1.1,.3,1),opacity .18s,visibility 0s .2s}
 .toast.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-.toast:has(button){padding-right:5px}
-.toast span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;margin:6px 0}
-.app .toast button{flex:none;height:44px;padding:0 16px;border-radius:13px;font-weight:700;background:color-mix(in srgb,currentColor 15%,transparent)}
-.app .toast button:active{background:color-mix(in srgb,currentColor 32%,transparent)}
-@media (hover:hover){.app .toast button:hover:not(:active){background:color-mix(in srgb,currentColor 24%,transparent)}}
+.toast.t-off{--t:#58627a}.toast.t-bad{--t:#b3261e}
+.t-mark{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--t);color:#fff}
+.t-mark .i{width:17px;height:17px}
+.toast span{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;text-wrap:pretty;margin:4px 6px 4px 0;font-weight:550}
+.toast span b{font-weight:700}
+.app .toast button{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:13px}
+.app .toast .undo{padding:0 15px 0 13px;font-weight:700;background:color-mix(in srgb,var(--accent) 12%,#fff);color:color-mix(in srgb,var(--accent) 88%,#000)}
+.app .toast .undo .i{width:17px;height:17px}
+.app .toast .undo:active{background:color-mix(in srgb,var(--accent) 26%,#fff)}
+.app .toast .t-close{width:44px;margin-left:-6px;color:#58627a}
+.app .toast .t-close .i{width:18px;height:18px}
+.app .toast .t-close:active{background:rgba(24,32,51,.12)}
+@media (hover:hover){.app .toast .undo:hover:not(:active){background:color-mix(in srgb,var(--accent) 19%,#fff)}.app .toast .t-close:hover:not(:active){background:rgba(24,32,51,.07)}}
+.app[data-time=night] .toast{--t:#3f9d78;background:#262d55;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 22px 50px -14px rgba(0,0,0,.7);&.t-off{--t:#6b74a6}&.t-bad{--t:#d2483c}.undo{background:rgba(255,255,255,.16);color:#fff}.t-close{color:#c9cef0}.t-time{background:#8fd6b8}}
+[data-layout=top] .dock{left:0}
+/* How long the way back stays open. It stands still while someone points at it. */
+.t-time{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);opacity:.75;transform-origin:0 0;animation:t-time var(--life) linear forwards}
+.toast[data-held] .t-time{animation-play-state:paused}
+@keyframes t-time{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.t-time{display:none}}
 .unsaved{margin-top:10px;padding:4px 13px 5px;border-radius:12px;background:#fff6dc;color:#4a3500;font-size:15px;box-shadow:0 8px 22px -10px rgba(16,12,48,.5)}
 
 /* It can stay for hours: on a laptop it sits on the edge under the cards, on a phone the page ends higher. */
@@ -104,7 +119,8 @@
   .app .tabbar .on{color:var(--g-ink);font-weight:700}
   .app .tabbar .plus{position:relative;place-self:start center;width:50px;height:50px;margin-top:8px}
   .plus::before{content:"";position:absolute;inset:-8px -11px -10px}
-  .app .dock{left:12px;right:12px;bottom:calc(var(--bar-h) + 12px);max-width:none;justify-items:center}
+  .app .dock{left:12px;right:12px;bottom:calc(var(--bar-h) + 12px);max-width:none;padding:0;justify-items:center}
+  .app .toast{gap:10px;padding-left:12px}.app .toast .undo{padding:0 14px}.app .toast .undo .i{display:none}
   .app:has(.unsaved) .scroll{bottom:36px}
   .app .quick{display:none}
 }

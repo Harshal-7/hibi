@@ -1,7 +1,7 @@
 // Scene A: a hill road from the Sahyadri plateau down to the sea. A small red car drives it.
 import { rng, f, v, path, at, roundTree, bush, pine, tuft, cloud, stars, mist } from "./draw.mjs";
 
-export const meta = { name: "Hill road", goal: "to the sea", unit: "stop", end: "You’re at the sea. Day done.", ground: "land3b", more: { left: 0, up: 500, down: 1500 }, still: { view: "470 322 640 407", done: 4 } };
+export const meta = { name: "Hill road", goal: "to the sea", unit: "stop", end: "You’re at the sea. Day done.", ground: "land3b", more: { left: 460, up: 500, down: 1500 }, still: { view: "470 322 640 407", done: 4 } };
 export const ART = { x: -700, y: -440, w: 2800, h: 1440 };
 export const FOCUS = { x: 30, y: 296, w: 1450, h: 470 };
 
@@ -31,12 +31,12 @@ const house = (x, y, s, flip = 1) => `<g transform="translate(${x} ${y}) scale($
 const fine = (inner) => `<g class="fine">${inner}</g>`;
 const turbine = (x, y, h, sec) => fine(at(x, y, 1, `<path d="M-2 0L-1${-h}L1${-h}L2 0Z" fill="${v("turbine")}"/><g transform="translate(0 ${-h})"><g class="blades" style="animation-duration:${sec}s">${[0, 120, 240].map((a) => `<path d="M-1.3 0Q-3.4-10 0-30Q2-10 1.3 0Z" fill="${v("turbine")}" transform="rotate(${a})"/>`).join("")}</g><circle r="2" fill="${v("turbine")}"/></g>`));
 
-const FAR = "M-740 520L-740 398L-664 392L-640 366L-530 358L-494 382L-404 398L-346 356L-318 334L-168 330L-138 352L-66 382L-16 388L40 372L78 340L176 336L204 362L262 380L318 352L346 316L372 306L498 303L524 320L548 356L610 386L660 372L690 350L760 347L782 362L812 394L868 420L930 440L1000 455L1000 520Z";
-const MID = "M-740 470C-600 424-420 416-280 430S-90 450-20 440C40 410 110 396 180 404S300 446 380 444S520 394 610 392S760 436 830 446S950 486 1010 560L-740 600Z";
-const LAND1 = "M-740 500C-560 448-360 440-220 452S-70 444-20 430C60 404 150 398 240 420S400 500 520 512S700 480 800 494S980 540 1060 584S1180 648 1250 672C1300 692 1350 730 1390 800L-740 800Z";
-const ROAD = "M-760 612C-600 566-420 566-280 578S-120 558-80 548C40 522 150 520 270 546S460 622 600 626S800 590 930 612S1130 684 1270 690S1460 690 1680 694S1960 700 2160 696";
-const LAND2 = "M-740 632C-600 588-420 588-280 600S-90 588-20 566C60 542 160 540 268 566S460 642 600 646S800 610 928 632S1100 702 1196 710C1290 720 1390 780 1450 1020C1482 1148 1548 1250 1700 1320S1960 1398 2120 1414V2580H-740Z";
-const LAND3 = "M-740 760C-560 700-420 690-280 706S-90 728-20 700C90 664 220 672 360 712S620 760 760 744S980 748 1090 800S1220 900 1260 1020S1352 1244 1480 1316S1860 1446 2120 1474V2580H-740Z";
+const FAR = "M-1200 520L-1200 420L-1130 412L-1096 384L-990 376L-950 400L-850 410L-740 398L-664 392L-640 366L-530 358L-494 382L-404 398L-346 356L-318 334L-168 330L-138 352L-66 382L-16 388L40 372L78 340L176 336L204 362L262 380L318 352L346 316L372 306L498 303L524 320L548 356L610 386L660 372L690 350L760 347L782 362L812 394L868 420L930 440L1000 455L1000 520Z";
+const MID = "M-1200 462C-1080 470-880 516-740 470C-600 424-420 416-280 430S-90 450-20 440C40 410 110 396 180 404S300 446 380 444S520 394 610 392S760 436 830 446S950 486 1010 560L-1200 600Z";
+const LAND1 = "M-1200 490C-1080 500-920 552-740 500C-560 448-360 440-220 452S-70 444-20 430C60 404 150 398 240 420S400 500 520 512S700 480 800 494S980 540 1060 584S1180 648 1250 672C1300 692 1350 730 1390 800L-1200 800Z";
+const ROAD = "M-1240 600C-1120 624-920 658-760 612C-600 566-420 566-280 578S-120 558-80 548C40 522 150 520 270 546S460 622 600 626S800 590 930 612S1130 684 1270 690S1460 690 1680 694S1960 700 2160 696";
+const LAND2 = "M-1200 626C-1090 648-880 676-740 632C-600 588-420 588-280 600S-90 588-20 566C60 542 160 540 268 566S460 642 600 646S800 610 928 632S1100 702 1196 710C1290 720 1390 780 1450 1020C1482 1148 1548 1250 1700 1320S1960 1398 2120 1414V2580H-1200Z";
+const LAND3 = "M-1200 770C-1100 796-920 820-740 760C-560 700-420 690-280 706S-90 728-20 700C90 664 220 672 360 712S620 760 760 744S980 748 1090 800S1220 900 1260 1020S1352 1244 1480 1316S1860 1446 2120 1474V2580H-1200Z";
 
 export function art() {
   const r = rng(11);
@@ -54,7 +54,7 @@ export function art() {
 <clipPath id="U-cf"><path d="${FAR}"/></clipPath><clipPath id="U-cm"><path d="${MID}"/></clipPath><clipPath id="U-c1"><path d="${LAND1}"/></clipPath>
 </defs>`;
   // Sky
-  g += `<rect x="-700" y="-940" width="2800" height="1420" fill="url(#U-sky)"/>${stars(150, -680, 2080, -420, 330, r)}${stars(50, -680, 2080, -940, -420, rng(3))}`;
+  g += `<rect x="-1160" y="-940" width="3260" height="1420" fill="url(#U-sky)"/>${stars(60, -1140, -680, -900, 330, rng(5))}${stars(150, -680, 2080, -420, 330, r)}${stars(50, -680, 2080, -940, -420, rng(3))}`;
   g += `<g class="sun"><circle r="250" fill="url(#U-glow)"/><circle r="42" fill="${v("sunc")}"/><g class="craters" fill="${v("glow")}"><circle cx="-12" cy="-8" r="7"/><circle cx="13" cy="4" r="9"/><circle cx="-6" cy="17" r="5"/></g></g>`;
   g += cloud(910, 176, 1, 1, "c1") + cloud(1096, 268, 0.62, 0.85, "c2") + cloud(1420, 210, 1.15, 0.85, "c3") + cloud(-330, 190, 1.1, 0.9, "c2") + cloud(-40, 268, 0.6, 0.7, "c1") + cloud(1840, 306, 0.7, 0.8, "c1") + cloud(560, 40, 0.8, 0.7, "c3") + cloud(-560, 20, 0.9, 0.6, "c3");
   g += `<g class="birds" fill="none" stroke="${v("bird")}" stroke-width="2.4" stroke-linecap="round"><path d="M846 318q8-9 15 0q8-9 15 0"/><path d="M888 298q6-7 12 0q6-7 12 0"/><path d="M818 296q5-6 10 0q5-6 10 0"/></g>`;
@@ -63,7 +63,7 @@ export function art() {
 <path d="M498 300L526 318L550 356L612 386L640 520L560 520L524 420ZM176 334L206 362L264 380L300 520L222 520L196 412ZM760 345L784 362L814 394L870 420L932 440L960 520L850 520L792 430ZM-168 328L-138 352L-66 382L-30 520L-120 520L-150 420ZM-530 356L-494 382L-404 398L-370 520L-470 520L-512 430Z" fill="${v("far1-d")}" opacity=".8"/>
 <path d="M346 318L372 306L498 303L516 316L400 322L360 340L330 372L262 392L318 354ZM40 372L78 340L176 336L190 350L96 354L60 384ZM-346 356L-318 334L-168 330L-156 342L-300 348L-330 372Z" fill="${v("far1-l")}" opacity=".6"/>
 <g fill="none" stroke="${v("far1-d")}" stroke-width="5" opacity=".5"><path d="M-740 424L-650 418L-624 390L-528 382L-498 406L-404 422L-334 380L-306 358L-168 354L-142 378L-66 406L46 394L84 362L172 358L200 384L262 402L322 374L352 340L376 329L494 326L518 342L544 380L610 410L662 396L694 373L756 370L778 384L810 418"/><path d="M-740 448L-640 442L-616 414L-524 406L-494 430L-400 446L-326 404L-300 382L-164 378L-140 402L-66 430L50 418L88 386L170 382L196 408L262 426L326 398L356 366L380 354L490 351L512 366L540 404L610 434L664 420L698 398L752 394L774 408L806 442"/></g>
-<rect x="-740" y="350" width="1760" height="170" fill="url(#U-far)" opacity=".62"/></g>
+<rect x="-1200" y="350" width="2220" height="170" fill="url(#U-far)" opacity=".62"/></g>
 <g transform="translate(449.6 155.6) scale(.63)"><path d="M388 305V290h9v-6h9v6h20v-10h8v-5h9v5h8v10h24v-6h9v6h9V305Z" fill="${v("far1-d")}" stroke="${v("far1-d")}" stroke-width="2"/></g>${fine(at(449.6, 155.6, 0.63, `<path d="M438 276V252" stroke="${v("far1-d")}" stroke-width="2.4"/><path class="flag" d="M438 252l20 5.5l-20 7z" fill="${v("car")}"/>`))}</g>`;
   // Sea, headland, lighthouse, boats
   g += `<rect x="860" y="452" width="1260" height="270" fill="url(#U-sea)"/>`;
@@ -110,6 +110,10 @@ export function art() {
   const yF = (x) => (x < -280 ? 706 + (-280 - x) * 0.05 : x < -20 ? 716 : x < 360 ? 690 + Math.abs(x - 150) * 0.05 : x < 760 ? 712 + (x - 360) * 0.09 : 746 + Math.max(0, x - 900) * 0.24);
   for (let i = 0; i < 120; i++) { const x = -690 + r() * 1760; g += tuft(x, yF(x) + 16 + r() * 60, 0.8 + r() * 0.5, "grass", r); }
   for (let i = 0; i < 74; i++) { const x = -680 + r() * 1740, y = yF(x) + 10 + r() * 72, c = ["flower", "flower2", "flower3", "flower"][Math.floor(r() * 4)], q = 2.6 + r() * 1.8; g += `<circle cx="${f(x)}" cy="${f(y - 14)}" r="${f(q)}" fill="${v(c)}"/>`; }
+  // Further left, where the lists of the pages lie over it
+  const q = rng(23), low = (x) => 800 - Math.abs(x + 950) * 0.06;
+  g += [[-1120, 790, 0.9], [-1074, 800, 0.7], [-800, 792, 0.8]].map(([x, y, s]) => pine(x, y, s, "pine2")).join("") + roundTree(-930, 812, 0.9, q, "leaf2");
+  for (let i = 0; i < 40; i++) g += tuft(-1150 + q() * 460, low(-920) + 6 + q() * 60, 0.8 + q() * 0.5, "grass", q);
   return g + `</g>`;
 }
 
@@ -139,7 +143,7 @@ export function mount(svg, n, kit) {
   const q = (k) => svg.querySelector(`[data-id="${k}"]`), route = kit.way(q("route")), V = (k) => `var(--${k})`;
   for (const k of ["edges", "beam", "stops", "mover"]) q(k).innerHTML = "";
   const x0 = 150, x1 = 1352, gap = (x1 - x0) / n, stops = Array.from({ length: n + 1 }, (_, i) => kit.lenAtX(route, x0 + gap * i));
-  for (let x = -690; x < 1150; x += 44) { const p = kit.pose(route, kit.lenAtX(route, x)); kit.el("rect", { x: -7, y: 13, width: 14, height: 8, rx: 2, fill: V("edge"), transform: `translate(${p.x} ${p.y}) rotate(${p.deg})` }, q("edges")); }
+  for (let x = -1174; x < 1150; x += 44) { const p = kit.pose(route, kit.lenAtX(route, x)); kit.el("rect", { x: -7, y: 13, width: 14, height: 8, rx: 2, fill: V("edge"), transform: `translate(${p.x} ${p.y}) rotate(${p.deg})` }, q("edges")); }
   stops.slice(0, n).forEach((len, i) => {
     const p = kit.pose(route, len + Math.min(92, gap * 0.52));
     const s = kit.add(`<g class="stone" transform="translate(${p.x.toFixed(1)} ${(p.y - 14).toFixed(1)})"><ellipse cy="1" rx="19" ry="4" fill="${V("shadow")}" opacity=".2"/><path d="M-15 0V-26A15 15 0 0 1 15-26V0Z" fill="${V("stone")}"/><path d="M4 0V-40.5A15 15 0 0 1 15-26V0Z" fill="${V("stone-d")}" opacity=".5"/><path d="M-15-24V-26A15 15 0 0 1 15-26V-24Z" fill="${V("mark")}"/><text class="stone-n" y="-6" text-anchor="middle"></text></g>`, q("stops"));

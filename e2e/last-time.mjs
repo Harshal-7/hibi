@@ -23,7 +23,7 @@ is("it names what it is time for", (await text(".hello .sub")) === "It’s about
 is("done from Today shows here", (await says("Water the big plant")) === "Today", await says("Water the big plant"));
 await plant("Dentist").getByRole("checkbox").click();
 is("one tap on the drop: done today", (await says("Dentist")) === "Today" && (await thirsty()) === 2 && (await toast()) === "Done today: Dentist", `${await says("Dentist")} / ${await thirsty()} / ${await toast()}`);
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("undo takes it back", /^8 months ago/.test(await says("Dentist")) && (await thirsty()) === 3, await says("Dentist"));
 await pause();
 await plant("Haircut").getByRole("checkbox").focus();
@@ -78,7 +78,7 @@ await look("Call Aunt Leela");
 await button("Change").click();
 await form.getByRole("button", { name: "Delete" }).click();
 is("deleted", (await plant("Call Aunt Leela").count()) === 0 && (await toast()) === "Deleted: Call Aunt Leela", await toast());
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("undo brings it back with its days", (await says("Call Aunt Leela")) === "9 days ago", await says("Call Aunt Leela"));
 is("no sideways scroll", await fits());
 await reload();
