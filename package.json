@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3010",
+    "demo": "node e2e/setup.mjs demo && HIBI_DATA=demo next dev -p 3020",
     "build": "next build",
     "vercel-build": "tsx scripts/db.ts deploy && next build",
     "start": "next start -p 3010",

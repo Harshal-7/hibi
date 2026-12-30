@@ -5,8 +5,10 @@ import { due } from "@/lib/planner/rules";
 import { event, goal, habit, todo } from "@/lib/planner/testing";
 import type { Change, Planner } from "@/lib/planner/types";
 
-const url = process.env.DATABASE_URL ?? "";
-if (!url.endsWith("/hibi_e2e")) throw new Error("This only fills the test database.");
+import { LINES, more, year, YEAR } from "./fill-more.mjs";
+
+const url = process.env.DATABASE_URL ?? "", demo = url.endsWith("/hibi_demo");
+if (!demo && !url.endsWith("/hibi_e2e")) throw new Error("This only fills the demo and the test database.");
 const today = dayOf(Date.now()), d = (n: number) => addDays(today, n), db = createDb(url);
 
 const habits = [
@@ -33,12 +35,12 @@ const changes: Change[] = [
   { do: "todo", row: todo({ id: "guitar", title: "Learn one song on the guitar", tile: "violet", icon: "music", date: null, list: "someday" }) },
 ];
 await loadPlanner(db);
-await db.$client.query("update profile set data = jsonb_set(data, '{startedOn}', to_jsonb($1::text))", [d(-30)]);
+await db.$client.query("update profile set data = jsonb_set(data, '{startedOn}', to_jsonb($1::text))", [d(demo ? -YEAR : -30)]);
 const p = { logs: {}, habits, seen: {} } as unknown as Planner;
 for (let n = -30; n < 0; n++) {
-  if (n !== -9) changes.push({ do: "day", date: d(n), closed: true, mood: (n + 40) % 5, line: "" });
+  if (n !== -9) changes.push({ do: "day", date: d(n), closed: true, mood: (n + 40) % 5, line: LINES[-n] ?? "" });
   for (const h of habits) if (due(p, h, d(n)) && (n * 7 + h.sort * 5) % 11 && (h.id !== "walk" || n % 2)) changes.push({ do: "log", habitId: h.id, date: d(n), amount: h.target, done: true });
 }
-await saveChanges(db, changes);
+await saveChanges(db, [...changes, ...more(today), ...(demo ? year(today) : [])]);
 await db.$client.end();
-console.log(`Test planner ready: ${changes.length} things.`);
+console.log(`The made-up ${demo ? "" : "test "}planner is ready.`);
