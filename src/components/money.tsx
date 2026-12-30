@@ -12,7 +12,6 @@ import { Arrows, lowerFirst, Nothing, Priv } from "./bits";
 import { Icon, Tile } from "./icon";
 import { Amount, goesTo, PlaceForm, Places, Spend, useSpend } from "./money-forms";
 import { River, Sum } from "./money-river";
-import { FirstVisit } from "./money-start";
 import { AddLine } from "./quick";
 
 const Big = ({ n }: { n: number }) => <Priv as="span">{rupees(n)}</Priv>;
@@ -84,25 +83,25 @@ function MonthList({ m, now, open }: { m: Month; now: boolean; open: (sheet: She
   );
 }
 
-export function MoneyPage({ hello }: { hello: React.ReactNode }) {
-  const { p } = useApp();
-  return p.flows.length ? <MoneyMonth hello={hello} /> : <FirstVisit hello={hello} words={moneyWords} />;
-}
-function MoneyMonth({ hello }: { hello: React.ReactNode }) {
-  const { p, today } = useApp(), [picked, setPicked] = useState<Day | null>(null), [sheet, setSheet] = useState<Sheet | null>(null), at = picked ?? firstOfMonth(today), now = at === firstOfMonth(today);
+/** The river and the list of its month. The other parts of the page take the place of the list, and Savings also that of the river. */
+export function MoneyMonth({ hello, tabs, picture, children }: { hello: React.ReactNode; tabs: React.ReactNode; picture?: React.ReactNode; children?: React.ReactNode }) {
+  const { p, today } = useApp(), [picked, setPicked] = useState<Day | null>(null), [sheet, setSheet] = useState<Sheet | null>(null), at = (!children && picked) || firstOfMonth(today), now = at === firstOfMonth(today);
   const m = useMemo(() => monthOf(p, at, today), [p, at, today]), list = useRef<HTMLElement>(null), pay = p.flows.find((f) => f.way === "in"), on = now ? today : lastOfMonth(at), set = (month: Day) => setPicked(month === firstOfMonth(today) ? null : month), close = () => setSheet(null);
   return (
     <>
-      <div className="top"><Months thin at={at} set={set} /><div className="hello">{now ? hello : <><h1>{monthName(at)}</h1><p className="sub"><Amount n={m.gone} /> of <Amount n={m.got} /> went out.</p></>}</div></div>
-      <River month={m} today={now ? today : null} tap={(flow) => setSheet({ is: "spend", flow })}>
+      <div className="top"><div className="thin">{tabs}</div>{!children && <Months thin at={at} set={set} />}<div className="hello">{now ? hello : <><h1>{monthName(at)}</h1><p className="sub"><Amount n={m.gone} /> of <Amount n={m.got} /> went out.</p></>}</div></div>
+      {picture ?? <River month={m} today={now ? today : null} tap={(flow) => setSheet({ is: "spend", flow })}>
         <Sum m={m} now={now} list={() => list.current?.scrollIntoView({ behavior: smooth() })} add={now ? () => setSheet(pay ? { is: "spend", flow: pay } : { is: "place", way: "in" }) : undefined} />
-      </River>
+      </River>}
       <section ref={list} className="panel glass">
-        <div className="p-head"><Months at={at} set={set} /><h2 className="thin">{monthName(at)}</h2>{now && <span className="m-out"><Amount n={m.gone} /> out</span>}</div>
-        <div className="p-body"><MonthList key={at} m={m} now={now} open={setSheet} /></div>
-        <Line on={on} />
+        <div className="wide">{tabs}</div>
+        {children ?? <>
+          <div className="p-head"><Months at={at} set={set} /><h2 className="thin">{monthName(at)}</h2>{now && <span className="m-out"><Amount n={m.gone} /> out</span>}</div>
+          <div className="p-body"><MonthList key={at} m={m} now={now} open={setSheet} /></div>
+          <Line on={on} />
+        </>}
       </section>
-      <button type="button" className="streak addb gnew" onClick={() => setSheet({ is: "place" })}><Icon name="plus" weight={2.6} /><b>New place</b></button>
+      {!children && <button type="button" className="streak addb gnew" onClick={() => setSheet({ is: "place" })}><Icon name="plus" weight={2.6} /><b>New place</b></button>}
       {sheet?.is === "spend" && <Spend key="spend" flow={sheet.flow} old={sheet.old} on={on} change={(old) => setSheet({ is: "place", old })} onClose={close} />}
       {sheet?.is === "place" && <PlaceForm key="place" old={sheet.old} first={sheet.way} onClose={close} />}
     </>

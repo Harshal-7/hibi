@@ -113,6 +113,15 @@ const joined = (s: string) => s.replace(/(?<![\p{L}\p{N}.,/-])\d{1,2}(?: \d{2})*
 /** A number in a line that can be an amount: not a part of a word, of "5/1" or of "-50". */
 const NUMBER = new RegExp(`(?<![\\p{L}\\p{N}.,/₹]|(?:^|\\s)-)(?:${SIGN}\\s*)?\\d[\\d,]*(?:\\.\\d+)?(?:\\s*(?:k|l|${LARGE}))?(?:\\s*${AFTER})?(?![\\p{L}\\p{N}/]|\\.\\d)`, "giu");
 
+/** The amount in a line, and the words around it. */
+export function takeAmount(text: string): { amount: number | null; words: string } {
+  const all = joined(text);
+  // "2 coffees 240": the amount has a sign, or it is the last word, or the largest. "2l" is milk, so a single l has to be a capital.
+  const numbers = [...all.matchAll(NUMBER)].filter((m) => !/\dl$/.test(m[0])).map((m) => ({ at: m.index, said: m[0], sign: !/^\d[\d,.]*$/.test(m[0]), n: readAmount(m[0]) ?? 0 }));
+  const one = numbers.find((n) => n.sign) ?? numbers.find((n) => !all.slice(n.at + n.said.length).trim()) ?? numbers.toSorted((a, b) => b.n - a.n)[0];
+  return { amount: one ? readAmount(one.said) : null, words: (one ? `${all.slice(0, one.at)} ${all.slice(one.at + one.said.length)}` : all).replace(/\s+/g, " ").trim() };
+}
+
 export type Said = { amount: number | null; note: string; date: Day; flow: Flow | null };
 /** What a line says: "coffee 120", "₹1,200 dinner yesterday", "rent 18k". Without a day it is for `on`. */
 export function readSpend(text: string, p: Money, today: Day, on = today): Said {
@@ -121,13 +130,8 @@ export function readSpend(text: string, p: Money, today: Day, on = today): Said 
     const m = new RegExp(`(?<![\\p{L}\\p{N}])(?:${source})(?![\\p{L}\\p{N}])`, "iu").exec(rest), d = m && find(m, today);
     if (m && d) { date = d; rest = `${rest.slice(0, m.index)} ${rest.slice(m.index + m[0].length)}`; break; }
   }
-  rest = joined(rest);
-  // "2 coffees 240": the amount has a sign, or it is the last word, or the largest. "2l" is milk, so a single l has to be a capital.
-  const numbers = [...rest.matchAll(NUMBER)].filter((m) => !/\dl$/.test(m[0])).map((m) => ({ at: m.index, all: m[0], sign: !/^\d[\d,.]*$/.test(m[0]), n: readAmount(m[0]) ?? 0 }));
-  const one = numbers.find((n) => n.sign) ?? numbers.find((n) => !rest.slice(n.at + n.all.length).trim()) ?? numbers.toSorted((a, b) => b.n - a.n)[0];
-  if (one) rest = `${rest.slice(0, one.at)} ${rest.slice(one.at + one.all.length)}`;
-  const words = rest.replace(/\s+/g, " ").trim(), flow = placeFor(words, p);
+  const { amount, words } = takeAmount(rest), flow = placeFor(words, p);
   const name = flow && plain(flow.name).split(" ").map((w) => w.replace(/[^\p{L}\p{N}]/gu, "")).join("[^\\p{L}\\p{N}]+");
   const note = (name ? words.replace(new RegExp(`(?<![\\p{L}\\p{N}])${name}(?![\\p{L}\\p{N}])`, "iu"), " ") : words).replace(/\s+/g, " ").trim().replace(/^(?:for|on|at|to|in|from)(?:\s+|$)|(?:^|\s+)(?:for|on|at|to|in|from)$/gi, "").replace(/^[\s,.;:-]+|[\s,;:-]+$/g, "");
-  return { amount: one ? readAmount(one.all) : null, note: capital(note), date, flow };
+  return { amount, note: capital(note), date, flow };
 }

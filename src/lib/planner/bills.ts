@@ -1,6 +1,7 @@
-import { addMonths, daysBetween, type Day } from "@/lib/day";
+import { addDays, addMonths, dayFrom, daysBetween, firstOfMonth, yearOf, type Day } from "@/lib/day";
 
-import { fixedIn } from "./money";
+import { fixedIn, takeAmount } from "./money";
+import { capital, MONTH, monthNumber } from "./parse";
 import type { Bill, Change, Flow, Planner } from "./types";
 
 type Money = Pick<Planner, "bills" | "flows">;
@@ -18,6 +19,12 @@ export function dueBefore(b: Pick<Bill, "anchor" | "every" | "next">): Day | nul
 }
 /** Whether it is due on a day still to come, after `next`. */
 export const fallsOn = (b: Bill, d: Day): boolean => d === b.next || (d > b.next && nth(b, monthsFrom(b, d)) === d);
+/** How often it is due up to and with `last`. One that is late counts too. */
+export function timesUntil(b: Bill, last: Day): number {
+  let n = 0;
+  for (let d = b.next; d <= last; d = dueAfter(b, d)) n++;
+  return n;
+}
 const monthsFrom = (b: Bill, d: Day) => { const months = (+d.slice(0, 4) - +b.anchor.slice(0, 4)) * 12 + +d.slice(5, 7) - +b.anchor.slice(5, 7); return b.every === "month" ? months : Math.floor(months / 12); };
 
 /** Where bills go on the river when they have no place of their own. */
@@ -64,3 +71,52 @@ export function autoBills(p: Money, today: Day): Change[] {
 export const soonBill = ({ bills }: Pick<Planner, "bills">, today: Day): Bill | undefined =>
   bills.filter((b) => { const n = daysBetween(today, b.next); return n > 0 && n < 8 && b.told !== b.next && !(b.auto && b.every === "month"); }).sort((a, b) => a.next.localeCompare(b.next))[0];
 export const everyText = (b: Pick<Bill, "every">) => (b.every === "month" ? "Every month" : "Every year");
+
+// ---------- Writing one down ----------
+/** The ones most people have, to begin with one tap. */
+export const COMMON: Pick<Bill, "name" | "tile" | "icon" | "every">[] = [
+  { name: "Phone", tile: "blue", icon: "phone", every: "month" }, { name: "Internet", tile: "slate", icon: "wifi", every: "month" }, { name: "Electricity", tile: "orange", icon: "zap", every: "month" },
+  { name: "Music", tile: "pink", icon: "music", every: "month" }, { name: "Insurance", tile: "red", icon: "heart", every: "year" }, { name: "Website", tile: "violet", icon: "globe", every: "year" },
+];
+/** The colour and the icon of a bill with a name like that. */
+export function lookOf(name: string): Pick<Bill, "tile" | "icon"> {
+  const { tile, icon } = COMMON.find((c) => name.toLowerCase().includes(c.name.toLowerCase())) ?? { tile: "teal" as const, icon: "repeat" as const };
+  return { tile, icon };
+}
+
+const first = (n: number, day: (i: number) => Day | null, today: Day) => Array.from({ length: n }, (_, i) => day(i)).find((d) => d && d >= today) ?? null;
+/** The next day with that number, today included. The 31st waits for a month that has one. */
+const nextDay = (day: number, today: Day) => first(3, (i) => { const m = addMonths(firstOfMonth(today), i); return dayFrom(yearOf(m), +m.slice(5, 7), day); }, today);
+/** The next one of a date. Eight years, for 29 February. */
+const nextDate = (day: number, month: number, today: Day) => first(9, (i) => dayFrom(yearOf(today) + i, month, day), today);
+const NO = "(0?[1-9]|[12]\\d|3[01])", TH = "(?:st|nd|rd|th)";
+export type SaidBill = { name: string; amount: number | null; next: Day | null; every: Bill["every"] };
+/** What a line says: "Internet 900 on the 5th", "Insurance 9800 12 April every year". */
+export function readBill(text: string, today: Day): SaidBill {
+  let rest = text, next: Day | null = null, every: Bill["every"] = "month";
+  const take = (source: string, got: (m: string[]) => void) => {
+    const m = new RegExp(`(?<![\\p{L}\\p{N}.,])(?:${source})(?![\\p{L}\\p{N}]|[.,]\\d)`, "iu").exec(rest);
+    if (m) { got(m); rest = `${rest.slice(0, m.index)} ${rest.slice(m.index + m[0].length)}`; }
+  };
+  take("(?:every|a|per)\\s+year|yearly", () => { every = "year"; });
+  take("(?:every|a|per)\\s+month|monthly", () => undefined);
+  take(`(?:on\\s+)?(?:the\\s+)?(?:${NO}${TH}?\\s+(?:of\\s+)?(${MONTH})|(${MONTH})\\s+${NO}${TH}?)`, ([, a, m, n, b]) => { next = nextDate(+(a ?? b), monthNumber(m ?? n), today); });
+  if (!next) take(`(?:on\\s+)?(?:the\\s+)?${NO}${TH}|on\\s+(?:the\\s+)?${NO}`, ([, a, b]) => { next = nextDay(+(a ?? b), today); });
+  if (!next) take("today|tomorrow", ([said]) => { next = /^today$/i.test(said) ? today : addDays(today, 1); });
+  const { amount, words } = takeAmount(rest);
+  return { name: capital(words.replace(/(?:^|\s+)(?:on|on the)$/i, "")), amount, next, every };
+}
+
+const plain = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
+/** The place on the river that has this bill as its monthly amount already. */
+export const countedAt = (p: Pick<Planner, "flows">, name: string, today: Day): Flow | undefined => p.flows.find((f) => f.way === "out" && plain(f.name) === plain(name) && fixedIn(f, today) > 0);
+
+type Filled = Pick<Bill, "name" | "tile" | "icon" | "amount" | "next" | "every" | "auto">;
+/**
+ * The bill as it was filled in. A new day is a new beginning, and so is another rhythm. What pays itself is never
+ * booked for a day before today: it goes on with the next one.
+ */
+export function billFrom(p: Pick<Planner, "flows">, { name, tile, icon, amount, next, every, auto }: Filled, today: Day, id: string, old?: Bill): Bill {
+  const same = !!old && old.next === next && old.every === every, anchor = same ? old.anchor : next, missed = next < today && (auto || !old);
+  return { id, name: name.trim(), tile, icon, amount, every, anchor, next: missed ? dueAfter({ anchor, every }, addDays(today, -1)) : next, auto, flowId: countedAt(p, name, today)?.id ?? null, paidOn: same ? old.paidOn : null, told: same ? old.told : null };
+}

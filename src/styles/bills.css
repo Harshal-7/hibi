@@ -1,0 +1,97 @@
+/* Money in its four parts: the tabs, savings, bills and the budget. */
+[data-page=Money] .panel .tabs{margin:14px 14px 0}
+[data-page=Money] .panel>.wide+.p-head{padding-top:14px}
+[data-page=Money] .row .two-ends>b{font-variant-numeric:tabular-nums}
+.app .near{color:var(--ink);font-weight:650}
+
+/* Savings: lanterns along a road. It stands where the river stands, and is as high as it is told. */
+.river.lamps{height:100%;background:var(--land)}
+.lamps>svg{height:100%;animation:none}
+.lamps text{font:700 16px/1 var(--body);fill:#12243f;stroke:#c5e08f;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke}
+.lamps text.off{font-weight:600;fill:#34475f}
+.app:is([data-time=evening],[data-time=night]) .lamps text{fill:#fff;stroke:rgba(20,24,60,.6)}
+.l-end{position:absolute;translate:-50% -100%;width:max-content}
+.app .river.lamps .l-end .m-label{display:block;height:auto;padding:9px 14px 10px;background:var(--bar)}
+.l-end b{position:relative;z-index:1}
+.l-end .m-label::after{content:"";position:absolute;left:calc(50% + var(--tip));bottom:-6px;width:14px;height:14px;margin-left:-7px;rotate:45deg;background:var(--bar)}
+.save h2{margin:4px 0 10px}
+.save .m-field+h2,.save p+h2{margin-top:26px}
+.app .save .m-field+:is(p,.mini){margin-top:12px}
+.app .save p{color:var(--muted);font-size:16px;text-wrap:pretty}
+.each{display:flex;align-items:center;justify-content:space-between}
+.each b{font:var(--dw) 32px/1.2 var(--display);letter-spacing:var(--ds)}
+.app .save ul{margin-top:12px}
+.save li{border-top:1px solid var(--line);padding:4px 0}
+.save li>span{display:flex;justify-content:space-between;align-items:center;min-height:36px}
+.save li>span b{font-variant-numeric:tabular-nums}
+.app .save li button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:calc(100% + 20px);min-height:52px;margin:0 -10px 6px;padding:6px 10px;border-radius:15px;background:var(--wash);text-align:left}
+.save li .txt b{font-size:16.5px;font-weight:600;overflow-wrap:anywhere}
+.save li .txt b b{display:inline;font-weight:650}
+.save li .txt span{font-size:15.5px}
+/* The land under the road goes on below it on a phone. */
+.app[data-part=savings]{--m-deep:#8cc56a}
+.app[data-part=savings][data-time=morning]{--m-deep:#a3c98a}
+.app[data-part=savings][data-time=evening]{--m-deep:#8c9a62}
+.app[data-part=savings][data-time=night]{--m-deep:#2f5358}
+
+/* Bills */
+.common{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.app .common button{display:grid;justify-items:center;gap:8px;padding:14px 4px 12px;border-radius:19px;background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:inset 0 0 0 1px var(--line);font-size:16px;font-weight:600}
+.app[data-time=night] .common button{background:var(--wash)}
+@media (hover:hover){.app .common button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}}
+.app .common button:active{scale:.97}
+.with{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
+.with>span{padding-left:4px;font-weight:600;color:var(--muted)}
+.cmp .m-field{height:54px}
+
+/* Budget */
+.app .limit{grid-template-columns:auto minmax(0,1fr) auto}
+.limit .left{text-align:right;line-height:1.25}
+.limit .left b{display:block;font:var(--dw) 22px/1.15 var(--display);letter-spacing:var(--ds);font-variant-numeric:tabular-nums}
+.limit .left>span{font-size:15.5px;color:var(--muted)}
+.app .past .left :is(b,span){color:var(--bad)}
+/* How much is gone, and where the month is: a line that sticks out. */
+.meter{grid-column:1/-1;position:relative;height:10px;margin:2px 0 6px;border-radius:5px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.meter i{position:absolute;inset:0 auto 0 0;width:max(10px,calc(var(--at)*100%));border-radius:5px;background:var(--c)}
+.past .meter i{background:repeating-linear-gradient(135deg,var(--bad) 0 6px,color-mix(in srgb,var(--bad) 72%,#fff) 6px 10px)}
+.meter u{position:absolute;left:calc(var(--day)*100%);top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bar)}
+.app .key{display:flex;align-items:center;gap:10px}
+.key u{flex:none;width:3px;height:18px;border-radius:2px;background:var(--ink)}
+.app .chips{justify-content:flex-start;gap:8px}
+.chips p{width:100%}
+.app .chips .mini{height:44px;padding:0 14px 0 9px;border-radius:14px}
+.target .way{margin:8px 30px 8px 0}
+
+/* The line over Today at the start of a month */
+.app .m-over{grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 2px;padding:8px 6px 8px 14px}
+.m-over>span{margin:4px 6px 4px 8px}
+.m-over button{display:grid;place-items:center;min-width:44px;height:44px;margin:-8px 0;padding:0 8px;border-radius:12px}
+@media (hover:hover){.app .m-over:hover{background:color-mix(in srgb,var(--c) 13%,transparent)}.m-over button:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}}
+.m-over button:active{background:color-mix(in srgb,var(--c) 26%,transparent)}
+.app[data-time=night] .m-over .i{color:#7fd6cd}
+
+@container dev (min-width:760px){
+  :where([data-layout=around])[data-page=Money] .panel>.wide+.p-body{padding-top:16px}
+  [data-layout=around] .river.lamps{height:100cqh}
+  [data-layout=top] .river.lamps{height:calc(100cqh - var(--band) + var(--lap) - 20px);min-height:400px}
+  [data-layout=route] .river.lamps{height:calc(100cqh - 32px)}
+  [data-layout=top][data-page=Money] .panel>.wide+.p-body{padding-top:16px;padding-bottom:18px}
+  [data-layout=route][data-page=Money]{
+    .panel .tabs{margin:0 0 18px}
+    .panel>.wide+.p-head{padding-top:0}
+  }
+}
+@container dev (min-width:760px) and (max-width:1019px){
+  .app[data-page=Money] .river.lamps{height:600px}
+}
+@container dev (max-width:759px){
+  .river.lamps{height:560px}
+  .app[data-page=Money]:is([data-part=month],[data-part=savings]):not(:has(.m-start)) .top>.thin{padding-top:calc(var(--sat) - 4px)}
+  .app[data-page=Money] .panel>.p-body{padding:18px 20px 12px}
+  .app[data-page=Money]:is([data-part=bills],[data-part=budget]) .river{display:none}
+  [data-layout=around][data-page=Money]:not([data-part=month]) .panel{margin-bottom:var(--foot)}
+  /* The tabs stand over the words here, so the picture begins lower. */
+  .app[data-layout=around]:is([data-part=bills],[data-part=budget]) .top{height:calc(236px + var(--sat))}
+  [data-layout=top]:is([data-part=bills],[data-part=budget]){--band:calc(284px + var(--sat));--haze:calc(176px + var(--sat))}
+  [data-layout=route]:is([data-part=bills],[data-part=budget]){--band:calc(258px + var(--sat))}
+}

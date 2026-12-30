@@ -24,6 +24,8 @@ function useRoom() {
     const el = ref.current!, title = el.closest(".scroll")!.querySelector(".hello");
     const measure = () => {
       const box = el.getBoundingClientRect(), style = getComputedStyle(el), words = title?.getBoundingClientRect(), over = words && words.left < box.right && words.right > box.left ? words.bottom - box.top : 0;
+      // A phone doesn't show it beside Bills and Budget.
+      if (!box.width) return;
       const next: Room = { w: Math.round(box.width), h: px(style.minHeight) || null, left: px(style.paddingLeft), right: Math.round(box.width) - px(style.paddingRight), sky: Math.round(Math.max(px(style.paddingTop), over > 0 && over < 420 ? over + px(style.getPropertyValue("--hills")) : 0)) };
       setRoom((was) => (was && (Object.keys(next) as (keyof Room)[]).every((k) => was[k] === next[k]) ? was : next));
     };
