@@ -1,0 +1,384 @@
+/* Made by `pnpm scene`. Don't edit by hand. */
+html,body{background:#8dbde6}
+:is(html,body):has(.app[data-time=day]){background:#62b4ec}
+:is(html,body):has(.app[data-time=evening]){background:#8f86cd}
+:is(html,body):has(.app[data-time=night]){background:#121a40}
+@property --far3{syntax:"<color>";inherits:true;initial-value:#888}
+@property --far2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --far1{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hill{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gu{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gu-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gu-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gu2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gl{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gl-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gl-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gl2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rock{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rock-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rockl{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rockl-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rock2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rock2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --wall{syntax:"<color>";inherits:true;initial-value:#888}
+@property --wall-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --wall-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --wood{syntax:"<color>";inherits:true;initial-value:#888}
+@property --wood-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --wood-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --roof{syntax:"<color>";inherits:true;initial-value:#888}
+@property --roof-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --roof-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --plaster{syntax:"<color>";inherits:true;initial-value:#888}
+@property --plaster-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --plaster-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --trail{syntax:"<color>";inherits:true;initial-value:#888}
+@property --step{syntax:"<color>";inherits:true;initial-value:#888}
+@property --step-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --step-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tree{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tree-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tree-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tree2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tree2-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tree2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --trunk{syntax:"<color>";inherits:true;initial-value:#888}
+@property --trunk-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --mead1{syntax:"<color>";inherits:true;initial-value:#888}
+@property --mead2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --mead2-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --front{syntax:"<color>";inherits:true;initial-value:#888}
+@property --front-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --front2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --saffron{syntax:"<color>";inherits:true;initial-value:#888}
+@property --saffron-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --saffron-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pale{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gold{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gold-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pink{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pink-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --violet{syntax:"<color>";inherits:true;initial-value:#888}
+@property --violet-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --yellow{syntax:"<color>";inherits:true;initial-value:#888}
+@property --yellow-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --white{syntax:"<color>";inherits:true;initial-value:#888}
+@property --white-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --blade{syntax:"<color>";inherits:true;initial-value:#888}
+@property --board{syntax:"<color>";inherits:true;initial-value:#888}
+@property --board-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --ink{syntax:"<color>";inherits:true;initial-value:#888}
+@property --coat{syntax:"<color>";inherits:true;initial-value:#888}
+@property --coat-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --coat-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pack{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pack-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pack-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cap{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cap-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --skin{syntax:"<color>";inherits:true;initial-value:#888}
+@property --skin-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pants{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pants-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --boot{syntax:"<color>";inherits:true;initial-value:#888}
+@property --boot-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --mat{syntax:"<color>";inherits:true;initial-value:#888}
+@property --dog{syntax:"<color>";inherits:true;initial-value:#888}
+@property --dog-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --dogl{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sky1{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sky2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sky3{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sunc{syntax:"<color>";inherits:true;initial-value:#888}
+@property --glow{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cloud{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cloud-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bird{syntax:"<color>";inherits:true;initial-value:#888}
+@property --shadow{syntax:"<color>";inherits:true;initial-value:#888}
+@property --win{syntax:"<color>";inherits:true;initial-value:#888}
+@property --deep{syntax:"<color>";inherits:true;initial-value:#888}
+@property --deep-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --shelf{syntax:"<color>";inherits:true;initial-value:#888}
+@property --shallow{syntax:"<color>";inherits:true;initial-value:#888}
+@property --foam{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sand{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sand-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sand-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sand2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cliff{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cliff2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cliff2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turf{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turf-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turf2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turf3{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turf3-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --grove2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --field{syntax:"<color>";inherits:true;initial-value:#888}
+@property --field2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --paddy{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rock-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --fuji{syntax:"<color>";inherits:true;initial-value:#888}
+@property --fuji-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --fuji-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --snow{syntax:"<color>";inherits:true;initial-value:#888}
+@property --snow-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --far{syntax:"<color>";inherits:true;initial-value:#888}
+@property --far-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --leaf{syntax:"<color>";inherits:true;initial-value:#888}
+@property --leaf-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --leaf-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --leaf2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --leaf2-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --leaf2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pine{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pine-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --trunk-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --ptrunk{syntax:"<color>";inherits:true;initial-value:#888}
+@property --ptrunk-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --palm{syntax:"<color>";inherits:true;initial-value:#888}
+@property --palm-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --palm2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bamboo{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bamboo-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bamboo2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bamboo2-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bamboo2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --blossom{syntax:"<color>";inherits:true;initial-value:#888}
+@property --blossom-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --blossom-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --stone{syntax:"<color>";inherits:true;initial-value:#888}
+@property --stone-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --stone-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --fort{syntax:"<color>";inherits:true;initial-value:#888}
+@property --fort-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --fort-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --roof2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --roof2-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --roof2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --thatch{syntax:"<color>";inherits:true;initial-value:#888}
+@property --thatch-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --thatch-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --door{syntax:"<color>";inherits:true;initial-value:#888}
+@property --door-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --torii{syntax:"<color>";inherits:true;initial-value:#888}
+@property --torii-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --ink-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --trail2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turbine{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turbine-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sail{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sail-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hull{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hull2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sun{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turtle{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turtle-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --turtle-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --train{syntax:"<color>";inherits:true;initial-value:#888}
+@property --train-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cream{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cream-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --glass{syntax:"<color>";inherits:true;initial-value:#888}
+@property --glass-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --far1-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --far1-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --far2-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --far2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land1{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land1-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land1-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land1b{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land2b{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land3{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land3b{syntax:"<color>";inherits:true;initial-value:#888}
+@property --field-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sea1{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sea2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --sand2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --road{syntax:"<color>";inherits:true;initial-value:#888}
+@property --road-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --line{syntax:"<color>";inherits:true;initial-value:#888}
+@property --edge{syntax:"<color>";inherits:true;initial-value:#888}
+@property --mark{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pine2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pine2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hut{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hut-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hut2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hut2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --light{syntax:"<color>";inherits:true;initial-value:#888}
+@property --car{syntax:"<color>";inherits:true;initial-value:#888}
+@property --car-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --chrome{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bag{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bag-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bag2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bag2-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --flower{syntax:"<color>";inherits:true;initial-value:#888}
+@property --flower2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --flower3{syntax:"<color>";inherits:true;initial-value:#888}
+@property --grass{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cloth{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hill1{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hill2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --lake{syntax:"<color>";inherits:true;initial-value:#888}
+@property --land1b-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rim{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rim-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bank{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bank-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bankb{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bankb-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --frontb{syntax:"<color>";inherits:true;initial-value:#888}
+@property --dirt{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tile{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tile-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tile-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hull-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --gravel{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tie{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rail{syntax:"<color>";inherits:true;initial-value:#888}
+@property --rail-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pole{syntax:"<color>";inherits:true;initial-value:#888}
+@property --plank{syntax:"<color>";inherits:true;initial-value:#888}
+@property --plank-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --plank-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --timber{syntax:"<color>";inherits:true;initial-value:#888}
+@property --timber-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --timber-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --beam{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tin{syntax:"<color>";inherits:true;initial-value:#888}
+@property --tin-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --stripe{syntax:"<color>";inherits:true;initial-value:#888}
+@property --soot{syntax:"<color>";inherits:true;initial-value:#888}
+@property --paper{syntax:"<color>";inherits:true;initial-value:#888}
+@property --verm{syntax:"<color>";inherits:true;initial-value:#888}
+@property --verm-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --top{syntax:"<color>";inherits:true;initial-value:#888}
+@property --top-l{syntax:"<color>";inherits:true;initial-value:#888}
+@property --top-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --under{syntax:"<color>";inherits:true;initial-value:#888}
+@property --under-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --pax{syntax:"<color>";inherits:true;initial-value:#888}
+@property --warn{syntax:"<color>";inherits:true;initial-value:#888}
+@property --lily{syntax:"<color>";inherits:true;initial-value:#888}
+@property --lily-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hair{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cat{syntax:"<color>";inherits:true;initial-value:#888}
+@property --cat-d{syntax:"<color>";inherits:true;initial-value:#888}
+@property --win-dim{syntax:"<color>";inherits:true;initial-value:#888}
+@property --fujiA{syntax:"<color>";inherits:true;initial-value:#888}
+@property --fujiB{syntax:"<color>";inherits:true;initial-value:#888}
+@property --snowA{syntax:"<color>";inherits:true;initial-value:#888}
+@property --snowB{syntax:"<color>";inherits:true;initial-value:#888}
+.sc-fort .word{font:700 21px "Kohinoor Devanagari","Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;fill:var(--ink)}
+.sc-fort .lamp{opacity:var(--lampO);transition:opacity 1.2s}
+.sc-fort .turn{animation:sc-fort-turn 34s linear infinite}
+.sc-fort .level{animation:sc-fort-turn 34s linear infinite reverse}
+@keyframes sc-fort-turn{to{transform:rotate(360deg)}}
+.sc-fort .torch{opacity:0;transition:opacity 1.2s}
+.sc-fort.arrived .torch{opacity:1}
+.sc-fort .torch circle{opacity:calc(.45 + var(--lampO)*.5)}
+.sc-fort .flame{animation:sc-fort-flame .7s ease-in-out infinite alternate}
+.sc-fort .flame+.flame{animation-duration:.5s}
+@keyframes sc-fort-flame{from{transform:scale(1,.9)}to{transform:scale(.88,1.12)}}
+.sc-fort .pen-in{transform:scale(.84);transition:transform .7s cubic-bezier(.3,1.7,.5,1)}
+.sc-fort .pen .on{opacity:0;transition:opacity .5s}
+.sc-fort .pen .off{transition:opacity .5s}
+.sc-fort .done .pen-in{transform:scale(1.16)}
+.sc-fort .done .on{opacity:1}
+.sc-fort .done .off{opacity:0}
+.sc-fort .big{transform-origin:1001px 214px;transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
+.sc-fort.arrived .big{transform:scale(1.14)}
+:is(.pic,.tint)[data-scene=fort][data-time=morning]{--ground:var(--front2);--far3:#e3d6d2;--far2:#d2cbcb;--far1:#bec1b7;--hill:#bdcb9d;--gu:#c5d195;--gu-l:#d5d8a4;--gu-d:#aaba9c;--gu2:#a8c088;--gl:#abc884;--gl-l:#c4d399;--gl-d:#96b290;--gl2:#7da96e;--rock:#9b8b91;--rock-d:#8b8596;--rockl:#beaba6;--rockl-l:#d1beb1;--rock2:#887a81;--rock2-d:#7e788b;--wall:#c7b3a3;--wall-l:#d8c4af;--wall-d:#aaa2a5;--wood:#85675a;--wood-l:#aa8f7b;--wood-d:#7b6b6f;--roof:#d97e65;--roof-l:#e6a084;--roof-d:#b97e7a;--plaster:#fff7e4;--plaster-l:#fff3dc;--plaster-d:#d5d2d3;--trail:#f7e4c0;--step:#ecddc3;--step-l:#f2e1c6;--step-d:#c4bfbc;--tree:#7da575;--tree-l:#a3ba8e;--tree-d:#749984;--tree2:#608e65;--tree2-l:#92ab84;--tree2-d:#5f8778;--trunk:#80685d;--trunk-l:#a6907e;--mead1:#8ebf7a;--mead2:#6da56c;--mead2-l:#9dbc8a;--front:#5a9165;--front-l:#8fad84;--front2:#426957;--saffron:#ff8826;--saffron-l:#ffaa67;--saffron-d:#d48760;--pale:#ffebca;--gold:#f6c767;--gold-d:#cab182;--pink:#f694ba;--pink-l:#fbb1c0;--violet:#a784dc;--violet-l:#c1a6d9;--yellow:#ffdc6e;--yellow-l:#ffe28f;--white:#fffcf6;--white-l:#fff7e8;--blade:#87be75;--board:#fff7dd;--board-d:#d2d1ce;--ink:#65323e;--coat:#ffd742;--coat-l:#ffde79;--coat-d:#d1bc74;--pack:#348893;--pack-l:#7ca8a6;--pack-d:#448398;--cap:#eb5a50;--cap-d:#c7686c;--skin:#c08663;--skin-d:#a58379;--pants:#424d6d;--pants-d:#4a577c;--boot:#684739;--boot-d:#675457;--mat:#fff6e3;--dog:#c68753;--dog-d:#aa8370;--dogl:#f4d6ab;--sky1:#8dbde6;--sky2:#c9dcee;--sky3:#ffe3c6;--sunc:#fff8de;--glow:#ffe2a8;--cloud:#ffffff;--cloud-d:#e9d9e4;--bird:#5f7a98;--shadow:#23315c;--win:#ffedbd;--starsO:0;--lampO:0.25;--beamO:0;--glitterO:0.5;--sunx:1330px;--suny:424px}
+:is(.pic,.tint)[data-scene=fort][data-time=day]{--ground:var(--front2);--far3:#c3dcea;--far2:#b4cfde;--far1:#a3c2c3;--hill:#aacd9c;--gu:#b7d38f;--gu-l:#c7dca1;--gu-d:#95b793;--gu2:#98c17f;--gl:#9dc878;--gl-l:#b5d591;--gl-d:#7fae84;--gl2:#6ba761;--rock:#8f858f;--rock-d:#797c90;--rockl:#b6a8a5;--rockl-l:#c7bbb3;--rock2:#7e727e;--rock2-d:#6c6e83;--wall:#c2b09f;--wall-l:#d1c2ae;--wall-d:#9c9b9d;--wood:#7e5d4e;--wood-l:#9e8371;--wood-d:#6c6061;--roof:#dc7155;--roof-l:#e89578;--roof-d:#b2716a;--plaster:#fff9e3;--plaster-l:#fff9e2;--plaster-d:#cbcfce;--trail:#f7e5bb;--step:#ecddc0;--step-l:#f0e4c8;--step-d:#b9bbb5;--tree:#67a36b;--tree-l:#8cb887;--tree-d:#579378;--tree2:#4b8959;--tree2-l:#79a67a;--tree2-d:#427f6b;--trunk:#795f52;--trunk-l:#9a8574;--mead1:#7dbe6c;--mead2:#59a35e;--mead2-l:#86b97f;--front:#448c58;--front-l:#77a979;--front2:#2d624d;--saffron:#ff8619;--saffron-l:#ffa75f;--saffron-d:#cb8157;--pale:#ffebc5;--gold:#f9c555;--gold-d:#c2ab74;--pink:#fc89b8;--pink-l:#ffa8c3;--violet:#a47ae3;--violet-l:#ba9de5;--yellow:#ffdb4e;--yellow-l:#ffe47e;--white:#fffef7;--white-l:#fffdf1;--blade:#76be64;--board:#fff8dc;--board-d:#c8cec9;--ink:#622b39;--coat:#ffd628;--coat-l:#ffe06e;--coat-d:#c8b766;--pack:#1d8692;--pack-l:#65a4a7;--pack-d:#247c92;--cap:#ee4e46;--cap-d:#c05d61;--skin:#c0815a;--skin-d:#9c7b6d;--pants:#3a476b;--pants-d:#384d75;--boot:#633f2f;--boot-d:#5a494a;--mat:#fff7e2;--dog:#c78146;--dog-d:#a17b63;--dogl:#f6d5a6;--sky1:#62b4ec;--sky2:#a6d9f5;--sky3:#e6f6f7;--sunc:#fffde9;--glow:#fff6c9;--cloud:#ffffff;--cloud-d:#d3e8f6;--bird:#3f6f98;--shadow:#0f3558;--win:#cfe6ee;--starsO:0;--lampO:0;--beamO:0;--glitterO:0.35;--sunx:1318px;--suny:300px}
+:is(.pic,.tint)[data-scene=fort][data-time=evening]{--ground:var(--front2);--far3:#c6a2bd;--far2:#b79ab4;--far1:#a493a1;--hill:#9e9d86;--gu:#a3a27e;--gu-l:#beab83;--gu-d:#888582;--gu2:#8b9672;--gl:#8c9b6e;--gl-l:#b1a778;--gl-d:#777f77;--gl2:#66845c;--rock:#816a7a;--rock-d:#705d7d;--rockl:#9c848b;--rockl-l:#ba968e;--rock2:#715d6d;--rock2-d:#655473;--wall:#a28a87;--wall-l:#bf9b8a;--wall-d:#857286;--wood:#6d4f4c;--wood-l:#9b7262;--wood-d:#624a5d;--roof:#b15e54;--roof-l:#cb7e67;--roof-d:#905666;--plaster:#d1bfb8;--plaster-l:#e1bfab;--plaster-d:#a495a8;--trail:#ccb79f;--step:#c3afa2;--step-l:#d7b59c;--step-d:#9a8b99;--tree:#678163;--tree-l:#989571;--tree-d:#5e6d6e;--tree2:#4f6f55;--tree2-l:#8a8a68;--tree2-d:#4d6064;--trunk:#69504e;--trunk-l:#997464;--mead1:#739565;--mead2:#598159;--mead2-l:#92976b;--front:#497154;--front-l:#888c67;--front2:#375249;--saffron:#f68223;--saffron-l:#fa9750;--saffron-d:#bc6f5a;--pale:#dabfaa;--gold:#d9ab59;--gold-d:#a78971;--pink:#cd739b;--pink-l:#de8d99;--violet:#8b67ba;--violet-l:#b087b1;--yellow:#d6b059;--yellow-l:#e4b56c;--white:#d7cacb;--white-l:#e5c7b8;--blade:#6c9560;--board:#e6d8c4;--board-d:#b0a4b0;--ink:#5c2a39;--coat:#edc33a;--coat-l:#f3c25e;--coat-d:#b49969;--pack:#2e7986;--pack-l:#7e928c;--pack-d:#3e6684;--cap:#d54b48;--cap-d:#a74c60;--skin:#a97257;--skin-d:#896369;--pants:#3b4162;--pants-d:#403f6b;--boot:#5b3a32;--boot-d:#553c4c;--mat:#e3d4c8;--dog:#af7249;--dog-d:#8d6361;--dogl:#d7b896;--sky1:#8f86cd;--sky2:#dc9fc0;--sky3:#ffd2a4;--sunc:#fff3cf;--glow:#ffdca0;--cloud:#fbdfe4;--cloud-d:#d9a9c6;--bird:#54457f;--shadow:#241b47;--win:#ffdc82;--starsO:0;--lampO:0.9;--beamO:0.75;--glitterO:1;--sunx:1330px;--suny:520px}
+:is(.pic,.tint)[data-scene=fort][data-time=night]{--ground:var(--front2);--far3:#414d85;--far2:#3d4b7f;--far1:#384a74;--hill:#3a5263;--gu:#3f555e;--gu-l:#576c82;--gu-d:#2c3e52;--gu2:#345057;--gl:#365454;--gl-l:#516c7d;--gl-d:#253c4b;--gl2:#244a4b;--rock:#383a5c;--rock-d:#282c4f;--rockl:#454663;--rockl-l:#5c6188;--rock2:#333455;--rock2-d:#24284a;--wall:#494a60;--wall-l:#606587;--wall-d:#313552;--wood:#352f42;--wood-l:#525171;--wood-d:#25253f;--roof:#583646;--roof-l:#6e5774;--roof-d:#3b2a42;--plaster:#5e6377;--plaster-l:#717999;--plaster-d:#3d445f;--trail:#a3a2bd;--step:#8587ac;--step-l:#a9b0dc;--step-d:#40465d;--tree:#22474f;--tree-l:#436378;--tree-d:#193447;--tree2:#194047;--tree2-l:#3e5e74;--tree2-d:#132f42;--trunk:#333043;--trunk-l:#505272;--mead1:#2a524f;--mead2:#1c4949;--mead2-l:#426677;--front:#154146;--front-l:#3d6075;--front2:#103241;--saffron:#e2782a;--saffron-l:#f7a04e;--saffron-d:#895342;--pale:#7e787d;--gold:#977e51;--gold-d:#5d554d;--pink:#744470;--pink-l:#846395;--violet:#4d3c85;--violet-l:#645ca5;--yellow:#73694c;--yellow-l:#817f7c;--white:#71758b;--white-l:#7f87a9;--blade:#27524c;--board:#a4a2a0;--board-d:#646879;--ink:#462238;--coat:#c0a440;--coat-l:#b8ab81;--coat-d:#746b4b;--pack:#0d5f75;--pack-l:#417798;--pack-d:#10415d;--cap:#a43c45;--cap-d:#673144;--skin:#77554f;--skin-d:#4b3d49;--pants:#253157;--pants-d:#1b254b;--boot:#3b2b34;--boot-d:#292336;--mat:#9c9a9f;--dog:#7b5645;--dog-d:#4e3d44;--dogl:#94877c;--sky1:#121a40;--sky2:#2a3575;--sky3:#625ca0;--sunc:#fbf6e2;--glow:#a9aee6;--cloud:#474d8b;--cloud-d:#343a74;--bird:transparent;--shadow:#050719;--win:#ffd76e;--starsO:1;--lampO:1;--beamO:0.95;--glitterO:0.5;--sunx:1440px;--suny:300px}
+.pic[data-scene=fort]{transition:--far3 1s,--far2 1s,--far1 1s,--hill 1s,--gu 1s,--gu-l 1s,--gu-d 1s,--gu2 1s,--gl 1s,--gl-l 1s,--gl-d 1s,--gl2 1s,--rock 1s,--rock-d 1s,--rockl 1s,--rockl-l 1s,--rock2 1s,--rock2-d 1s,--wall 1s,--wall-l 1s,--wall-d 1s,--wood 1s,--wood-l 1s,--wood-d 1s,--roof 1s,--roof-l 1s,--roof-d 1s,--plaster 1s,--plaster-l 1s,--plaster-d 1s,--trail 1s,--step 1s,--step-l 1s,--step-d 1s,--tree 1s,--tree-l 1s,--tree-d 1s,--tree2 1s,--tree2-l 1s,--tree2-d 1s,--trunk 1s,--trunk-l 1s,--mead1 1s,--mead2 1s,--mead2-l 1s,--front 1s,--front-l 1s,--front2 1s,--saffron 1s,--saffron-l 1s,--saffron-d 1s,--pale 1s,--gold 1s,--gold-d 1s,--pink 1s,--pink-l 1s,--violet 1s,--violet-l 1s,--yellow 1s,--yellow-l 1s,--white 1s,--white-l 1s,--blade 1s,--board 1s,--board-d 1s,--ink 1s,--coat 1s,--coat-l 1s,--coat-d 1s,--pack 1s,--pack-l 1s,--pack-d 1s,--cap 1s,--cap-d 1s,--skin 1s,--skin-d 1s,--pants 1s,--pants-d 1s,--boot 1s,--boot-d 1s,--mat 1s,--dog 1s,--dog-d 1s,--dogl 1s,--sky1 1s,--sky2 1s,--sky3 1s,--sunc 1s,--glow 1s,--cloud 1s,--cloud-d 1s,--bird 1s,--shadow 1s,--win 1s}
+.sc-island .lamp{opacity:calc(var(--lampO)*.95)}
+.sc-island .beam{opacity:var(--beamO)}
+.sc-island .shoot{opacity:var(--starsO)}
+.sc-island .bow{opacity:calc(.9 - var(--lampO))}
+.sc-island .blades{animation:sc-spin 9s linear infinite}
+.sc-island .smoke path{animation:sc-smoke 3.6s ease-in-out infinite alternate}
+.sc-island .bob{animation:sc-float 3.2s ease-in-out infinite alternate}
+.sc-island .kite{transform-origin:-160px -110px;animation:sc-kite 4.4s ease-in-out infinite alternate}
+.sc-island .train{animation:sc-train 46s ease-in-out infinite}
+.sc-island .balloon{animation:sc-balloon 80s ease-in-out infinite alternate}
+.sc-island .beam{transform-origin:2px -128px}
+:is([data-time=evening],[data-time=night]) .sc-island .beam{animation:sc-beam 12s ease-in-out infinite}
+.sc-island .shoot path{opacity:0}
+[data-time=night] .sc-island .shoot path{animation:sc-shoot 11s linear infinite}
+/* Only the next stop's flag waves. */
+.sc-island .next .cloth{transform-box:fill-box;transform-origin:0 50%;animation:sc-flag 2.6s ease-in-out infinite alternate}
+@keyframes sc-smoke{from{transform:translateX(-1.5px) scaleY(.96)}to{transform:translateX(2px) scaleY(1.04)}}
+@keyframes sc-float{from{transform:translateY(-1.2px) rotate(-1.5deg)}to{transform:translateY(1.2px) rotate(1.5deg)}}
+@keyframes sc-kite{from{transform:rotate(-7deg) translateY(3px)}to{transform:rotate(6deg) translateY(-4px)}}
+@keyframes sc-train{0%,12%{transform:none}48%,62%{transform:translateX(-232px)}98%,100%{transform:none}}
+@keyframes sc-balloon{from{transform:translate(-40px,8px)}to{transform:translate(70px,-14px)}}
+@keyframes sc-beam{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-.55)}}
+@keyframes sc-shoot{0%,90%{opacity:0;transform:none}92%,94%{opacity:1}96%,100%{opacity:0;transform:translate(-39px,18px)}}
+.sc-island .pen .on,.sc-island .pen.done .off{opacity:0}
+.sc-island .pen.done .on{opacity:1}
+:is(.pic,.tint)[data-scene=island][data-time=morning]{--ground:var(--deep);--deep:#7fb2cd;--deep-d:#6694bc;--shelf:#a9d3d6;--shallow:#d8ebdc;--foam:#ffffff;--sand:#fae0b3;--sand-l:#fce4bb;--sand-d:#cec2b2;--sand2-d:#bead9c;--cliff:#c7a387;--cliff2:#9f7f6d;--cliff2-d:#8e7d7e;--turf:#c5d891;--turf-l:#d6dea3;--turf2:#a5c77f;--turf3:#84b373;--turf3-d:#79a284;--grove2:#558765;--field:#dee196;--field2:#f2dd9c;--paddy:#bbdace;--rock:#9c8c92;--rock-l:#b8a7a2;--rock-d:#8d8697;--rockl:#beaba6;--fuji:#adb1c3;--fuji-l:#c1bfc6;--fuji-d:#9ba3bc;--snow:#fffefc;--snow-d:#d8dae6;--far:#c8c8c0;--far-l:#d4d0c3;--leaf:#7aae78;--leaf-l:#a4c191;--leaf-d:#729f87;--leaf2:#598b65;--leaf2-l:#8da984;--leaf2-d:#5a8578;--pine:#719f7a;--pine-d:#6c9486;--trunk:#846d63;--trunk-d:#7b7076;--ptrunk:#977c68;--ptrunk-d:#877b7a;--palm:#63a171;--palm-l:#97b98d;--palm2:#528762;--bamboo:#a8cb7e;--bamboo-d:#92b38d;--bamboo2:#7ca969;--bamboo2-l:#a6be87;--bamboo2-d:#739b7d;--blossom:#ffc0d4;--blossom-l:#ffced1;--blossom-d:#d4abc7;--wall:#fff9e9;--wall-l:#fff5e0;--wall-d:#d5d3d7;--stone:#e4d7c7;--stone-l:#ecddc9;--stone-d:#bfbbbf;--fort:#c7b3a3;--fort-l:#d8c4af;--fort-d:#aaa2a5;--roof:#e58368;--roof-l:#efa587;--roof-d:#c2827d;--roof2:#6d81a5;--roof2-l:#99a2b2;--roof2-d:#697da4;--thatch:#d8b07c;--thatch-l:#e5c395;--thatch-d:#b5a08c;--wood:#906c5e;--wood-l:#b2937f;--wood-d:#836f72;--door:#8e625a;--door-d:#826870;--plaster:#fff7e4;--plaster-l:#fff3dc;--plaster-d:#d5d2d3;--torii:#e6624a;--torii-d:#c46d69;--ink:#4a404f;--ink-l:#7f7375;--trail:#fff8dd;--trail2:#d2ac82;--saffron:#ff8826;--saffron-l:#ffaa67;--saffron-d:#d48760;--pale:#fff0d4;--gold:#f6c767;--turbine:#fffffd;--turbine-d:#d7dae6;--sail:#ffffff;--sail-d:#d6dbe9;--hull:#bc6c66;--hull2:#5791b2;--sun:#ffd561;--turtle:#9b8c66;--turtle-l:#baaa85;--turtle-d:#8a867a;--violet:#9a81c9;--train:#e66651;--train-d:#c36f6e;--cream:#fff8e7;--cream-d:#d3d2d5;--glass:#deeef4;--glass-d:#b9cbde;--coat:#ffd742;--coat-l:#ffde79;--coat-d:#d1bc74;--pack:#348893;--pack-l:#7ca8a6;--pack-d:#448398;--cap:#eb5a50;--cap-d:#c7686c;--skin:#c08663;--skin-d:#a58379;--pants:#424d6d;--pants-d:#4a577c;--boot:#684739;--boot-d:#675457;--mat:#fff6e3;--dog:#c68753;--dog-d:#aa8370;--dogl:#f4d6ab;--sky1:#8dbde6;--sky2:#c9dcee;--sky3:#ffe3c6;--sunc:#fff8de;--glow:#ffe2a8;--cloud:#ffffff;--cloud-d:#e9d9e4;--shadow:#23315c;--win:#ffedbd;--starsO:0;--lampO:0.25;--beamO:0;--glitterO:0.5;--sunx:520px;--suny:250px}
+:is(.pic,.tint)[data-scene=island][data-time=day]{--ground:var(--deep);--deep:#4b9ccb;--deep-d:#438cbb;--shelf:#6cc4d8;--shallow:#abe9e2;--foam:#ffffff;--sand:#fce0aa;--sand-l:#fde7b8;--sand-d:#c4bda7;--sand2-d:#b5a78f;--cliff:#c59e7d;--cliff2:#9a7763;--cliff2-d:#807271;--turf:#bbd985;--turf-l:#cbe29c;--turf2:#98c770;--turf3:#73b264;--turf3-d:#5f9d75;--grove2:#3f825a;--field:#d9e387;--field2:#f1dd90;--paddy:#acdcd1;--rock:#918691;--rock-l:#a9a1a3;--rock-d:#7a7d91;--rockl:#b6a8a5;--fuji:#96afcf;--fuji-l:#aabed3;--fuji-d:#7f9dc1;--snow:#feffff;--snow-d:#c9d9e8;--far:#adcbcd;--far-l:#bbd3d1;--leaf:#64ad6d;--leaf-l:#8cc089;--leaf-d:#54997a;--leaf2:#428659;--leaf2-l:#74a37a;--leaf2-d:#3b7c6a;--pine:#589c72;--pine-d:#4c8d7c;--trunk:#7d6459;--trunk-d:#6b6469;--ptrunk:#92745c;--ptrunk-d:#7a706c;--palm:#4c9e65;--palm-l:#7eb683;--palm2:#3b8156;--bamboo:#9bcb6d;--bamboo-d:#7daf7e;--bamboo2:#6ca758;--bamboo2-l:#92bd7b;--bamboo2-d:#5a956d;--blossom:#ffbdd4;--blossom-l:#ffcdd8;--blossom-d:#cda4c3;--wall:#fffbe9;--wall-l:#fffbe7;--wall-d:#cbd0d3;--stone:#e2d6c6;--stone-l:#e9e0cc;--stone-d:#b2b7b9;--fort:#c2b09f;--fort-l:#d1c2ae;--fort-d:#9c9b9d;--roof:#e97959;--roof-l:#f29b7c;--roof-d:#bb766e;--roof2:#5e7aa6;--roof2-l:#859ab6;--roof2-d:#5272a0;--thatch:#daab6b;--thatch-l:#e4c08a;--thatch-d:#ac987c;--wood:#8a6252;--wood-l:#a88774;--wood-d:#756365;--door:#8a584f;--door-d:#755c62;--plaster:#fff9e3;--plaster-l:#fff9e2;--plaster-d:#cbcfce;--torii:#ea553b;--torii-d:#bd615c;--ink:#423949;--ink-l:#6f666e;--trail:#fffadb;--trail2:#d2a674;--saffron:#ff8619;--saffron-l:#ffa75f;--saffron-d:#cb8157;--pale:#fff0d1;--gold:#f9c555;--turbine:#ffffff;--turbine-d:#c9d9e8;--sail:#ffffff;--sail-d:#cad9e8;--hull:#bd5f59;--hull2:#3d8bb5;--sun:#ffd33f;--turtle:#958657;--turtle-l:#b0a379;--turtle-d:#7b7d6b;--violet:#9679ce;--train:#ea5943;--train-d:#bd6360;--cream:#fffae6;--cream-d:#c9cfd0;--glass:#d8f0f8;--glass-d:#a9c7dc;--coat:#ffd628;--coat-l:#ffe06e;--coat-d:#c8b766;--pack:#1d8692;--pack-l:#65a4a7;--pack-d:#247c92;--cap:#ee4e46;--cap-d:#c05d61;--skin:#c0815a;--skin-d:#9c7b6d;--pants:#3a476b;--pants-d:#384d75;--boot:#633f2f;--boot-d:#5a494a;--mat:#fff7e2;--dog:#c78146;--dog-d:#a17b63;--dogl:#f6d5a6;--sky1:#62b4ec;--sky2:#a6d9f5;--sky3:#e6f6f7;--sunc:#fffde9;--glow:#fff6c9;--cloud:#ffffff;--cloud-d:#d3e8f6;--shadow:#0f3558;--win:#cfe6ee;--starsO:0;--lampO:0;--beamO:0;--glitterO:0.35;--sunx:1700px;--suny:170px}
+:is(.pic,.tint)[data-scene=island][data-time=evening]{--ground:var(--deep);--deep:#8079b4;--deep-d:#546898;--shelf:#b593c0;--shallow:#e9b6b8;--foam:#ffe6dc;--sand:#c9ad91;--sand-l:#dbb390;--sand-d:#9e898f;--sand2-d:#937a7e;--cliff:#a27e6f;--cliff2:#82615b;--cliff2-d:#6f5768;--turf:#a0a877;--turf-l:#bfb07f;--turf2:#869b69;--turf3:#6b8c5e;--turf3-d:#60746d;--grove2:#466a54;--field:#b3af7a;--field2:#c4ab80;--paddy:#97a9aa;--rock:#826b7c;--rock-l:#a78483;--rock-d:#715e7d;--rockl:#9c848b;--fuji:#9387a8;--fuji-l:#af96a4;--fuji-d:#7f739e;--snow:#d3c4cf;--snow-d:#a99bb9;--far:#ab99a8;--far-l:#bfa2a4;--leaf:#648864;--leaf-l:#989b72;--leaf-d:#5c726f;--leaf2:#496d54;--leaf2-l:#868868;--leaf2-d:#4a5f64;--pine:#5e7c67;--pine-d:#586a70;--trunk:#6d5453;--trunk-d:#614d62;--ptrunk:#7b6056;--ptrunk-d:#6a5565;--palm:#507e5d;--palm-l:#8e956e;--palm2:#436951;--bamboo:#879e67;--bamboo-d:#728074;--bamboo2:#658456;--bamboo2-l:#999969;--bamboo2-d:#5c6f67;--blossom:#da9bb4;--blossom-l:#e6a8a9;--blossom-d:#aa7da4;--wall:#d1c0bc;--wall-l:#e1c0ae;--wall-d:#a495ab;--stone:#b9a6a3;--stone-l:#cfae9d;--stone-d:#948599;--fort:#a28a87;--fort-l:#bf9b8a;--fort-d:#857286;--roof:#c06657;--roof-l:#d58369;--roof-d:#995b69;--roof2:#5a6389;--roof2-l:#8f828f;--roof2-d:#555786;--thatch:#ae8865;--thatch-l:#c99a73;--thatch-d:#8c7172;--wood:#76534f;--wood-l:#a27564;--wood-d:#674d60;--door:#744b4c;--door-d:#67485e;--plaster:#d1bfb8;--plaster-l:#e1bfab;--plaster-d:#a495a8;--torii:#ca4f41;--torii-d:#a14e5c;--ink:#413446;--ink-l:#7c6160;--trail:#d8c8b8;--trail2:#aa846a;--saffron:#f68223;--saffron-l:#fa9750;--saffron-d:#bc6f5a;--pale:#dcc6b4;--gold:#d9ab59;--turbine:#d3c4d0;--turbine-d:#a89bb9;--sail:#d2c9d2;--sail-d:#a49bb8;--hull:#995154;--hull2:#477094;--sun:#d9ae50;--turtle:#7e6d54;--turtle-l:#a88867;--turtle-d:#6c5e65;--violet:#8367ad;--train:#ca5247;--train-d:#a0505f;--cream:#dfd0c7;--cream-d:#ac9fb1;--glass:#b1b8c6;--glass-d:#8f90b0;--coat:#edc33a;--coat-l:#f3c25e;--coat-d:#b49969;--pack:#2e7986;--pack-l:#7e928c;--pack-d:#3e6684;--cap:#d54b48;--cap-d:#a74c60;--skin:#a97257;--skin-d:#896369;--pants:#3b4162;--pants-d:#403f6b;--boot:#5b3a32;--boot-d:#553c4c;--mat:#e3d4c8;--dog:#af7249;--dog-d:#8d6361;--dogl:#d7b896;--sky1:#8f86cd;--sky2:#dc9fc0;--sky3:#ffd2a4;--sunc:#fff3cf;--glow:#ffdca0;--cloud:#fbdfe4;--cloud-d:#d9a9c6;--shadow:#241b47;--win:#ffdc82;--starsO:0;--lampO:0.9;--beamO:0.75;--glitterO:1;--sunx:1640px;--suny:330px}
+:is(.pic,.tint)[data-scene=island][data-time=night]{--ground:var(--deep);--deep:#1b2a63;--deep-d:#15305c;--shelf:#294484;--shallow:#41649f;--foam:#a9b8ea;--sand:#6d6f9b;--sand-l:#8587b3;--sand-d:#3c3f54;--sand2-d:#38394d;--cliff:#4c4554;--cliff2:#3e384a;--cliff2-d:#2a2a44;--turf:#415958;--turf-l:#5a7181;--turf2:#355451;--turf3:#274e4c;--turf3-d:#1b3845;--grove2:#143d47;--field:#4d5d59;--field2:#575a5c;--paddy:#3c5972;--rock:#383a5d;--rock-l:#515782;--rock-d:#282c50;--rockl:#454663;--fuji:#354476;--fuji-l:#4c5b92;--fuji-d:#283463;--snow:#c3cdf3;--snow-d:#3c466a;--far:#3b4c78;--far-l:#4e5f90;--leaf:#204b4f;--leaf-l:#43677a;--leaf-d:#173647;--leaf2:#153f46;--leaf2-l:#3d5e74;--leaf2-d:#112e42;--pine:#1d4551;--pine-d:#163349;--trunk:#343146;--trunk-d:#242641;--ptrunk:#3b3747;--ptrunk-d:#282a42;--palm:#17474b;--palm-l:#3f6578;--palm2:#123d45;--bamboo:#365650;--bamboo-d:#243d48;--bamboo2:#244a47;--bamboo2-l:#476776;--bamboo2-d:#193543;--blossom:#816184;--blossom-l:#8c78a3;--blossom-d:#524367;--wall:#5e6379;--wall-l:#71799b;--wall-d:#3d4461;--stone:#52576e;--stone-l:#686f91;--stone-d:#363d5a;--fort:#494a60;--fort-l:#606587;--fort-d:#313552;--roof:#6c3f4a;--roof-l:#7e5f77;--roof-d:#463045;--roof2:#253764;--roof2-l:#45578b;--roof2-d:#1b2953;--thatch:#534b4e;--thatch-l:#69677b;--thatch-d:#363547;--wood:#3a3143;--wood-l:#565372;--wood-d:#282640;--door:#3b2d42;--door-d:#28233f;--plaster:#5e6377;--plaster-l:#717999;--plaster-d:#3d445f;--torii:#8c3a3f;--torii-d:#5a2f40;--ink:#282741;--ink-l:#484b71;--trail:#cfcbe2;--trail2:#4a4a78;--saffron:#e2782a;--saffron-l:#d58e74;--saffron-d:#895342;--pale:#858187;--gold:#977e51;--turbine:#596385;--turbine-d:#3c466a;--sail:#5d6784;--sail-d:#3c4667;--hull:#4e3046;--hull2:#153e68;--sun:#7f6f49;--turtle:#3b3e46;--turtle-l:#575e75;--turtle-d:#282e41;--violet:#4d4182;--train:#8c3d43;--train-d:#593042;--cream:#8c8d97;--cream-d:#565c72;--glass:#4d607f;--glass-d:#324163;--coat:#c0a440;--coat-l:#b8ab81;--coat-d:#746b4b;--pack:#0d5f75;--pack-l:#417798;--pack-d:#10415d;--cap:#a43c45;--cap-d:#673144;--skin:#77554f;--skin-d:#4b3d49;--pants:#253157;--pants-d:#1b254b;--boot:#3b2b34;--boot-d:#292336;--mat:#9c9a9f;--dog:#7b5645;--dog-d:#4e3d44;--dogl:#94877c;--sky1:#121a40;--sky2:#2a3575;--sky3:#625ca0;--sunc:#fbf6e2;--glow:#a9aee6;--cloud:#474d8b;--cloud-d:#343a74;--shadow:#050719;--win:#ffd76e;--starsO:1;--lampO:1;--beamO:0.95;--glitterO:0.5;--sunx:1700px;--suny:160px}
+.pic[data-scene=island]{transition:--deep 1s,--deep-d 1s,--shelf 1s,--shallow 1s,--foam 1s,--sand 1s,--sand-l 1s,--sand-d 1s,--sand2-d 1s,--cliff 1s,--cliff2 1s,--cliff2-d 1s,--turf 1s,--turf-l 1s,--turf2 1s,--turf3 1s,--turf3-d 1s,--grove2 1s,--field 1s,--field2 1s,--paddy 1s,--rock 1s,--rock-l 1s,--rock-d 1s,--rockl 1s,--fuji 1s,--fuji-l 1s,--fuji-d 1s,--snow 1s,--snow-d 1s,--far 1s,--far-l 1s,--leaf 1s,--leaf-l 1s,--leaf-d 1s,--leaf2 1s,--leaf2-l 1s,--leaf2-d 1s,--pine 1s,--pine-d 1s,--trunk 1s,--trunk-d 1s,--ptrunk 1s,--ptrunk-d 1s,--palm 1s,--palm-l 1s,--palm2 1s,--bamboo 1s,--bamboo-d 1s,--bamboo2 1s,--bamboo2-l 1s,--bamboo2-d 1s,--blossom 1s,--blossom-l 1s,--blossom-d 1s,--wall 1s,--wall-l 1s,--wall-d 1s,--stone 1s,--stone-l 1s,--stone-d 1s,--fort 1s,--fort-l 1s,--fort-d 1s,--roof 1s,--roof-l 1s,--roof-d 1s,--roof2 1s,--roof2-l 1s,--roof2-d 1s,--thatch 1s,--thatch-l 1s,--thatch-d 1s,--wood 1s,--wood-l 1s,--wood-d 1s,--door 1s,--door-d 1s,--plaster 1s,--plaster-l 1s,--plaster-d 1s,--torii 1s,--torii-d 1s,--ink 1s,--ink-l 1s,--trail 1s,--trail2 1s,--saffron 1s,--saffron-l 1s,--saffron-d 1s,--pale 1s,--gold 1s,--turbine 1s,--turbine-d 1s,--sail 1s,--sail-d 1s,--hull 1s,--hull2 1s,--sun 1s,--turtle 1s,--turtle-l 1s,--turtle-d 1s,--violet 1s,--train 1s,--train-d 1s,--cream 1s,--cream-d 1s,--glass 1s,--glass-d 1s,--coat 1s,--coat-l 1s,--coat-d 1s,--pack 1s,--pack-l 1s,--pack-d 1s,--cap 1s,--cap-d 1s,--skin 1s,--skin-d 1s,--pants 1s,--pants-d 1s,--boot 1s,--boot-d 1s,--mat 1s,--dog 1s,--dog-d 1s,--dogl 1s,--sky1 1s,--sky2 1s,--sky3 1s,--sunc 1s,--glow 1s,--cloud 1s,--cloud-d 1s,--shadow 1s,--win 1s}
+.sc-road .bulbs circle{fill:#fff4d2;opacity:.4;transition:opacity .6s,fill .6s}
+.sc-road .shackglow,.sc-road .stallglow{opacity:0;transition:opacity 1.2s}
+.sc-road .stallglow{opacity:calc(var(--lampO)*.55)}
+.sc-road.arrived .bulbs circle{fill:#ffd45a;opacity:1}
+.sc-road.arrived .shackglow{opacity:.9}
+.sc-road.arrived .bulbs circle:nth-child(2n){transition-delay:.25s}
+.sc-road.arrived .bulbs circle:nth-child(3n){transition-delay:.45s}
+.sc-road .sweep{opacity:calc(var(--starsO)*.7);transform-origin:1755px 326px;animation:sc-sweep 9s ease-in-out infinite}
+@keyframes sc-sweep{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-.7)}}
+.sc-road .glitter{transform:translate(var(--sunx),0);opacity:var(--glitterO)}
+.sc-road .blades{animation:sc-spin 9s linear infinite}
+.sc-road .crown{animation:sc-sway 6s ease-in-out infinite alternate}
+.sc-road .boat{animation:sc-bob 5s ease-in-out infinite alternate}
+.sc-road .stone-n{font:700 17px var(--display,Georgia);fill:#2a2540}
+.sc-road .stone{transition:opacity .5s}
+@keyframes sc-spin{to{transform:rotate(360deg)}}
+@keyframes sc-sway{from{transform:rotate(-1.6deg)}to{transform:rotate(2deg)}}
+@keyframes sc-bob{from{transform:translate(0,0) rotate(-1deg)}to{transform:translate(9px,3px) rotate(1.4deg)}}
+:is(.pic,.tint)[data-scene=road][data-time=morning]{--ground:var(--land3b);--far1:#d8cfc5;--far1-l:#dfd4c6;--far1-d:#c2bfc0;--far2:#bdc4b4;--far2-l:#cccdb9;--far2-d:#a9b3b1;--land1:#bdd490;--land1-l:#d0dba1;--land1-d:#a3bb99;--land1b:#9ac281;--land2:#7db672;--land2-d:#74a483;--land2b:#619a65;--land3:#4d7c5c;--land3b:#406550;--field:#dadf98;--field-d:#b8c3a0;--field2:#ecda9b;--sea1:#e9dfd8;--sea2:#7fb6cf;--sand:#fee9c3;--sand2:#eed0a0;--foam:#ffffff;--road:#c6c7d0;--road-l:#d8d3cf;--line:#fffff9;--edge:#fffbf3;--stone:#fffdf6;--stone-d:#d2d5df;--mark:#ffc750;--leaf:#7aae78;--leaf-l:#a4c191;--leaf-d:#729f87;--leaf2:#568963;--leaf2-l:#8ca883;--leaf2-d:#588477;--pine:#6f9e78;--pine-d:#6a9385;--pine2:#4d7c5d;--pine2-d:#527b72;--trunk:#836b61;--trunk-d:#796e75;--ptrunk:#977c68;--ptrunk-d:#877b7a;--palm:#63a171;--palm-l:#97b98d;--palm2:#528762;--wall:#fff9e9;--wall-d:#d5d3d7;--roof:#e6876c;--roof-d:#c2847f;--door:#8e625a;--turbine:#fffaf7;--hut:#b0856e;--hut-d:#9a817f;--hut2:#e4ba8d;--hut2-d:#bea797;--thatch:#d8b07c;--thatch-d:#b5a08c;--sail:#ffffff;--sail-d:#d6dae8;--hull:#bc6c66;--light:#fffcf3;--car:#ec624e;--car-d:#c76d6c;--cream:#fff9ec;--chrome:#e3dfdf;--bag:#a27659;--bag-d:#907771;--bag2:#6297c2;--bag2-d:#628db9;--flower:#ffb0c3;--flower2:#ffdb7d;--flower3:#fffcf3;--grass:#80ba7b;--cloth:#f5b269;--sky1:#8dbde6;--sky2:#c9dcee;--sky3:#ffe3c6;--sunc:#fff8de;--glow:#ffe2a8;--cloud:#ffffff;--cloud-d:#e9d9e4;--bird:#5f7a98;--shadow:#23315c;--win:#ffedbd;--starsO:0;--lampO:0.25;--beamO:0;--glitterO:0.5;--sunx:560px;--suny:300px}
+:is(.pic,.tint)[data-scene=road][data-time=day]{--ground:var(--land3b);--far1:#b9d4d7;--far1-l:#c3dad9;--far1-d:#a1bfcb;--far2:#a1c6be;--far2-l:#b2d0c4;--far2-d:#89b1b5;--land1:#aed687;--land1-l:#c1df9c;--land1-d:#8db88e;--land1b:#89c274;--land2:#6ab562;--land2-d:#589e74;--land2b:#4c9657;--land3:#377750;--land3b:#2b5e45;--field:#d2e18e;--field-d:#a7c194;--field2:#e9dc91;--sea1:#b8e6ef;--sea2:#439ece;--sand:#ffeabd;--sand2:#efce93;--foam:#ffffff;--road:#c1c5d1;--road-l:#d1d3d5;--line:#fffffa;--edge:#fffdf4;--stone:#fffff7;--stone-d:#c8d2db;--mark:#ffc539;--leaf:#64ad6d;--leaf-l:#8cc089;--leaf-d:#54997a;--leaf2:#408457;--leaf2-l:#73a278;--leaf2-d:#3a7b69;--pine:#569b70;--pine-d:#4b8c7b;--pine2:#377752;--pine2-d:#347164;--trunk:#7c6257;--trunk-d:#6a6367;--ptrunk:#92745c;--ptrunk-d:#7a706c;--palm:#4c9e65;--palm-l:#7eb683;--palm2:#3b8156;--wall:#fffbe9;--wall-d:#cbd0d3;--roof:#eb7b5c;--roof-d:#bc7870;--door:#8a584f;--turbine:#f8ffff;--hut:#af7c61;--hut-d:#8f7671;--hut2:#e6b67e;--hut2-d:#b5a088;--thatch:#daab6b;--thatch-d:#ac987c;--sail:#ffffff;--sail-d:#cad9e8;--hull:#bd5f59;--light:#fffff8;--car:#f05742;--car-d:#c16260;--cream:#fffbec;--chrome:#e2dfdf;--bag:#9f6c49;--bag-d:#846b61;--bag2:#4c92c7;--bag2-d:#4484b7;--flower:#ffa8c0;--flower2:#ffd961;--flower3:#fffdf4;--grass:#6db96d;--cloth:#fbab4c;--sky1:#62b4ec;--sky2:#a6d9f5;--sky3:#e6f6f7;--sunc:#fffde9;--glow:#fff6c9;--cloud:#ffffff;--cloud-d:#d3e8f6;--bird:#3f6f98;--shadow:#0f3558;--win:#cfe6ee;--starsO:0;--lampO:0;--beamO:0;--glitterO:0.35;--sunx:1016px;--suny:186px}
+:is(.pic,.tint)[data-scene=road][data-time=evening]{--ground:var(--land3b);--far1:#bc9db0;--far1-l:#c9a4ab;--far1-d:#a489a7;--far2:#a3969e;--far2-l:#b8a09c;--far2-d:#8c8198;--land1:#9ba478;--land1-l:#baad7f;--land1-d:#81867f;--land1b:#7d976b;--land2:#658e5d;--land2-d:#5c756c;--land2b:#4f7954;--land3:#40624d;--land3b:#354f44;--field:#b2ad7e;--field-d:#918c83;--field2:#c0a980;--sea1:#f3bda8;--sea2:#8276b4;--sand:#ccb49e;--sand2:#bfa181;--foam:#d2c9d2;--road:#a09aa9;--road-l:#c0a7a3;--line:#d1c7c8;--edge:#cec3c4;--stone:#e8e0dd;--stone-d:#b2a9c0;--mark:#e7af46;--leaf:#648864;--leaf-l:#989b72;--leaf-d:#5c726f;--leaf2:#466c52;--leaf2-l:#868867;--leaf2-d:#485e63;--pine:#5c7b65;--pine-d:#57696f;--pine2:#40614e;--pine2-d:#44575f;--trunk:#6b5351;--trunk-d:#604c61;--ptrunk:#7b6056;--ptrunk-d:#6a5565;--palm:#507e5d;--palm-l:#8e956e;--palm2:#436951;--wall:#d1c0bc;--wall-d:#a495ab;--roof:#bb6559;--roof-d:#965b69;--door:#744b4c;--turbine:#d4c0ce;--hut:#8f665b;--hut-d:#785a69;--hut2:#b89072;--hut2-d:#92767a;--thatch:#ae8865;--thatch-d:#8c7172;--sail:#d2c8d1;--sail-d:#a59bb8;--hull:#995154;--light:#d2c2c6;--car:#d35245;--car-d:#a6505f;--cream:#e3d7d0;--chrome:#c2bbc1;--bag:#845a4a;--bag-d:#71525e;--bag2:#5075a0;--bag2-d:#506395;--flower:#d1869e;--flower2:#d0a964;--flower3:#d1c3c4;--grass:#669164;--cloth:#c68954;--sky1:#8f86cd;--sky2:#dc9fc0;--sky3:#ffd2a4;--sunc:#fff3cf;--glow:#ffdca0;--cloud:#fbdfe4;--cloud-d:#d9a9c6;--bird:#54457f;--shadow:#241b47;--win:#ffdc82;--starsO:0;--lampO:0.9;--beamO:0.75;--glitterO:1;--sunx:1122px;--suny:404px}
+:is(.pic,.tint)[data-scene=road][data-time=night]{--ground:var(--land3b);--far1:#3d4c7e;--far1-l:#4d5c91;--far1-d:#313e6d;--far2:#364b72;--far2-l:#4a5f8b;--far2-d:#293b62;--land1:#3c575a;--land1-l:#556e80;--land1-d:#293f4f;--land1b:#2e5252;--land2:#224f4b;--land2-d:#183845;--land2b:#174546;--land3:#123943;--land3b:#0f303e;--field:#4a5b5d;--field-d:#324151;--field2:#54595d;--sea1:#565596;--sea2:#27346f;--sand:#5d5e6a;--sand2:#59565b;--foam:#5d6784;--road:#485171;--road-l:#606c95;--line:#5f667e;--edge:#5e647c;--stone:#abadb7;--stone-d:#686f86;--mark:#ae8947;--leaf:#204b4f;--leaf-l:#43677a;--leaf-d:#173647;--leaf2:#143e45;--leaf2-l:#3c5e74;--leaf2-d:#112e41;--pine:#1c4450;--pine-d:#153248;--pine2:#123943;--pine2-d:#0f2b3f;--trunk:#343145;--trunk-d:#242640;--ptrunk:#3b3747;--ptrunk-d:#282a42;--palm:#17474b;--palm-l:#3f6578;--palm2:#123d45;--wall:#5e6379;--wall-d:#3d4461;--roof:#5e3948;--roof-d:#3e2c43;--door:#3b2d42;--turbine:#566086;--hut:#463a49;--hut-d:#2f2b43;--hut2:#584e54;--hut2-d:#39374a;--thatch:#534b4e;--thatch-d:#363547;--sail:#5c6684;--sail-d:#3c4668;--hull:#4e3046;--light:#5c637f;--car:#9d4043;--car-d:#633243;--cream:#9c9ca5;--chrome:#7a7f93;--bag:#413541;--bag-d:#2c283e;--bag2:#1b406f;--bag2-d:#162e59;--flower:#66476a;--flower2:#625b4d;--flower3:#5f647c;--grass:#23504e;--cloth:#604b46;--sky1:#121a40;--sky2:#2a3575;--sky3:#625ca0;--sunc:#fbf6e2;--glow:#a9aee6;--cloud:#474d8b;--cloud-d:#343a74;--bird:transparent;--shadow:#050719;--win:#ffd76e;--starsO:1;--lampO:1;--beamO:0.95;--glitterO:0.5;--sunx:1130px;--suny:176px}
+.pic[data-scene=road]{transition:--far1 1s,--far1-l 1s,--far1-d 1s,--far2 1s,--far2-l 1s,--far2-d 1s,--land1 1s,--land1-l 1s,--land1-d 1s,--land1b 1s,--land2 1s,--land2-d 1s,--land2b 1s,--land3 1s,--land3b 1s,--field 1s,--field-d 1s,--field2 1s,--sea1 1s,--sea2 1s,--sand 1s,--sand2 1s,--foam 1s,--road 1s,--road-l 1s,--line 1s,--edge 1s,--stone 1s,--stone-d 1s,--mark 1s,--leaf 1s,--leaf-l 1s,--leaf-d 1s,--leaf2 1s,--leaf2-l 1s,--leaf2-d 1s,--pine 1s,--pine-d 1s,--pine2 1s,--pine2-d 1s,--trunk 1s,--trunk-d 1s,--ptrunk 1s,--ptrunk-d 1s,--palm 1s,--palm-l 1s,--palm2 1s,--wall 1s,--wall-d 1s,--roof 1s,--roof-d 1s,--door 1s,--turbine 1s,--hut 1s,--hut-d 1s,--hut2 1s,--hut2-d 1s,--thatch 1s,--thatch-d 1s,--sail 1s,--sail-d 1s,--hull 1s,--light 1s,--car 1s,--car-d 1s,--cream 1s,--chrome 1s,--bag 1s,--bag-d 1s,--bag2 1s,--bag2-d 1s,--flower 1s,--flower2 1s,--flower3 1s,--grass 1s,--cloth 1s,--sky1 1s,--sky2 1s,--sky3 1s,--sunc 1s,--glow 1s,--cloud 1s,--cloud-d 1s,--bird 1s,--shadow 1s,--win 1s}
+/* On phones the page writes the greeting across the summit; at night the snow steps back so the words stay readable. */
+.sc-train .dusk{opacity:0}
+@container dev (max-width:759px){.sc-train .dusk{opacity:var(--starsO)}}
+.sc-train .glitter{transform:translate(var(--sunx),0);opacity:var(--glitterO)}
+.sc-train .lit{opacity:var(--lampO)}
+.sc-train .petal{animation:sc-train-petal 14s linear infinite}
+.sc-train .g2{opacity:calc(var(--glitterO)*.7)}
+.sc-train .boat{animation:sc-train-row 7s ease-in-out infinite alternate}
+.sc-train .sg{opacity:0;transition:opacity 1s}
+.sc-train .done .sg{opacity:calc(.3 + var(--lampO)*.62)}
+.sc-train .sl{opacity:0;transition:opacity .6s}
+.sc-train .done .sl{opacity:1}
+.sc-train .hl{opacity:.35;transition:opacity 1.2s}
+.sc-train .hg,.sc-train .lg,.sc-train .ll{opacity:0;transition:opacity .9s}
+.sc-train .ll{fill:#ffc65c}
+.sc-train.arrived .hl,.sc-train.arrived .ll{opacity:1}
+.sc-train.arrived .hg{opacity:calc(.2 + var(--lampO)*.5)}
+.sc-train.arrived .ray{display:none}
+.sc-train.arrived .lg{opacity:calc(.35 + var(--lampO)*.45)}
+.sc-train .tail{transform-origin:3.5px -1px;animation:sc-train-tail 1.8s ease-in-out infinite alternate}
+.sc-train .arm{transform-origin:-3.4px -15.5px;transition:transform .6s}
+.sc-train.arrived .arm{transform:rotate(148deg)}
+@keyframes sc-train-petal{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:.95}45%{transform:translate(-150px,70px) rotate(200deg)}90%{opacity:.9}100%{transform:translate(-360px,190px) rotate(420deg);opacity:0}}
+@keyframes sc-train-row{from{transform:translate(-8px,0) rotate(-1deg)}to{transform:translate(10px,1px) rotate(1deg)}}
+@keyframes sc-train-tail{from{transform:rotate(-8deg)}to{transform:rotate(16deg)}}
+:is(.pic,.tint)[data-scene=train][data-time=morning]{--ground:var(--frontb);--fuji:#b2b4cc;--hill1:#ced0c5;--hill2:#a9beaa;--lake:#649cb9;--foam:#ffffff;--land1:#c0d795;--land1b:#94bf7c;--land1b-d:#84ab8b;--rim:#aacd85;--rim-l:#c4d79a;--bank:#7db672;--bank-l:#a7c78e;--bankb:#5c9162;--bankb-d:#5c8977;--front:#4d7c5c;--frontb:#406550;--dirt:#e4d5bc;--leaf:#7caf79;--leaf-l:#a5c292;--leaf-d:#73a088;--pine:#78a27e;--pine-d:#719789;--pine2:#4d7c5d;--pine2-d:#527b72;--trunk:#836b61;--trunk-d:#796e75;--blossom:#ffc7d5;--blossom-l:#ffd3d2;--blossom-d:#d5b0c8;--wall:#fff6e6;--wall-d:#d5d2d5;--wood:#9e7a67;--wood-d:#8e7979;--thatch:#ceae84;--thatch-l:#ddc19a;--thatch-d:#b09f90;--tile:#828aa1;--tile-l:#a6a7af;--tile-d:#7984a2;--torii:#ea664f;--torii-d:#c76f6c;--hull:#90685c;--hull-l:#b28f7d;--stone:#e4dbd1;--stone-l:#ede0cf;--stone-d:#bebec5;--gravel:#c5bcb6;--tie:#826a5f;--rail:#a0a3b3;--rail-l:#bdbabb;--pole:#917c71;--plank:#c59f7d;--plank-l:#d7b795;--plank-d:#a9948b;--timber:#b1876b;--timber-l:#c9a689;--timber-d:#9a837d;--beam:#7d6053;--roof2:#74809b;--roof2-l:#9ea1ab;--roof2-d:#6e7c9d;--tin:#cd7d65;--tin-d:#b07d7a;--board:#fffffa;--stripe:#4ba677;--soot:#514c63;--paper:#fbe1cf;--cream:#fff5dd;--verm:#e45d3f;--verm-d:#c26a63;--top:#a7afc0;--top-l:#c3c2c5;--top-d:#929eb8;--under:#605b6a;--under-d:#60627a;--pax:#7e615f;--warn:#ffd05c;--lily:#ea5c48;--lily-d:#c66968;--grass:#7db878;--coat:#ebb154;--coat-l:#f2c47e;--coat-d:#c3a276;--skin:#f4cbac;--skin-d:#c9b3ac;--hair:#524650;--cat:#f5af6d;--cat-d:#caa084;--sky1:#8dbde6;--sky2:#c9dcee;--sky3:#ffe3c6;--sunc:#fff8de;--glow:#ffe2a8;--cloud:#ffffff;--cloud-d:#e9d9e4;--shadow:#23315c;--win:#ffedbd;--win-dim:#b9c9d6;--starsO:0;--lampO:0.25;--beamO:0;--glitterO:0.5;--sunx:640px;--suny:322px;--fujiA:#e3d6cf;--fujiB:#98a3c6;--snowA:#fffaf3;--snowB:#ccd2e6;--refO:0.4}
+:is(.pic,.tint)[data-scene=train][data-time=day]{--ground:var(--frontb);--fuji:#99b3da;--hill1:#b1d4d5;--hill2:#8dc0b0;--lake:#4897bd;--foam:#ffffff;--land1:#b2da8c;--land1b:#84be6f;--land1b-d:#6ba67d;--rim:#9bce78;--rim-l:#b4d992;--bank:#6ab562;--bank-l:#92c782;--bankb:#478c55;--bankb-d:#3e8168;--front:#377750;--frontb:#2b5e45;--dirt:#e1d5b8;--leaf:#66ae6f;--leaf-l:#8dc18a;--leaf-d:#569a7b;--pine:#5fa079;--pine-d:#519081;--pine2:#377752;--pine2-d:#347164;--trunk:#7c6257;--trunk-d:#6a6367;--blossom:#ffc3d6;--blossom-l:#ffd1d8;--blossom-d:#cea9c4;--wall:#fff8e7;--wall-d:#cbcfd1;--wood:#99725c;--wood-d:#806f6c;--thatch:#cbab79;--thatch-l:#d8be92;--thatch-d:#a49884;--tile:#7484a2;--tile-l:#95a0b2;--tile-d:#637a9d;--torii:#ee5840;--torii-d:#c1635e;--hull:#8a5e51;--hull-l:#a88373;--stone:#e2dbd0;--stone-l:#e9e3d4;--stone-d:#b2b9c0;--gravel:#c2bab2;--tie:#7b6155;--rail:#989eb2;--rail-l:#b2b6be;--pole:#8a7469;--plank:#c49970;--plank-l:#d4b28d;--plank-d:#9e8b7d;--timber:#ae7f5e;--timber-l:#c49e7e;--timber-d:#8f786f;--beam:#765647;--roof2:#68799a;--roof2-l:#8d99ad;--roof2-d:#5a7297;--tin:#cf7458;--tin-d:#a8726c;--board:#fffffb;--stripe:#38a572;--soot:#46415d;--paper:#fde1cc;--cream:#fff6dc;--verm:#e75535;--verm-d:#ba6159;--top:#a2acc1;--top-l:#b9c0c9;--top-d:#8397b4;--under:#565164;--under-d:#4e5570;--pax:#775655;--warn:#ffcf46;--lily:#ef4a37;--lily-d:#c15c59;--grass:#6bb769;--coat:#eeae41;--coat-l:#f3c372;--coat-d:#bb9b68;--skin:#f6c9a7;--skin-d:#c0ada4;--hair:#473b47;--cat:#f8ac61;--cat-d:#c29a77;--sky1:#62b4ec;--sky2:#a6d9f5;--sky3:#e6f6f7;--sunc:#fffde9;--glow:#fff6c9;--cloud:#ffffff;--cloud-d:#d3e8f6;--shadow:#0f3558;--win:#cfe6ee;--win-dim:#9fc0d0;--starsO:0;--lampO:0;--beamO:0;--glitterO:0.35;--sunx:850px;--suny:190px;--fujiA:#bccfe6;--fujiB:#7f9bca;--snowA:#ffffff;--snowB:#c3d6ea;--refO:0.36}
+:is(.pic,.tint)[data-scene=train][data-time=evening]{--ground:var(--frontb);--fuji:#9889b0;--hill1:#b29fae;--hill2:#919393;--lake:#53799a;--foam:#d2c9d2;--land1:#9da77c;--land1b:#799567;--land1b-d:#697a72;--rim:#8ba06e;--rim-l:#b1aa78;--bank:#658e5d;--bank-l:#9b9f6e;--bankb:#4b7152;--bankb-d:#4b6263;--front:#40624d;--frontb:#354f44;--dirt:#b9a599;--leaf:#668966;--leaf-l:#999b73;--leaf-d:#5d7270;--pine:#657e6c;--pine-d:#5d6c73;--pine2:#40614e;--pine2-d:#44575f;--trunk:#6b5351;--trunk-d:#604c61;--blossom:#d198ad;--blossom-l:#e0a5a5;--blossom-d:#a47ba0;--wall:#d2bebb;--wall-d:#a595aa;--wood:#825e56;--wood-d:#705465;--thatch:#a8866e;--thatch-l:#c39878;--thatch-d:#897077;--tile:#6c6a87;--tile-l:#99868d;--tile-d:#615c85;--torii:#cb5045;--torii-d:#a24f5e;--hull:#774f4e;--hull-l:#a27263;--stone:#b8a9aa;--stone-l:#cfb1a2;--stone-d:#93869e;--gravel:#9f9294;--tie:#6a5250;--rail:#817e93;--rail-l:#ab9494;--pole:#775f5f;--plank:#a07a67;--plank-l:#bf9174;--plank-d:#836872;--timber:#906759;--timber-l:#b4846b;--timber-d:#795b68;--beam:#674a46;--roof2:#5f6381;--roof2-l:#938289;--roof2-d:#595680;--tin:#ac6356;--tin-d:#8c5967;--board:#e6e0df;--stripe:#42916b;--soot:#443a54;--paper:#d3b8af;--cream:#ecdecb;--verm:#d4523a;--verm-d:#a7505a;--top:#8e91a5;--top-l:#b4a1a0;--top-d:#77759a;--under:#50465a;--under-d:#4e4365;--pax:#674a4f;--warn:#e5b550;--lily:#cb473f;--lily-d:#a14a5a;--grass:#649062;--coat:#d29a49;--coat-l:#e1a662;--coat-d:#a37d67;--skin:#d7ae97;--skin-d:#a68993;--hair:#443644;--cat:#da9860;--cat-d:#a97c72;--sky1:#8f86cd;--sky2:#dc9fc0;--sky3:#ffd2a4;--sunc:#fff3cf;--glow:#ffdca0;--cloud:#fbdfe4;--cloud-d:#d9a9c6;--shadow:#241b47;--win:#ffdc82;--win-dim:#a58fae;--starsO:0;--lampO:0.9;--beamO:0.75;--glitterO:1;--sunx:712px;--suny:402px;--fujiA:#d3a4a4;--fujiB:#75669f;--snowA:#f3d3ce;--snowB:#a893c0;--refO:0.55}
+:is(.pic,.tint)[data-scene=train][data-time=night]{--ground:var(--frontb);--fuji:#36447b;--hill1:#3b4e7b;--hill2:#2f4b6b;--lake:#19416c;--foam:#5d6784;--land1:#3d595c;--land1b:#2c5150;--land1b-d:#1f3a48;--rim:#355654;--rim-l:#516e7d;--bank:#224f4b;--bank-l:#466b78;--bankb:#164145;--bankb-d:#123041;--front:#123943;--frontb:#0f303e;--dirt:#525769;--leaf:#214b50;--leaf-l:#43667a;--leaf-d:#183748;--pine:#1f4554;--pine-d:#17334b;--pine2:#123943;--pine2-d:#0f2b3f;--trunk:#343145;--trunk-d:#242640;--blossom:#634f73;--blossom-l:#766a96;--blossom-d:#41385c;--wall:#5e6279;--wall-d:#3d4461;--wood:#3e3648;--wood-d:#2b2942;--thatch:#4d4953;--thatch-l:#63647d;--thatch-d:#33354a;--tile:#2d3a62;--tile-l:#4b5988;--tile-d:#202b53;--torii:#873941;--torii-d:#582e41;--hull:#3a2f44;--hull-l:#565071;--stone:#535971;--stone-l:#687194;--stone-d:#363e5c;--gravel:#494e66;--tie:#343144;--rail:#3a4466;--rail-l:#56628d;--pole:#38374c;--plank:#4c444f;--plank-l:#64627b;--plank-d:#323147;--timber:#463b48;--timber-l:#5f5b76;--timber-d:#2f2c43;--beam:#332d3f;--roof2:#29375e;--roof2-l:#495887;--roof2-d:#1e2950;--tin:#643f49;--tin-d:#412f44;--board:#a3a8b4;--stripe:#1b6f5e;--soot:#202448;--paper:#7a7480;--cream:#bcb7b0;--verm:#af463b;--verm-d:#6d3640;--top:#54607f;--top-l:#6977a0;--top-d:#364163;--under:#262a4a;--under-d:#1b2143;--pax:#332c44;--warn:#a68a4d;--lily:#89343e;--lily-d:#572b3f;--grass:#22504d;--coat:#987548;--coat-l:#9d897c;--coat-d:#5e5048;--skin:#957f7c;--skin-d:#5c5563;--hair:#22223f;--cat:#9f7457;--cat-d:#624f50;--sky1:#121a40;--sky2:#2a3575;--sky3:#625ca0;--sunc:#fbf6e2;--glow:#a9aee6;--cloud:#474d8b;--cloud-d:#343a74;--shadow:#050719;--win:#ffd76e;--win-dim:#4a5088;--starsO:1;--lampO:1;--beamO:0.95;--glitterO:0.5;--sunx:1330px;--suny:270px;--fujiA:#2a3770;--fujiB:#5768a5;--snowA:#6673ac;--snowB:#a3aedb;--refO:0.7}
+.pic[data-scene=train]{transition:--fuji 1s,--hill1 1s,--hill2 1s,--lake 1s,--foam 1s,--land1 1s,--land1b 1s,--land1b-d 1s,--rim 1s,--rim-l 1s,--bank 1s,--bank-l 1s,--bankb 1s,--bankb-d 1s,--front 1s,--frontb 1s,--dirt 1s,--leaf 1s,--leaf-l 1s,--leaf-d 1s,--pine 1s,--pine-d 1s,--pine2 1s,--pine2-d 1s,--trunk 1s,--trunk-d 1s,--blossom 1s,--blossom-l 1s,--blossom-d 1s,--wall 1s,--wall-d 1s,--wood 1s,--wood-d 1s,--thatch 1s,--thatch-l 1s,--thatch-d 1s,--tile 1s,--tile-l 1s,--tile-d 1s,--torii 1s,--torii-d 1s,--hull 1s,--hull-l 1s,--stone 1s,--stone-l 1s,--stone-d 1s,--gravel 1s,--tie 1s,--rail 1s,--rail-l 1s,--pole 1s,--plank 1s,--plank-l 1s,--plank-d 1s,--timber 1s,--timber-l 1s,--timber-d 1s,--beam 1s,--roof2 1s,--roof2-l 1s,--roof2-d 1s,--tin 1s,--tin-d 1s,--board 1s,--stripe 1s,--soot 1s,--paper 1s,--cream 1s,--verm 1s,--verm-d 1s,--top 1s,--top-l 1s,--top-d 1s,--under 1s,--under-d 1s,--pax 1s,--warn 1s,--lily 1s,--lily-d 1s,--grass 1s,--coat 1s,--coat-l 1s,--coat-d 1s,--skin 1s,--skin-d 1s,--hair 1s,--cat 1s,--cat-d 1s,--sky1 1s,--sky2 1s,--sky3 1s,--sunc 1s,--glow 1s,--cloud 1s,--cloud-d 1s,--shadow 1s,--win 1s,--win-dim 1s,--fujiA 1s,--fujiB 1s,--snowA 1s,--snowB 1s}

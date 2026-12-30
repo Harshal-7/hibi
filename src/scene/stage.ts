@@ -1,36 +1,30 @@
-import { SCENES, LOOK } from "@/lib/look";
+import type { Look } from "@/lib/look";
 
-import { frameScene, type Cover, type Size } from "./camera";
-import { kit } from "./kit";
+import { frameScene } from "./camera";
+import { COVERS, type PageName } from "./covers";
+import { ease, put } from "./kit";
+import { SCENES, type Route, type Scene } from "./scenes";
+import { Sky } from "./sky";
 
-export type PageName = "Today" | "Calendar" | "To-dos" | "Habits" | "Goals" | "More" | "Lock";
 export type Trip = { total: number; done: number; page: PageName; /** A new day starts its own trip. */ day: string };
-type Route = { stops: number[]; place(len: number, moving?: boolean): void; point(len: number): { x: number; y: number }; done?(n: number): void };
 
-/** How much of the picture each page covers. On a phone the numbers are measured from under the status bar. */
-function coverOf(page: PageName, small: boolean, box: Size, sat: number, cards: number): Cover {
-  if (small) {
-    const phone: Partial<Record<PageName, [number, number]>> = { Today: [256, 348], Calendar: [116, 238], Goals: [196, 298], Lock: [456, 0] };
-    const [t, card] = phone[page] ?? [172, 280];
-    return { l: 12, t: t + sat, r: 12, b: page === "Lock" ? 30 : box.h - card - sat };
-  }
-  switch (page) {
-    case "Today": return { l: 560, t: 240, r: 30, b: cards + 56 };
-    case "To-dos": return { l: 670, t: 190, r: 30, b: 330 };
-    case "Calendar": return { l: 130, t: 60, r: 20, b: 60 };
-    case "Habits": return { l: 640, t: 190, r: 30, b: 380 };
-    case "Goals": return { l: 480, t: 60, r: 30, b: cards + 34 };
-    case "More": return { l: 600, t: 190, r: 30, b: 40 };
-    case "Lock": return { l: Math.max(500, box.w * 0.4), t: 230, r: 40, b: 60 };
-  }
+/** Puts one of the three pictures into `pic`. */
+export function draw(pic: HTMLElement, name: Look["scene"]) {
+  const scene = SCENES[name], { id, svg, kit } = put(pic, name, scene.art());
+  return {
+    id, svg, mount: (stops: number) => scene.mount(svg, stops, kit),
+    /** Lights the stops up to this one. */
+    reach: (stop: number) => svg.querySelectorAll<SVGElement>("[data-stop]").forEach((e) => e.classList.toggle("done", Number(e.dataset.stop) <= stop)),
+  };
 }
-/** Clouds, birds and the sun step aside for these. */
-const WORDS = ".hello h1,.hello .sub,.hello .year,.top .date,.calbar button,.calbar h2,.gnew,.addb";
-
+/** What can lie on the lower edge of the picture. In a small window some of it follows the page instead. */
+const EDGE = ".pills,.wid,.cside,.gnew";
 /** The living picture behind the pages: draws it, moves the traveller, and keeps both clear of the words. */
 export class Stage {
-  private readonly scene = SCENES[LOOK.scene];
+  private readonly scene: Scene;
   private readonly svg: SVGSVGElement;
+  private readonly mount: (stops: number) => Route;
+  private readonly reach: (stop: number) => void;
   private readonly still = matchMedia("(prefers-reduced-motion: reduce)");
   private readonly watch: ResizeObserver;
   private route: Route | null = null;
@@ -38,11 +32,13 @@ export class Stage {
   private stops = 0;
   private at = 0;
   private run = 0;
-  private words: number[][] = [];
+  private room: ReturnType<Stage["sizes"]> = null;
+  private readonly sky: Sky;
 
-  constructor(private readonly app: HTMLElement, private readonly pic: HTMLElement) {
-    pic.innerHTML = `<svg class="sc sc-${LOOK.scene}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${this.scene.art()}</svg>`;
-    this.svg = pic.firstElementChild as SVGSVGElement;
+  constructor(private readonly app: HTMLElement, private readonly pic: HTMLElement, name: Look["scene"]) {
+    this.scene = SCENES[name];
+    ({ svg: this.svg, mount: this.mount, reach: this.reach } = draw(pic, name));
+    this.sky = new Sky(app, pic, this.svg);
     this.watch = new ResizeObserver(() => this.refresh());
     this.watch.observe(pic);
     document.fonts?.ready.then(() => this.refresh());
@@ -56,28 +52,27 @@ export class Stage {
   update(trip: Trip) {
     const old = this.trip, n = Math.max(3, Math.min(12, trip.total));
     this.trip = trip;
-    this.measure();
+    this.sky.measure();
     if (!this.route || n !== this.stops || old?.day !== trip.day) {
       const from = this.at;
       this.stops = n;
-      this.route = this.scene.mount(this.svg, n, kit) as Route;
-      this.put(old ? Math.min(from, this.route.stops[n]) : this.goalOf(trip));
+      this.route = this.mount(n);
+      this.put(old ? Math.min(from, this.route.stops[n]) : this.route.stops[this.stopOf(trip)]);
     }
     this.svg.classList.toggle("arrived", trip.done >= trip.total && trip.total > 0);
-    this.route.done?.(trip.done);
-    const to = this.goalOf(trip);
+    const at = this.stopOf(trip), to = this.route.stops[at];
+    this.reach(at);
     if (Math.abs(to - this.at) > 0.5) this.travel(to);
     else this.look();
   }
   refresh() {
-    this.measure();
+    this.sky.measure();
     this.look();
   }
 
   /** One stop per finished thing. A very full day shares the stops out, and only a finished day reaches the end. */
-  private goalOf({ done, total }: Trip) {
-    const k = total > 0 && done >= total ? this.stops : total > this.stops ? Math.floor((done / total) * this.stops) : done;
-    return this.route!.stops[k];
+  private stopOf({ done, total }: Trip) {
+    return total > 0 && done >= total ? this.stops : total > this.stops ? Math.floor((done / total) * this.stops) : done;
   }
   private put(len: number, moving = false) {
     this.at = len;
@@ -90,7 +85,7 @@ export class Stage {
     this.look(to, false, true); // the sun starts moving to where it will be free at the end of the trip
     const step = (now: number) => {
       if (id !== this.run) return;
-      const t = Math.min((now - t0) / ms, 1), e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      const t = Math.min((now - t0) / ms, 1), e = ease(t);
       this.put(from + (to - from) * e, t < 1);
       if (t < 1) requestAnimationFrame(step);
     };
@@ -99,47 +94,24 @@ export class Stage {
 
   private look(len = this.at, moving = false, plan = false) {
     if (!this.route || !this.trip) return;
-    const box = { w: this.pic.clientWidth, h: this.pic.clientHeight }, sc = this.scene, small = this.app.clientWidth < 760;
-    if (!box.w || !box.h) return;
-    const cards = this.app.querySelector<HTMLElement>(".wid")?.offsetHeight ?? 300, sat = this.app.querySelector<HTMLElement>(".sat")?.offsetHeight ?? 18;
-    // The ground goes on below the drawing, so cards at the bottom never hide the route.
-    const vb = frameScene(box, coverOf(this.trip.page, small, box, sat, cards), { ...sc.ART, h: sc.ART.h + 760 }, sc.FOCUS, this.route.point(len), small ? 0.57 : 0.5);
-    if (!moving) this.moveSun(vb, box);
+    /** Reading sizes is slow, so on the way they stay what they were at the start. */
+    if (!moving) this.room = this.sizes(this.trip.page);
+    if (!this.room) return;
+    const { box, cover, land, min, max } = this.room, vb = frameScene(box, cover, land, this.scene.FOCUS, this.route.point(len), min, max);
+    if (!moving) this.sky.moveSun(vb, box);
     if (plan) return;
     this.svg.setAttribute("viewBox", vb.map((x) => x.toFixed(2)).join(" "));
-    this.partClouds(vb, box);
+    this.sky.partClouds(vb, box);
   }
-  private measure() {
-    const p = this.pic.getBoundingClientRect();
-    this.words = [...this.app.querySelectorAll(WORDS)].map((e) => {
-      const r = document.createRange();
-      r.selectNodeContents(e);
-      const b = r.getBoundingClientRect();
-      return [b.left - p.left, b.top - p.top, b.right - p.left, b.bottom - p.top];
-    }).filter((b) => b[2] > b[0]);
-  }
-  private meets(b: number[]) { return this.words.some((w) => b[0] < w[2] + 10 && b[2] > w[0] - 10 && b[1] < w[3] + 8 && b[3] > w[1] - 6); }
-  private partClouds(vb: number[], box: Size) {
-    const k = box.w / vb[2], px = (x0: number, y0: number, x1: number, y1: number) => [(x0 - vb[0]) * k, (y0 - vb[1]) * k, (x1 - vb[0]) * k, (y1 - vb[1]) * k];
-    this.svg.querySelectorAll<SVGGElement>(".cloud,.birds").forEach((c) => {
-      if (c.matches(".birds")) { const b = c.getBBox(); return c.classList.toggle("away", this.meets(px(b.x, b.y, b.x + b.width, b.y + b.height))); }
-      const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)(?:\s*scale\(([-\d.]+)\))?/.exec(c.firstElementChild?.getAttribute("transform") ?? "");
-      if (!m) return;
-      const s = +(m[3] ?? 1), x = +m[1], y = +m[2];
-      c.classList.toggle("away", this.meets(px(x - 92 * s - 30, y - 64 * s, x + 92 * s + 44, y)));
+  /** The room the picture has on this page. Nothing while it is not on screen. */
+  private sizes(page: Trip["page"]) {
+    const box = { w: this.pic.clientWidth, h: this.pic.clientHeight }, { ART, meta: { more } } = this.scene, all = (sel: string) => [...this.app.querySelectorAll<HTMLElement>(sel)];
+    if (!box.w || !box.h) return null;
+    const layout = this.app.dataset.layout as Look["layout"], [sub] = all(".hello .sub"), land = { x: ART.x - more.left, y: ART.y - more.up, w: ART.w + more.left, h: ART.h + more.up + more.down };
+    const { min, max, far, ...cover } = COVERS[layout]({
+      page, scene: this.scene, small: this.app.clientWidth < 760, box, height: this.app.clientHeight, sat: all(".sat")[0].offsetHeight, words: sub ? sub.offsetTop + sub.offsetHeight : 0,
+      cards: Math.max(0, ...all(EDGE).map((e) => (e.offsetLeft < box.w ? e.offsetHeight : 0))), taken: this.sky.taken, land,
     });
-  }
-  /** The sun and moon move over when they would sit behind a word. */
-  private moveSun(vb: number[], box: Size) {
-    const base = getComputedStyle(this.pic), k = box.w / vb[2], r = 44 * k + 3;
-    const a = (parseFloat(base.getPropertyValue("--sunx")) - vb[0]) * k, b = (parseFloat(base.getPropertyValue("--suny")) - vb[1]) * k;
-    const free = (p: number, q: number) => p > r * 0.5 && p < box.w - r * 0.5 && q > r * 0.6 && !this.words.some((w) => p + r > w[0] && p - r < w[2] && q + r > w[1] && q - r < w[3]);
-    let to = [a, b];
-    if (a > -r && a < box.w + r && b > -r && !free(a, b)) {
-      const ways = [[1, 0], [-1, 0], [0.8, 0.6], [-0.8, 0.6], [0.8, -0.6], [-0.8, -0.6], [0, 1]];
-      find: for (let d = 6; d < 260; d += 6) for (const [u, v] of ways) if (v * d < 80 && free(a + u * d, b + v * d)) { to = [a + u * d, b + v * d]; break find; }
-    }
-    this.svg.style.setProperty("--sunx", `${(vb[0] + to[0] / k).toFixed(1)}px`);
-    this.svg.style.setProperty("--suny", `${(vb[1] + to[1] / k).toFixed(1)}px`);
+    return { box, cover, min, max, land: far || layout === "around" ? land : ART };
   }
 }
