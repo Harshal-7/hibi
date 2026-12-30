@@ -17,7 +17,7 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 - **Seven pages under More are built:** Money, Vision board, Sleep, Walk, When did I last, The year in colours and Postcards. [docs/plan.md](docs/plan.md) says what each one does.
 - **Live since 30 December 2026** at https://hibi.huhharshal.com: Vercel, a Neon database in Singapore, and a private Blob store for the Sunday backups.
 - **What is next:** [TASKS.md](TASKS.md).
-- **Checked:** 505 unit tests, types, lint, a production build, and 576 browser checks in Chrome at laptop and phone size. The pages were also checked in other pictures, layouts and letters, and the phone screens in Safari's engine.
+- **Checked:** 520 unit tests, types, lint, a production build, and 578 browser checks in Chrome at laptop and phone size. The pages were also checked in other pictures, layouts and letters, and the phone screens in Safari's engine.
 - **Not checked yet:** a real phone.
 
 ## Start on a new computer or account
@@ -52,7 +52,8 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 - No AI inside the app. Google Calendar will be read only.
 - Look: chosen in Settings. A new planner starts with Hill road, the picture all around, clean letters and the light of the clock. The lock page always has the picture all around.
 - Light: by the clock in India it is morning from 5, afternoon from 11, evening from half past four and night from 7. It can be held at one of them. Sleep is always at night.
-- Add form: "The card", picked out of three. What was typed in a new one stays when it is closed with a tap outside, until the end of the day.
+- Add form: "The card", picked out of three. What was typed in a new one stays when it is closed with a tap outside, until the end of the day. A day or a time that is tapped after that wins over the old one.
+- A weekly event repeats on the weekday of its day, until other weekdays are picked.
 - On a phone the bar has Today, Calendar, plus, Goals and More. To-dos and Habits are the first two on More.
 - Today shows at most two lines above the list, in this order: last night's sleep, a birthday, a postcard, something it is time for again.
 - Money: "a day" is what is left, divided by the days left, and today counts. What repeats every month counts from the 1st.

@@ -54,6 +54,7 @@ The one list of what is next. Every Claude account and every computer uses this 
 - [x] A solid bar on the phone with its own icons, and fixes on every page (30 Dec 2026)
 - [x] Seven pages under More: Money, Vision board, Sleep, Walk, When did I last, The year in colours, Postcards (30 Dec 2026)
 - [x] Made-up data apart from real data: `pnpm demo` (30 Dec 2026)
+- [x] Fixed: a weekly event on the wrong weekday, a kept draft with its old day, a long note in Money. The browser checks of Money and Postcards no longer depend on the day (30 Dec 2026)
 
 ## Dropped
 
