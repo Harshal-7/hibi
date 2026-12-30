@@ -3,7 +3,7 @@
 import { addDays, dayName, many, monthName, shortDay, yearOf } from "@/lib/day";
 import { birthdays, dayStreak, goalFacts, habitsOnToday, isPrivate, partOf, patternText, todayList, toggleItem, whose, type Item } from "@/lib/planner/rules";
 
-import { newId, useApp, type View, type Words } from "./app-context";
+import { newId, spoken, useApp, type View, type Words } from "./app-context";
 import { Arrows, DayLetters, Dots, goalWhen, Left, lowerFirst, Nothing, Priv, Run, Tick, Way } from "./bits";
 import { Icon, Tile } from "./icon";
 import { LastTimeToday } from "./last-time";
@@ -27,25 +27,30 @@ export function useToggle() {
     app.tick(x.id, toggleItem(app.p, x, app.date, app.today, newId));
   };
 }
-export const Facts = ({ x }: { x: Item }) => <span>{x.at && <time>{x.at}</time>}<i className={x.priv ? "priv" : ""}>{x.meta}</i></span>;
+/** The name on a row. A tap opens it to change, and only the circle ticks. "Close the day" opens its own sheet, also to change its line later. */
+export function Name({ x }: { x: Item }) {
+  const { open, closeDay } = useApp();
+  return <button type="button" className="nm2 whole" aria-haspopup="dialog" onClick={() => (x.kind === "close" ? closeDay() : open({ kind: x.kind === "birthday" ? "event" : x.kind, id: x.id }))}><Priv on={x.priv}>{x.title}</Priv></button>;
+}
+export const Facts = ({ x }: { x: Item }) => <span>{x.at && <time>{x.at}</time>}<i><Priv as="i" on={x.priv}>{x.meta}</Priv></i></span>;
 
 export function Row({ x }: { x: Item }) {
-  const { just } = useApp(), toggle = useToggle();
+  const app = useApp(), toggle = useToggle();
   return (
-    <li className={`row ${x.done ? "done" : ""} ${just === x.id ? "just" : ""}`} data-id={x.id} onClick={() => toggle(x)}>
+    <li className={`row ${x.done ? "done" : ""} ${app.just === x.id ? "just" : ""}`} data-id={x.id}>
       <Tile x={x} />
-      <div className="txt"><Priv on={x.priv}>{x.title}</Priv><Facts x={x} /></div>
-      <Tick on={x.done} label={x.title} />
+      <div className="txt"><Name x={x} /><Facts x={x} /></div>
+      <Tick on={x.done} label={spoken(app, x.title, x.priv)} onClick={() => toggle(x)} />
     </li>
   );
 }
 export function MainThing({ x }: { x: Item }) {
-  const { just } = useApp(), toggle = useToggle();
+  const app = useApp(), toggle = useToggle();
   return (
-    <div className={`main-thing ${x.done ? "done" : ""} ${just === x.id ? "just" : ""}`} data-id={x.id} onClick={() => toggle(x)}>
+    <div className={`main-thing ${x.done ? "done" : ""} ${app.just === x.id ? "just" : ""}`} data-id={x.id}>
       <Tile x={x} size="lg" />
-      <div className="txt"><small>Main thing</small><Priv on={x.priv}>{x.title}</Priv><Facts x={x} /></div>
-      <Tick on={x.done} label={x.title} />
+      <div className="txt"><small>Main thing</small><Name x={x} /><Facts x={x} /></div>
+      <Tick on={x.done} label={spoken(app, x.title, x.priv)} onClick={() => toggle(x)} />
     </div>
   );
 }
@@ -131,7 +136,7 @@ function GoalsShort() {
           const f = goalFacts(p, g, today);
           return (
             <div key={g.id} className="goal">
-              <div className="txt"><Priv on={g.priv}>{g.name}</Priv><span className={g.priv ? "priv" : ""}>{g.by ? [goalWhen(g, today), g.note].filter(Boolean).join(", ") : f.now ? `Now: ${lowerFirst(f.now.t)}` : f.total ? "All steps done" : "No steps yet"}</span></div>
+              <div className="txt"><Priv on={g.priv}>{g.name}</Priv><Priv as="span" on={g.priv}>{g.by ? [goalWhen(g, today), g.note].filter(Boolean).join(", ") : f.now ? `Now: ${lowerFirst(f.now.t)}` : f.total ? "All steps done" : "No steps yet"}</Priv></div>
               <Left f={f} />
               <Way at={f.progress} />
             </div>

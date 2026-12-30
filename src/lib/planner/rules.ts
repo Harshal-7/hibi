@@ -56,9 +56,11 @@ export function habitRun(p: Planner, h: Habit, today: Day): number {
 /** Days closed in a row, by the same rule. */
 export const dayStreak = (p: Planner, today: Day) => runIn({ due: () => true, did: (d) => !!p.days[d]?.closed, start: p.profile.startedOn, today });
 
+/** Weekdays in words, the same everywhere: "Weekdays", "Mon, Thu". Of six days it names the one that is missing. */
 export function daysText(on: number[]): string {
-  const a = [...on].sort((x, y) => x - y).join("");
-  return a === "0123456" ? "Every day" : a === "01234" ? "Weekdays" : a === "56" ? "Weekends" : [...on].sort((x, y) => x - y).map((i) => DAY_NAMES[i].slice(0, 3)).join(", ");
+  const days = [...on].sort((x, y) => x - y), a = days.join("");
+  if (days.length === 6) return `Every day but ${DAY_NAMES.find((_, i) => !on.includes(i))}`;
+  return a === "0123456" ? "Every day" : a === "01234" ? "Weekdays" : a === "56" ? "Weekends" : days.map((i) => DAY_NAMES[i].slice(0, 3)).join(", ");
 }
 export const timesText = (n: number) => (n === 1 ? "Once a week" : `${n} times a week`);
 export const patternText = (h: Habit) => (h.pattern === "times" ? timesText(h.times) : daysText(h.on));

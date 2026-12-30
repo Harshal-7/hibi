@@ -1,7 +1,7 @@
 import { DAY_NAMES } from "@/lib/day";
 import type { Goal } from "@/lib/planner/types";
 
-import { Way } from "../bits";
+import { Priv, Way } from "../bits";
 import { LOOKS, markOf, toneOf, type Draft, type partsOf } from "../composer-draft";
 import { Tile } from "../icon";
 import { Name } from "./name";
@@ -31,7 +31,7 @@ export function Card({ d, line, goal, tray, show, name, old, error, words, type,
         {/* The round buttons do the same for the keyboard, so these stay out of its way. */}
         <p className="c-line">
           {line.map(({ part, text }) => <button key={part} type="button" tabIndex={-1} data-open={part === tray} onClick={() => show(part)}><span key={text} className="c-land">{text}</span></button>)}
-          {goal && <button type="button" tabIndex={-1} data-open={tray === "goal"} onClick={() => show("goal")}><span key={goal.id} className={`c-land ${goal.priv ? "priv" : ""}`}>{goal.name}</span></button>}
+          {goal && <button type="button" tabIndex={-1} data-open={tray === "goal"} onClick={() => show("goal")}><Priv key={goal.id} as="span" on={goal.priv} className="c-land">{goal.name}</Priv></button>}
         </p>
         {d.kind === "habit" && <button type="button" tabIndex={-1} className="c-week" aria-label="Days" onClick={() => show("often")}>{DAY_NAMES.map((n, i) => <i key={n} data-on={d.pattern === "times" ? i < d.times : d.on.includes(i)} />)}</button>}
         {d.kind === "goal" && <Road steps={d.steps.filter((s) => s.t.trim())} />}

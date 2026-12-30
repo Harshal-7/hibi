@@ -16,6 +16,8 @@ describe("the add form", () => {
     expect(say("habit", { pattern: "times", times: 1, type: "mins", target: 60 })).toEqual(["often: Once a week", "count: 1 hour"]);
     expect(say("event", { date: "2027-01-22", min: 1020, len: 75 })).toEqual(["day: Fri, 22 Jan", "time: 5:00 pm to 6:15 pm"]);
     expect(say("event", { repeat: "week", weekdays: [5, 6] })).toEqual(["repeat: Every weekend", "time: All day"]);
+    expect(say("event", { repeat: "week", weekdays: [0, 1, 2, 3, 4, 5] })).toEqual(["repeat: Every day but Sunday", "time: All day"]);
+    expect(say("habit", { on: [0, 1, 3, 4, 5, 6] })).toEqual(["often: Every day but Wednesday"]);
     expect(say("todo", { repeat: "week" })).toEqual(["day: Today", "repeat: Every week"]);
     expect(say("todo", { when: "someday", min: 540, repeat: "week" })).toEqual(["day: Someday"]);
     expect(say("goal", { by: "2027-07-04", steps: [{ t: "a", k: false }, { t: " ", k: false }] })).toEqual(["by: By 4 July 2027", "steps: 1 step"]);

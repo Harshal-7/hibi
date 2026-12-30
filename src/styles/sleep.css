@@ -26,10 +26,10 @@
 [data-page=Sleep] .p-body section+section{margin-top:26px}
 [data-page=Sleep] .p-body section>p{margin-top:4px;color:var(--muted);text-wrap:pretty}
 [data-page=Sleep] .p-body section>p b{color:var(--ink)}
-.beams{--end:48px;--all:calc(100% - var(--end));--d:30px;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:clamp(220px,27cqh,300px);margin:20px -8px 0 0;padding-left:46px}
-.hour{position:absolute;left:0;right:8px;top:calc(var(--y)*var(--all));translate:0 -50%;display:grid;grid-template-columns:46px 1fr;align-items:center;font-size:15px;line-height:1;color:var(--muted);white-space:nowrap}
+.beams{--gut:46px;--end:48px;--all:calc(100% - var(--end));--d:30px;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:clamp(220px,27cqh,300px);margin:20px -8px 0 0;padding-left:var(--gut)}
+.hour{position:absolute;left:0;right:8px;top:calc(var(--y)*var(--all));translate:0 -50%;display:grid;grid-template-columns:var(--gut) 1fr;align-items:center;font-size:15px;line-height:1;color:var(--muted);white-space:nowrap}
 .hour::after{content:"";border-top:1px solid var(--line)}
-.often{position:absolute;left:46px;right:8px;top:calc(var(--a)*var(--all));height:calc((var(--b) - var(--a))*var(--all));border-radius:10px;background:color-mix(in srgb,var(--moon) 9%,transparent)}
+.often{position:absolute;left:var(--gut);right:8px;top:calc(var(--a)*var(--all));height:calc((var(--b) - var(--a))*var(--all));border-radius:10px;background:color-mix(in srgb,var(--moon) 9%,transparent)}
 .unit{position:absolute;left:0;bottom:23px;font-size:15px;line-height:1.3;color:var(--muted)}
 .app .beams button{position:relative;display:grid;align-content:end;justify-items:center;height:100%;border-radius:14px;font-size:15px;line-height:1.35;color:var(--muted);transition:background .15s}
 .beams b{font:var(--dw) 19px/1.2 var(--display);letter-spacing:var(--ds);color:var(--ink)}
@@ -166,6 +166,10 @@
   /* In Fort trek haze hides the mountain as far down as the moon. */
   .app[data-scene=fort][data-page=Sleep]:not([data-layout=route]) .pic:not(.still)::after{height:calc(var(--sat) + var(--m) + 196px)}
   .app[data-scene=fort][data-layout=route][data-page=Sleep] .scroll>.pic::after{inset:0 0 6%}
+  /* Seven nights of 44 px on a phone of 375: "10 pm" takes two lines, and the hours use the padding of the card. */
+  .beams{--gut:26px;margin-inline:-8px clamp(-20px,100% - 327px,-8px)}
+  .hour{white-space:normal;text-align:center}
+  .unit{width:var(--gut);text-align:center}
   .ring24{--s:min(236px,32cqh)}
   .n-sheet .c-tray>div{padding:12px 8px 8px}
   .n-times{grid-template-columns:1fr 1fr;gap:6px}

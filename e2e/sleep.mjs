@@ -27,6 +27,13 @@ await yes();
 await reload();
 is("saved", /last night$/.test(await text("h1")), await text("h1"));
 
+if (phone) {
+  await p.setViewportSize({ width: 375, height: 812 });
+  const [wide, inside] = await p.locator(".beams").evaluate((e) => [Math.min(...[...e.querySelectorAll("button")].map((b) => b.getBoundingClientRect().width)), e.getBoundingClientRect().right <= e.closest(".panel").getBoundingClientRect().right]);
+  is("a finger has room on each of the seven nights", wide >= 44 && inside && (await fits()), `${wide} px ${inside}`);
+  await p.setViewportSize({ width: 390, height: 844 });
+}
+
 // Changing it
 await p.getByRole("button", { name: /^Change last night/ }).click();
 await form.getByRole("textbox", { name: "To bed" }).fill("11:30");

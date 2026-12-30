@@ -8,11 +8,11 @@ import type { Look } from "@/lib/look";
 import { stopAt, stopsOf, type Item } from "@/lib/planner/rules";
 import { SCENES } from "@/scene/scenes";
 
-import { useApp } from "./app-context";
+import { spoken, useApp } from "./app-context";
 import { Priv, Tick } from "./bits";
 import { Icon, type IconName } from "./icon";
 import { Quick } from "./quick";
-import { Cards, DateNav, EmptyDay, Facts, Heads, Streak, useDay, useToggle, YearWord } from "./today-parts";
+import { Cards, DateNav, EmptyDay, Facts, Heads, Name, Streak, useDay, useToggle, YearWord } from "./today-parts";
 
 /** Who travels in each picture. */
 const TRAVELLER: Record<Look["scene"], IconName> = { road: "car", fort: "footprints", train: "train-front" };
@@ -31,7 +31,7 @@ function LowerEdge() {
   return (
     <div className="pills facts glass">
       <div><Streak /><span>in a row</span></div>
-      {next && <div><b>{next.days ? many(next.days, "day") : "Today"}</b><span className={next.g.priv ? "priv" : ""}>{next.days ? "to " : ""}{next.g.name}</span></div>}
+      {next && <div><b>{next.days ? many(next.days, "day") : "Today"}</b><span>{next.days ? "to " : ""}<Priv as="i" on={next.g.priv}>{next.g.name}</Priv></span></div>}
       <div><YearWord /></div>
     </div>
   );
@@ -49,19 +49,19 @@ function Foot({ before, after }: { before?: Item; after?: Item }) {
 }
 /** One stop. With `now` it is the signboard: the same thing, larger. */
 function Stop({ x, at, passed, now, before, after }: { x: Item; at: string; passed: boolean; now?: string; before?: Item; after?: Item }) {
-  const { p, just } = useApp(), toggle = useToggle();
+  const app = useApp(), { p, just } = app, toggle = useToggle();
   return (
     <li className={`stop ${passed ? "passed" : ""} ${x.done ? "done" : ""} ${now ? "cur" : ""}`}>
       <span className="at">{at}</span>
       <i className="node" aria-hidden>{now && <Icon name={TRAVELLER[p.profile.look.scene]} />}</i>
       <div className={now ? "sign" : ""}>
-        <div className={`${now ? "main-thing" : "row"} ${x.main ? "main" : ""} ${x.done ? "done" : ""} ${just === x.id ? "just" : ""}`} data-id={x.id} onClick={() => toggle(x)}>
+        <div className={`${now ? "main-thing" : "row"} ${x.main ? "main" : ""} ${x.done ? "done" : ""} ${just === x.id ? "just" : ""}`} data-id={x.id}>
           <div className="txt">
             {(now || x.main) && <small>{now ?? "Main thing"}</small>}
-            <Priv on={x.priv}>{x.title}</Priv>
+            <Name x={x} />
             <Facts x={x} />
           </div>
-          <Tick on={x.done} label={x.title} />
+          <Tick on={x.done} label={spoken(app, x.title, x.priv)} onClick={() => toggle(x)} />
         </div>
         {(before || after) && <Foot before={before} after={after} />}
       </div>
@@ -91,7 +91,7 @@ export function TodayRoute({ hello }: { hello: React.ReactNode }) {
             {done === items.length && done > 0 && date <= today && (
               <li className="stop cur end">
                 <i className="node" aria-hidden><Icon name={TRAVELLER[scene]} /></i>
-                <div className="sign"><div className="txt"><small>Day done</small><b>{SCENES[scene].meta.end.split(". ")[0]}</b><span className="priv">{p.days[date]?.line}</span></div></div>
+                <div className="sign"><div className="txt"><small>Day done</small><b>{SCENES[scene].meta.end.split(". ")[0]}</b>{p.days[date]?.line && <Priv as="span">{p.days[date].line}</Priv>}</div></div>
               </li>
             )}
           </ol>

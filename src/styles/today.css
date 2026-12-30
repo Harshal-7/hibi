@@ -12,9 +12,6 @@
 [data-layout=around] .main-thing .txt b{font-size:21px;text-wrap:balance}
 [data-layout=around] .main-thing .tile.lg{width:48px;height:48px;border-radius:15px}
 [data-layout=around] .main-thing .tick{width:40px;height:40px}
-/* The whole row ticks, so its circle answers wherever you point. */
-@media (hover:hover){[data-page=Today] :is(.row,.main-thing):hover .tick:not([aria-checked=true]){box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--accent) 72%,var(--ink))}}
-[data-page=Today] :is(.row,.main-thing):active .tick{scale:.95}
 
 /* How far the day has come */
 .ring{display:inline-flex;align-items:center;gap:9px;font-size:17px;font-variant-numeric:tabular-nums}

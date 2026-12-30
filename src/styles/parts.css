@@ -128,17 +128,20 @@
 .few{display:flex;gap:3px;height:6px;text-decoration:none}
 .few i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 
-/* A name whose whole row reacts. What else can be pressed on that row stays on top of it. */
+/* A name whose whole row reacts. What else can be pressed on that row stays on top of it. A stop on the route is more than its row: the time and the line are beside it. */
 .app .nm2{text-align:left;overflow-wrap:anywhere}
-li:has(.whole){position:relative;isolation:isolate}
-li:has(.whole)::before,.whole::after{content:"";position:absolute;inset:0 -12px;border-radius:18px}
-li:has(.whole)::before{z-index:-1;transition:background .15s}
-.whole::after{z-index:1}
-li:has(.whole) :is(.tick,.mini,.step){position:relative;z-index:2}
-@media (hover:hover){li:has(.whole:hover)::before{background:var(--wash)}}
-li:has(.whole:active)::before{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.whole::after{content:"";position:absolute;z-index:1;inset:0 -12px}
 .app .whole:focus-visible{outline:none}
-li:has(.whole:focus-visible)::before{outline:3px solid var(--focus);outline-offset:-3px}
+:where(li:not(.stop),.stop .row,.main-thing):has(.whole){
+  position:relative;isolation:isolate;
+  &::before{content:"";position:absolute;z-index:-1;inset:0 -12px;border-radius:18px;transition:background .15s}
+  :is(.tick,.mini,.step){position:relative;z-index:2}
+  @media (hover:hover){&:has(.whole:hover)::before{background:var(--wash)}}
+  &:has(.whole:active)::before{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+  &:has(.whole:focus-visible)::before{outline:3px solid var(--focus);outline-offset:-3px}
+}
+/* The main thing is a card of its own, and fills it. */
+.main-thing:has(.whole)::before,.main-thing .whole::after{inset:0;border-radius:inherit}
 
 /* Switch */
 .sw{width:50px;height:30px;border-radius:15px;background:var(--ring);position:relative;transition:background .2s}

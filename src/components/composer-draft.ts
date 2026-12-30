@@ -56,7 +56,7 @@ export function draftOf(kind: FormKind, today: Day, old: Row | null, pre: Prefil
 
 function everyText(days: number[]): string {
   const t = daysText(days);
-  return !t ? "No days yet" : t === "Every day" ? t : t === "Weekdays" ? "Every weekday" : t === "Weekends" ? "Every weekend" : `Every ${t}`;
+  return !t ? "No days yet" : t.startsWith("Every day") ? t : t === "Weekdays" ? "Every weekday" : t === "Weekends" ? "Every weekend" : `Every ${t}`;
 }
 /** The parts that are said in words. */
 export type Part = "day" | "time" | "repeat" | "often" | "count" | "by" | "steps";

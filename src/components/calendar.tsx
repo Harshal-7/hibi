@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { addDays, addMonths, afterMidnight, clock, DAY_NAMES, dayMonth, dayName, dayNo, daysInMonth, firstOfMonth, longDay, many, mondayOf, monthName, monthText, shortClock, shortDate, weekday, weekOf, type Day } from "@/lib/day";
 import { watchSize } from "@/lib/dom";
@@ -9,15 +9,22 @@ import type { Tone } from "@/lib/planner/types";
 
 import { useApp, type View, type Words } from "./app-context";
 import { Arrows, Few, Nothing, Priv } from "./bits";
+import { boxesOf, hoursOf, lanesOf } from "./calendar-hours";
 import { LOOKS } from "./composer-draft";
 import { Icon, Tile } from "./icon";
 
 const VIEWS = ["Month", "Week", "Day"] as const;
 type Span = (typeof VIEWS)[number];
+const KEY = "hibi-view";
+/** The view someone looked at last, in this browser. It is read once: another tab must not turn the page here. */
+let last: Span | undefined;
+const readView = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+const lastView = (): Span => (last ??= VIEWS.find((v) => v === readView()) ?? "Month"), never = () => () => undefined;
+const keepView = (view: Span) => { last = view; try { localStorage.setItem(KEY, view); } catch { /* private window: until the tab closes */ } };
 type Shown = Exclude<ItemKind, "close">;
 const KINDS: [Shown, string, Tone][] = [["event", "Events", LOOKS.event.tile], ["todo", "To-dos", LOOKS.todo.tile], ["habit", "Habits", LOOKS.habit.tile], ["birthday", "Birthdays", "pink"]];
-/** Heights in px, the same as in calendar.css: an hour, a line of text in it, and a name in the month with its gap. */
-const HOUR = 54, LINE = 18, NAME = 27;
+/** A name in the month with its gap, in px, the same as in calendar.css. */
+const NAME = 27;
 /** The day on show, what is on any day, and showing another one. */
 type Cal = { at: Day; things(d: Day): Item[]; pick(d: Day): void };
 
@@ -31,7 +38,7 @@ const tip = (x: Item, hidden: boolean) => (x.priv && hidden ? undefined : `${x.t
 
 function Chip({ x }: { x: Item }) {
   const edit = useEdit(), { hidden } = useApp();
-  return <button type="button" className={`chip ${x.tile} ${x.done ? "dn" : ""}`} title={tip(x, hidden)} onClick={edit(x)}><span className={x.priv ? "priv" : ""}>{x.title}</span></button>;
+  return <button type="button" className={`chip ${x.tile} ${x.done ? "dn" : ""}`} title={tip(x, hidden)} onClick={edit(x)}><Priv as="span" on={x.priv}>{x.title}</Priv></button>;
 }
 
 function Month({ cal }: { cal: Cal }) {
@@ -73,60 +80,38 @@ function Heads({ cal }: { cal: Cal }) {
   );
 }
 
-type Slot = { x: Item; from: number; to: number; lane: number; lanes: number };
-/** Things at the same time stand side by side. */
-function lanesOf(xs: Item[]): Slot[] {
-  const out: Slot[] = [];
-  let group: Slot[] = [], end = -1;
-  const flush = () => {
-    const free: number[] = [];
-    for (const g of group) { const k = free.findIndex((t) => t <= g.from), lane = k < 0 ? free.length : k; free[lane] = g.to; g.lane = lane; }
-    for (const g of group) g.lanes = free.length;
-    out.push(...group);
-    group = [];
-    end = -1;
-  };
-  for (const x of xs) {
-    const slot = { x, from: x.min, to: Math.min(1440, Math.max(x.min + x.len, x.min + 30)), lane: 0, lanes: 1 };
-    if (group.length && slot.from >= end) flush();
-    group.push(slot);
-    end = Math.max(end, slot.to);
-  }
-  flush();
-  return out;
-}
-
 /** One day or a whole week, hour by hour. */
 function Hours({ cal, from, count }: { cal: Cal; from: Day; count: 1 | 7 }) {
-  const { today, minute, hidden, open } = useApp(), edit = useEdit(), box = useRef<HTMLDivElement>(null);
+  const { today, minute, hidden, open } = useApp(), edit = useEdit(), box = useRef<HTMLDivElement>(null), week = count === 7;
   const days = Array.from({ length: count }, (_, i) => addDays(from, i)), things = days.map(cal.things);
   const untimed = things.map((xs) => xs.filter((x) => x.allDay)), timed = things.map((xs) => lanesOf(xs.filter((x) => !x.allDay)));
   // A day runs to 4 am, so after midnight the clock is in the next column.
   const live = afterMidnight(minute) ? addDays(today, 1) : today, now = days.includes(live) ? minute : 1440;
-  const first = Math.min(...timed.flat().map((s) => s.from), now), start = Math.min(6, Math.floor(first / 60)), y = (min: number) => (min / 60 - start) * HOUR;
+  const first = Math.min(...timed.flat().map((s) => s.from), now), start = Math.min(6, Math.floor(first / 60)), { tops, y, at } = hoursOf(timed, start);
 
   // Opens at the clock, or at the first thing of another day, with room above for the name of a long event.
   const aim = useEffectEvent(() => { const el = box.current!, min = now < 1440 ? now : first; el.scrollTop = y(min < 1440 ? min : 480) - Math.max(100, el.clientHeight / 4); });
   useEffect(() => aim(), [from, count]);
 
-  const slot = (e: React.MouseEvent) => start * 60 + Math.floor((e.clientY - e.currentTarget.getBoundingClientRect().top) / (HOUR / 2)) * 30;
-  /** Marks the half hour under the pointer (.hc::after). */
-  const point = (e: React.MouseEvent<HTMLDivElement>) => { const el = e.currentTarget, min = slot(e); el.style.setProperty("--y", `${y(min)}px`); el.dataset.at = shortClock(min); };
+  const slot = (e: React.MouseEvent) => at(e.clientY - e.currentTarget.getBoundingClientRect().top);
+  /** Marks the hour from the half hour under the pointer (.hc::after). */
+  const point = (e: React.MouseEvent<HTMLDivElement>) => { const el = e.currentTarget, min = slot(e); el.style.setProperty("--y", `${y(min)}px`); el.style.setProperty("--h", `${y(Math.min(1440, min + 60)) - y(min) - 3}px`); el.dataset.at = shortClock(min); };
   return (
     <div className={`hw ${count === 1 ? "one" : ""}`} style={{ "--n": count } as React.CSSProperties}>
       <Heads cal={cal} />
       {untimed.some((xs) => xs.length) && <div className="ha"><span>Any time</span>{untimed.map((xs, i) => <div key={days[i]}>{xs.map((x) => <Chip key={x.id} x={x} />)}</div>)}</div>}
       <div className="hs" ref={box}>
-        <div className="hg" style={{ height: (24 - start) * HOUR }}>
-          <div className="hl2">{Array.from({ length: 24 - start }, (_, i) => <span key={i} style={{ top: i * HOUR }}>{shortClock((start + i) * 60)}</span>)}</div>
+        <div className="hg" style={{ height: y(1440) }}>
+          <div className="hl2">{tops.slice(0, -1).map((top, i) => <span key={i} style={{ top }}>{shortClock((start + i) * 60)}</span>)}</div>
           {timed.map((slots, i) => (
             <div key={days[i]} className={`hc ${days[i] === today ? "t" : ""}`} onMouseMove={point} onClick={(e) => open({ kind: "event", pre: { date: days[i], min: slot(e) } })}>
-              {slots.map(({ x, from, to, lane, lanes }) => {
-                const height = ((to - from) / 60) * HOUR - 3, lines = Math.max(1, Math.floor((height - 6) / LINE)), slim = count === 7 && lanes > 1;
-                const when = count === 1 ? timeOf(x) : lines > 1 && !slim && shortClock(x.min);
+              {boxesOf(slots, y, week).map(({ x, lane, lanes, top, height, lines }) => {
+                const when = week ? lines > 1 && shortClock(x.min) : timeOf(x);
+                // What lies on another one is a little further in, so the edge of both can be seen.
+                const [left, width] = week ? [`${lane * 6}px`, `calc(100% - ${lane * 6 + 4}px)`] : [`${(lane / lanes) * 100}%`, `calc(${100 / lanes}% - 4px)`];
                 return (
-                  <button key={x.id} type="button" className={`ev ${x.tile} ${lines === 1 ? "short" : ""} ${slim ? "slim" : ""} ${x.done ? "dn" : ""}`} title={tip(x, hidden)} onClick={edit(x)}
-                    style={{ "--l": lines, top: y(from), height, left: `${(lane / lanes) * 100}%`, width: `calc(${100 / lanes}% - ${slim ? 2 : 4}px)` } as React.CSSProperties}>
+                  <button key={x.id} type="button" className={`ev ${x.tile} ${lines === 1 ? "short" : ""} ${week && lane ? "over" : ""} ${x.done ? "dn" : ""}`} title={tip(x, hidden)} onClick={edit(x)}
+                    style={{ "--l": lines, top, height, left, width } as React.CSSProperties}>
                     <span><Priv on={x.priv}>{x.title}</Priv>{when && <time>{when}</time>}</span>
                   </button>
                 );
@@ -187,8 +172,10 @@ function Title({ view, at }: { view: Span; at: Day }) {
 }
 
 export function CalendarPage({ hello }: { hello: React.ReactNode }) {
-  const { p, today, open, at, setAt: pick } = useApp(), [view, setView] = useState<Span>("Month"), [show, setShow] = useState<Set<Shown>>(new Set(["event", "todo", "birthday"]));
+  const { p, today, open, at, setAt: pick } = useApp(), [picked, setPicked] = useState<Span | null>(null), kept = useSyncExternalStore<Span>(never, lastView, () => "Month"), view = picked ?? kept;
+  const [show, setShow] = useState<Set<Shown>>(new Set(["event", "todo", "birthday"]));
   const cal: Cal = { at, pick, things: (d) => thingsOn(p, d, today).filter((x) => show.has(x.kind as Shown)) };
+  const look = (v: Span) => { setPicked(v); keepView(v); };
   const move = (n: number) => {
     if (view !== "Month") return pick(addDays(at, n * (view === "Week" ? 7 : 1)));
     const to = addMonths(firstOfMonth(at), n);
@@ -206,7 +193,7 @@ export function CalendarPage({ hello }: { hello: React.ReactNode }) {
           </div>
         </div>
         <div className="c2">
-          <div className="vs" role="group" aria-label="View">{VIEWS.map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}</div>
+          <div className="vs" role="group" aria-label="View">{VIEWS.map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => look(v)}>{v}</button>)}</div>
           <div className="fl" role="group" aria-label="Show">{KINDS.map(([k, name, tone]) => <button key={k} type="button" className={tone} aria-pressed={show.has(k)} onClick={() => flip(k)}><i />{name}</button>)}</div>
         </div>
       </div>

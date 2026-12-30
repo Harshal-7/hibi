@@ -5,6 +5,7 @@ import { isSecond, noRepeat } from "@/lib/dom";
 import { readLength, readTime } from "@/lib/planner/parse";
 import { MARKS, MORE_MARKS, TONES, type Mark, type Planner, type Tone } from "@/lib/planner/types";
 
+import { Priv } from "../bits";
 import { markOf, nudgeTarget, repeatOf, REPEATS, toneOf, weekdaysOf } from "../composer-draft";
 import { Icon, MarkIcon, Tile } from "../icon";
 import { Modes, named, Pill, Seven, Stepper } from "./parts";
@@ -78,7 +79,7 @@ export function Goals({ p, now, pick }: { p: Planner; now: string | null; pick: 
       {many && <input type="text" className="c-in" aria-label="Find a goal" placeholder={`Find one of ${p.goals.length} goals`} autoComplete="off" value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (goals.length) pick(goals[0].id); } }} />}
       <div className="c-goals" role="group" aria-label="Goal">
         {!find && had && <button type="button" onClick={() => pick(null)}><i><Icon name="x" /></i><b>No goal</b></button>}
-        {goals.map((g) => <button key={g.id} type="button" aria-pressed={now === g.id} onClick={() => pick(now === g.id ? null : g.id)}><Tile x={g} size="sm" /><b className={g.priv ? "priv" : ""}>{g.name}</b>{now === g.id && <Icon name="check" weight={3} />}</button>)}
+        {goals.map((g) => <button key={g.id} type="button" aria-pressed={now === g.id} onClick={() => pick(now === g.id ? null : g.id)}><Tile x={g} size="sm" /><Priv on={g.priv}>{g.name}</Priv>{now === g.id && <Icon name="check" weight={3} />}</button>)}
         {!goals.length && <p>No goal called “{find.trim()}”.</p>}
       </div>
     </>
