@@ -1,7 +1,9 @@
 # Hibi 日々
 
-A private planner for one person: today's list, to-dos, calendar, habits and goals, over a drawn hill road
-that moves on as things get done. The sky follows the clock.
+A private planner for one person: today's list, to-dos, calendar, habits and goals, over a drawn picture
+where someone moves on as things get done. The sky follows the clock, or stays at the time of day you pick.
+Three pictures, three layouts and four styles of letters can be chosen in Settings. Under More are money, sleep,
+walks around an island, a vision board, the year in colours, postcards from old days, and when you last did something.
 
 **Live:** https://hibi.huhharshal.com (locked with a passphrase)
 
@@ -26,6 +28,20 @@ Needs Node 24 or newer, pnpm, and Docker (or OrbStack).
 
 The passphrase for local use is written in `.env.example`. To use your own: `pnpm auth:hash --local`.
 
+## Made-up data or your own
+
+| Command | Shows | Address |
+|---|---|---|
+| `pnpm demo` | a made-up planner with a year behind it, filled in again at every start | http://localhost:3020 |
+| `pnpm dev` | the planner in `DATABASE_URL` | http://localhost:3010 |
+
+For `pnpm demo`, steps 1 to 3 above are enough.
+
+The switch is one setting, `HIBI_DATA=demo`, read in one place: `src/db/client.ts`. The made-up planner has a database
+of its own (`hibi_demo`), so nothing done there touches yours, and More says that it is made up. The live site always
+shows the real one. The app itself holds no data: the made-up planner is written in `e2e/fill.mts` and
+`e2e/fill-more.mts`, and the checks use it too.
+
 ## Put it online
 
 Vercel builds every push to `main`. The project needs, for Production:
@@ -46,8 +62,11 @@ planner: `pnpm db:restore <file>`. Preview builds have no database on purpose, s
 - `pnpm check`: types, lint, tests and a build.
 - In the browser, on made-up data in its own database:
   1. `node e2e/setup.mjs`
-  2. `DATABASE_URL=postgres://hibi:hibi@localhost:54330/hibi_e2e pnpm exec next start -p 3011` (after a build)
-  3. `node e2e/pages.mjs laptop`, then `node e2e/setup.mjs` again and `node e2e/pages.mjs phone`
+  2. `DATABASE_URL=postgres://hibi:hibi@localhost:54330/hibi_e2e pnpm exec next start -H localhost -p 3011` (after a build)
+  3. `node e2e/pages.mjs laptop`, or `phone`. The same for `settings`, `sleep`, `walk`, `last-time`, `money`, `board`,
+     `year` and `postcards`, each after step 1 again.
+
+  They also run in any other look: `node e2e/pages.mjs laptop fort.top.round`, or `fort.top.round.night` for one light.
 
 ## Where things are
 
@@ -57,7 +76,12 @@ planner: `pnpm db:restore <file>`. Preview builds have no database on purpose, s
 | Every change there is, and what it does | `src/lib/planner/changes.ts` |
 | Saving, also when offline | `src/lib/store.ts` → `src/app/api/changes` |
 | Pages and the add form | `src/components` |
-| The picture | `src/scene` (`pnpm scene` after changing colours) |
-| Which picture, layout and letters | `src/lib/look.ts` |
+| Sums and dates of the pages under More | the other files in `src/lib/planner` |
+| Photos of the vision board | `src/components/board-photos.ts` → `src/app/api/photos`, kept in the database |
+| Styles, one file per area | `src/styles`, in the order of `src/app/globals.css` |
+| The pictures | `src/scene` (`pnpm scene` after changing colours) |
+| Where a picture's important part may be | `src/scene/covers`, one file per layout |
+| Which pictures, lights, layouts and letters there are | `src/lib/look.ts` |
+| The fonts and their licences | `public/fonts`, made by `scripts/fonts.py` |
 | The design pages and their sources | `design` |
 | Tables | `src/db/schema.ts`, then `pnpm db:generate` |
