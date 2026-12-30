@@ -98,12 +98,13 @@ is("the server takes nothing but photos", bad.status() === 400, bad.status());
 // Private, gone, and back
 await p.keyboard.press("h");
 is("H blurs a picture of a private goal, and no other", (await p.locator(".b-pic").evaluateAll((all) => all.filter((e) => /blur/.test(getComputedStyle(e.firstElementChild).filter)).length)) === 1);
+is("and a screen reader doesn’t say its name", (await pin("p-tokyo").getByRole("button").getAttribute("aria-label")) === "Something private", await pin("p-tokyo").getByRole("button").getAttribute("aria-label"));
 await near("p-tokyo");
 await pin("p-tokyo").getByRole("button").focus();
 await p.keyboard.press("Delete");
 is("deleted, and the message leaves the name out", (await count()) === 9 && (await text(".toast span")) === "Deleted", await text(".toast"));
-await p.locator(".toast button").click();
-is("Undo hangs it back in its place", (await count()) === 10 && `${await place("p-tokyo")}` === "40,50,380,-3", `${await place("p-tokyo")}`);
+await p.keyboard.press("Control+z");
+is("Ctrl and Z hangs it back in its place", (await count()) === 10 && `${await place("p-tokyo")}` === "40,50,380,-3", `${await place("p-tokyo")}`);
 await p.keyboard.press("h");
 await go("More");
 is("More shows it in small, and how much there is", (await p.locator(".b-small .b-pin").count()) > 5 && (await p.locator(".world button", { hasText: "Board" }).innerText()).includes("10 things you want"), await p.locator(".world button", { hasText: "Board" }).innerText());

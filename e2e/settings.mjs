@@ -54,7 +54,7 @@ is("undo brings it back, in its place and on the card", (await list()) === full 
 await p.keyboard.press("h");
 is("H blurs private names here too", /blur/.test(await p.locator(".order b", { hasText: "Coding practice" }).evaluate((e) => getComputedStyle(e).filter)));
 await pause();
-await button("Delete Coding practice").click();
+await p.locator(".order li", { hasText: "Coding practice" }).getByRole("button", { name: "Delete something private" }).click();
 is("and the message leaves the name out", (await text(".toast span")) === "Deleted", await text(".toast span"));
 await p.locator(".toast button").click();
 await p.keyboard.press("h");

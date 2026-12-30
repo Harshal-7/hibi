@@ -6,6 +6,7 @@ import { flow, goal, habit, payment, pin, planner, rare, TODAY } from "@/lib/pla
 import type { Planner } from "@/lib/planner/types";
 
 import type { View } from "./app-context";
+import { Priv } from "./bits";
 import { boardFact, boardWords } from "./board";
 import { lastTimeFact, lastTimeWords } from "./last-time";
 import { moneyFact, moneyWords } from "./money";
@@ -19,6 +20,8 @@ import { yearFact, yearWords } from "./year";
 function read(x: ReactNode): string {
   if (Array.isArray(x)) return x.map(read).join("");
   if (!isValidElement<{ children?: ReactNode }>(x)) return x == null || typeof x === "boolean" ? "" : String(x);
+  // It asks whether private things are hidden, and that only works on a page.
+  if (x.type === Priv) return read(x.props.children);
   return read(typeof x.type === "function" ? (x.type as (props: object) => ReactNode)(x.props) : x.props.children);
 }
 /** The big line, the small one, and the words on More. */

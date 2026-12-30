@@ -50,4 +50,6 @@ export function useApp(): App {
 }
 /** "Deleted: Walk". While private things are hidden, a message about one leaves out its name. */
 export const sayOf = ({ hidden }: Pick<App, "hidden">, what: string, name: string, priv: boolean) => (hidden && priv ? what : `${what}: ${name}`);
+/** The name of something in the label of a button. The label is all a screen reader has, so it can’t blur. */
+export const spoken = ({ hidden }: Pick<App, "hidden">, name: string, priv: boolean) => (hidden && priv ? "something private" : name);
 export const newId = () => crypto.randomUUID();

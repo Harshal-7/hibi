@@ -7,7 +7,7 @@ import { isSecond, leaveRow, noRepeat } from "@/lib/dom";
 import { fromText, inList, isPrivate, LISTS, REPEAT_TEXT, toggleTodo, type ListName } from "@/lib/planner/rules";
 import type { Todo } from "@/lib/planner/types";
 
-import { newId, sayOf, useApp, type View, type Words } from "./app-context";
+import { newId, sayOf, spoken, useApp, type View, type Words } from "./app-context";
 import { Nothing, Priv, Tick } from "./bits";
 import { Icon, Tile } from "./icon";
 import { Quick } from "./quick";
@@ -28,10 +28,10 @@ function TodoRow({ t }: { t: Todo }) {
   const toToday = (button: HTMLElement) => { leaveRow(button); app.change([{ do: "todo", row: { ...t, date: today } }]); app.toast(sayOf(app, "Moved to today", t.title, priv), [{ do: "todo", row: t }]); };
   return (
     <li className={`row ${t.doneOn ? "done" : ""} ${app.just === t.id ? "just" : ""}`}>
-      <Tick on={!!t.doneOn} label={t.title} onClick={() => app.tick(t.id, toggleTodo(p, t, today, newId))} />
+      <Tick on={!!t.doneOn} label={spoken(app, t.title, priv)} onClick={() => app.tick(t.id, toggleTodo(p, t, today, newId))} />
       <div className="txt">
         <button type="button" className="nm2 whole" onClick={() => app.open({ kind: "todo", id: t.id })}><Priv on={priv}>{t.title}</Priv></button>
-        <span>{facts.map((f, i) => <i key={i}>{f}</i>)}{goal && <i className="gl"><Icon name="flag" /><u className={goal.priv ? "priv" : undefined}>{goal.name}</u></i>}</span>
+        <span>{facts.map((f, i) => <i key={i}>{f}</i>)}{goal && <i className="gl"><Icon name="flag" /><Priv as="u" on={goal.priv}>{goal.name}</Priv></i>}</span>
       </div>
       {!t.date && !t.doneOn && <button type="button" className="mini" title="Move to today" onKeyDown={noRepeat} onClick={(e) => { if (!isSecond(e)) toToday(e.currentTarget); }}>Today</button>}
     </li>

@@ -40,7 +40,7 @@ function First({ wall, onWords }: { wall: ReturnType<typeof useWall>; onWords: (
 
 /** The board itself, on the wall. */
 export function Board() {
-  const { p, light, change } = useApp(), view = useRef<HTMLDivElement>(null), board = useRef<HTMLUListElement>(null), wall = useWall(), waiting = useWaiting(p.pins);
+  const { p, light, hidden, change } = useApp(), view = useRef<HTMLDivElement>(null), board = useRef<HTMLUListElement>(null), wall = useWall(), waiting = useWaiting(p.pins);
   const hands = useHands(view, board, p.pins, (row) => change([{ do: "pin", row }])), zoom = useZoom(view, board), { picked, live } = hands;
   const [near, setNear] = useState<{ id: string; from: Spot } | null>(null), home = useRef<typeof near>(null), [form, setForm] = useState<{ pin?: Pin } | null>(null), [drop, setDrop] = useState(false), [said, say] = useState("");
   // The order for the keyboard and the size of the board stay as they were when you came, so nothing jumps while you move things.
@@ -84,7 +84,7 @@ export function Board() {
     return () => { removeEventListener("dragover", over); removeEventListener("dragleave", out); removeEventListener("drop", down); document.removeEventListener("paste", paste); };
   }, []);
 
-  const nameFor = (pin: Pin) => { const goal = goalOf(p, pin); return [nameOf(pin) || "Photo", goal && `for ${goal.name}`, cameTrue(goal) && "came true"].filter(Boolean).join(", "); };
+  const nameFor = (pin: Pin) => { const goal = goalOf(p, pin); return goal?.priv && hidden ? "Something private" : [nameOf(pin) || "Photo", goal && `for ${goal.name}`, cameTrue(goal) && "came true"].filter(Boolean).join(", "); };
   const remove = (pin: Pin) => {
     const row = p.pins.find((x) => x.id === pin.id), li = on(pin.id), next = (li?.nextElementSibling ?? li?.previousElementSibling)?.querySelector("button");
     if (!row) return;
@@ -142,7 +142,7 @@ export function Board() {
           </div>
         </Wall>
         {held && (
-          <div className="b-tools glass" role="toolbar" aria-label={`Arrange ${nameOf(held) || "photo"}`}>
+          <div className="b-tools glass" role="toolbar" aria-label={`Arrange ${hidden && goalOf(p, held)?.priv ? "something private" : nameOf(held) || "photo"}`}>
             <button type="button" {...named("Smaller")} onClick={() => nudge((x) => sized(x, x.size / GROW))}><Icon name="minus" weight={2.6} /></button>
             <button type="button" {...named("Larger")} onClick={() => nudge((x) => sized(x, x.size * GROW))}><Icon name="plus" weight={2.6} /></button>
             <button type="button" {...named("Turn left")} onClick={() => nudge((x) => ({ turn: x.turn - TURN }))}><Icon name="rotate-ccw" /></button>

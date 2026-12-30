@@ -1,12 +1,17 @@
-import type { CSSProperties, ReactNode } from "react";
+import { use, type CSSProperties, type ReactNode } from "react";
 
 import { DAY_NAMES, dayMonth, daysBetween, weekday, weekOf, yearOf, type Day } from "@/lib/day";
 import { habitRun, habitState, type goalFacts, type Item } from "@/lib/planner/rules";
 import type { Goal, Habit, Planner } from "@/lib/planner/types";
 
+import { AppContext } from "./app-context";
 import { Icon } from "./icon";
 
-export const Priv = ({ on, children }: { on: boolean; children: ReactNode }) => <b className={on ? "priv" : undefined}>{children}</b>;
+/** What blurs while private things are hidden. A screen reader then says "Private" in its place. */
+export function Priv({ on = true, as: As = "b", className = "", children }: { on?: boolean; as?: "b" | "span" | "i" | "u" | "h2" | "p"; className?: string; children: ReactNode }) {
+  const secret = on && !!use(AppContext)?.hidden;
+  return <><As className={`${className}${on ? " priv" : ""}`.trim() || undefined} aria-hidden={secret || undefined}>{children}</As>{secret && <i className="sr">Private</i>}</>;
+}
 
 export function Tick({ on, label, onClick }: { on: boolean; label: string; onClick?: () => void }) {
   return (
@@ -31,6 +36,11 @@ export const Count = ({ names: [fewer, further], less, more, n, unit, met }: { n
     <span className={met ? "met" : ""} aria-live="polite"><b>{n}</b><i>{unit}</i></span>
     <button type="button" aria-label={further} aria-disabled={!more} onClick={more || undefined}><Icon name="plus" weight={2.8} /></button>
   </div>
+);
+
+/** Its place among the others, with a step before and one after. */
+export const Place = ({ at, of, set }: { at: number; of: number; set: (at: number) => void }) => (
+  <div className="c-place"><h3 id="place">Its place</h3><div className="step" role="group" aria-labelledby="place"><Arrows names={["One place earlier", "One place later"]} back={at > 0 && (() => set(at - 1))} on={at < of - 1 && (() => set(at + 1))}><span aria-live="polite"><b>{at + 1}</b><i>{` of ${of}`}</i></span></Arrows></div></div>
 );
 
 /** This week of a habit, Monday to Sunday. The month on the Habits page looks the same. */

@@ -7,7 +7,7 @@ import { smooth } from "@/lib/dom";
 import { backOn, backText, byMonth, cards, firstUp, nextBack, returns, type Card } from "@/lib/planner/postcards";
 
 import { useApp, type View, type Words } from "./app-context";
-import { Arrows, Nothing } from "./bits";
+import { Arrows, Nothing, Priv } from "./bits";
 import { Postcard, PostmarkArcs, Stamp } from "./postcards-card";
 
 export function postcardsWords({ p, today }: View): Words {
@@ -57,7 +57,7 @@ const Mini = ({ card, on, pick }: { card: Card; on: boolean; pick: () => void })
     <span>
       <svg viewBox="0 0 72 88" aria-hidden><Stamp mood={card.mood} /></svg>
       <time dateTime={card.day}>{tinyDay(card.day)}</time>
-      <span className="priv">{card.line}</span>
+      <Priv as="span">{card.line}</Priv>
     </span>
   </button>
 );

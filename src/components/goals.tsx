@@ -7,8 +7,8 @@ import { smooth } from "@/lib/dom";
 import { goalFacts, isPrivate, tickStep } from "@/lib/planner/rules";
 import type { Goal } from "@/lib/planner/types";
 
-import { useApp, type View, type Words } from "./app-context";
-import { goalWhen, Left, Nothing, Way } from "./bits";
+import { spoken, useApp, type View, type Words } from "./app-context";
+import { goalWhen, Left, Nothing, Priv, Way } from "./bits";
 import { LOOKS } from "./composer-draft";
 import { Icon, Tile } from "./icon";
 
@@ -16,7 +16,7 @@ import { Icon, Tile } from "./icon";
 export const wordYear = (today: string) => String(Math.max(2027, yearOf(today)));
 
 function GoalCard({ g }: { g: Goal }) {
-  const { p, today, change, open } = useApp(), f = goalFacts(p, g, today), priv = g.priv ? "priv" : "", list = useRef<HTMLUListElement>(null);
+  const app = useApp(), { p, today, change, open } = app, f = goalFacts(p, g, today), list = useRef<HTMLUListElement>(null);
   const edit = () => open({ kind: "goal", id: g.id });
   const toggle = (i: number) => change([tickStep(g, i)]);
   const todos = [f.todosDone && `${many(f.todosDone, "to-do")} done`, f.todosOpen && (f.todosDone ? `${f.todosOpen} to go` : `${many(f.todosOpen, "to-do")} to go`)].filter(Boolean).join(", ");
@@ -26,22 +26,22 @@ function GoalCard({ g }: { g: Goal }) {
     <article className="glass gc">
       <header>
         <Tile x={g} size="sm" />
-        <div className="txt"><h2 className={priv}>{g.name}</h2><span className={priv}>{[goalWhen(g, today), g.note].filter(Boolean).join(", ")}</span></div>
-        <button type="button" className="ed" aria-label={`Change ${g.name}`} onClick={edit}><Icon name="pencil" /></button>
+        <div className="txt"><Priv as="h2" on={g.priv}>{g.name}</Priv><Priv as="span" on={g.priv}>{[goalWhen(g, today), g.note].filter(Boolean).join(", ")}</Priv></div>
+        <button type="button" className="ed" aria-label={`Change ${spoken(app, g.name, g.priv)}`} onClick={edit}><Icon name="pencil" /></button>
       </header>
       <div className="gw"><Left f={f} /><Way at={f.progress} /></div>
       {f.total ? (
         <ul className="steps" ref={list}>
           {g.steps.map((s, i) => (
             <li key={i} className={`${s.k ? "done" : ""} ${s === f.now ? "now" : ""}`}>
-              <button type="button" role="checkbox" aria-checked={s.k} onClick={() => toggle(i)}><i><Icon name="check" weight={3.6} /></i><span className={priv}>{s.t}</span></button>
+              <button type="button" role="checkbox" aria-checked={s.k} onClick={() => toggle(i)}><i><Icon name="check" weight={3.6} /></i><Priv as="span" on={g.priv}>{s.t}</Priv></button>
             </li>
           ))}
         </ul>
       ) : <Nothing text="No steps yet." step="Add steps" onClick={edit} />}
       <footer>
         {f.habits.length || todos ? <b>This week</b> : <p>Linked to-dos and habits show up here.</p>}
-        {f.habits.map(({ habit, days }) => <span key={habit.id} className={isPrivate(p, habit.goalId) ? "priv" : ""}><Tile x={habit} size="xs" />{habit.name}, {many(days, "day")}</span>)}
+        {f.habits.map(({ habit, days }) => <Priv key={habit.id} as="span" on={isPrivate(p, habit.goalId)}><Tile x={habit} size="xs" />{habit.name}, {many(days, "day")}</Priv>)}
         {todos && <span><Tile x={LOOKS.todo} size="xs" />{todos}</span>}
       </footer>
     </article>

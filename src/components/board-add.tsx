@@ -8,7 +8,7 @@ import { DRAWINGS, goalOf, hang, highOf, nameOf, roomFor, SCREENS, settle, WIDE,
 import { isPrivate } from "@/lib/planner/rules";
 import type { Pin, Tone } from "@/lib/planner/types";
 
-import { newId, sayOf, useApp } from "./app-context";
+import { newId, sayOf, spoken, useApp } from "./app-context";
 import { Art } from "./board-drawings";
 import { addPhoto } from "./board-photos";
 import { Paper } from "./board-wall";
@@ -112,7 +112,7 @@ type FormProps = { pin?: Pin; onClose: () => void };
 export const PinForm = (props: FormProps) => <Veil onClose={props.onClose}><PaperForm {...props} /></Veil>;
 /** Writes a note, or changes what is on the board already. You write on the paper itself. */
 function PaperForm({ pin, onClose }: FormProps) {
-  const { p, change, toast } = useApp(), wall = useWall(), field = useRef<HTMLTextAreaElement>(null);
+  const app = useApp(), { p, change, toast } = app, wall = useWall(), field = useRef<HTMLTextAreaElement>(null);
   const [d, setD] = useState<Omit<Pin, "x" | "y" | "size" | "turn" | "sort">>(() => pin ?? { id: "", kind: "note", picture: null, text: "", tile: "orange", goalId: null }), [error, setError] = useState("");
   const note = d.kind === "note", ask = note ? "A few words" : "Words under it", priv = !!pin && isPrivate(p, d.goalId);
   const save = () => {
@@ -125,7 +125,7 @@ function PaperForm({ pin, onClose }: FormProps) {
   // Inside the tap that asked for it, or a phone keeps its keyboard down.
   useEffect(() => { if (!pin) focusEnd(field.current); }, [pin]);
   return (
-    <form className={`cmp thing b-form ${d.tile}`} role="dialog" aria-modal aria-label={pin ? `Change ${nameOf(pin) || "photo"}` : "Add words"} tabIndex={-1} noValidate onSubmit={(e) => { e.preventDefault(); save(); }}
+    <form className={`cmp thing b-form ${d.tile}`} role="dialog" aria-modal aria-label={pin ? `Change ${spoken(app, nameOf(pin) || "photo", priv)}` : "Add words"} tabIndex={-1} noValidate onSubmit={(e) => { e.preventDefault(); save(); }}
       /* A tap on a button leaves you in the words, as in the add form. */
       onMouseDown={(e) => { if ((e.target as Element).closest("button")) e.preventDefault(); }}>
       <section className="c-card b-room" onClick={(e) => { if (!(e.target as Element).closest("textarea")) field.current?.focus(); }}>

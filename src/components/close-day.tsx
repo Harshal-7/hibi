@@ -7,7 +7,7 @@ import { closeDay, todayList } from "@/lib/planner/rules";
 import { bedOf, nightBack } from "@/lib/planner/sleep";
 import { MOODS, type Change } from "@/lib/planner/types";
 
-import { useApp } from "./app-context";
+import { spoken, useApp } from "./app-context";
 import { Priv } from "./bits";
 import { wordYear } from "./goals";
 import { Tile } from "./icon";
@@ -55,7 +55,7 @@ export function CloseDay({ onClose }: { onClose: () => void }) {
                 const gone = drop.has(x.id);
                 return (
                   <li key={x.id} className={gone ? "gone" : ""}><Tile x={x} size="sm" /><Priv on={x.priv}>{x.title}</Priv>
-                    <button type="button" aria-label={`${gone ? "Keep" : "Delete"} ${x.title}`} onClick={() => setDrop((s) => { const n = new Set(s); if (!n.delete(x.id)) n.add(x.id); return n; })}>{gone ? "Keep" : "Delete"}</button>
+                    <button type="button" aria-label={`${gone ? "Keep" : "Delete"} ${spoken(app, x.title, x.priv)}`} onClick={() => setDrop((s) => { const n = new Set(s); if (!n.delete(x.id)) n.add(x.id); return n; })}>{gone ? "Keep" : "Delete"}</button>
                   </li>
                 );
               })}

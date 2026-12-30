@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow, usePathname } from "next/navigation";
-import { startTransition, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { startTransition, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { signOut } from "@/lib/auth/actions";
 import { dayOf, minuteOf, type Day } from "@/lib/day";
@@ -176,6 +176,13 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
     },
   };
 
+  // Ctrl or Cmd and Z takes back what the message offers. In a field it is the field's own.
+  const undo = () => { if (!message?.undo || message.gone) return false; app.change(message.undo); toast("Undone"); return true; };
+  const undoKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key.toLowerCase() === "z" && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && !sheet && !(e.target as Element).closest?.("input,textarea") && undo()) e.preventDefault();
+  });
+  useEffect(() => { const key = (e: KeyboardEvent) => undoKey(e); addEventListener("keydown", key); return () => removeEventListener("keydown", key); }, []);
+
   const view = { p, date, today, demo };
   const scene = SCENES[look.scene].meta, items = todayList(p, date, today), trip = { total: items.length, done: items.filter((x) => x.done).length, page, day: date };
   const [title, sub] = page === "Today" ? todayWords(view, helloAt(minute), scene) : REST[page][1](view);
@@ -215,7 +222,7 @@ export function Hibi({ planner, now: first, hidden: startHidden, demo }: { plann
             <div role="status">
               <div ref={note} className={`toast ${message && !message.gone ? "on" : ""}`} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={(e) => setHeld(e.target.matches(":focus-visible"))} onBlur={() => setHeld(false)}>
                 <span id="message">{message?.text}</span>
-                {message?.undo && <button type="button" aria-describedby="message" onClick={() => { app.change(message.undo!); toast("Undone"); scroller.current!.focus({ preventScroll: true }); }}>Undo</button>}
+                {message?.undo && <button type="button" aria-describedby="message" aria-keyshortcuts="Control+Z Meta+Z" onClick={() => { undo(); scroller.current!.focus({ preventScroll: true }); }}>Undo</button>}
               </div>
             </div>
             <div role="status">{saving === "waiting" && <div className="unsaved">Not saved yet. Trying again.</div>}</div>
