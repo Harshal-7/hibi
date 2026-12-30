@@ -2,7 +2,7 @@
 
 A private planner for one person: today's list, to-dos, calendar, habits and goals, over a drawn picture
 where someone moves on as things get done. The sky follows the clock, or stays at the time of day you pick.
-Three pictures, three layouts and four styles of letters can be chosen in Settings. Under More are money with
+Three pictures, two layouts and four styles of letters can be chosen in Settings. Under More are money with
 bills and savings, work, sleep, walks around an island, a vision board, the year in colours, postcards from old days, and when you last did something.
 
 **Live:** https://hibi.huhharshal.com (locked with a passphrase)
@@ -83,7 +83,7 @@ into an empty planner: `pnpm db:restore <file>`. A weekly copy also needs its fo
 | Styles, one file per area | `src/styles`, in the order of `src/app/globals.css` |
 | The pictures | `src/scene` (`pnpm scene` after changing colours) |
 | Where a picture's important part may be | `src/scene/covers`, one file per layout |
-| Which pictures, lights, layouts and letters there are | `src/lib/look.ts` |
+| Which pictures, lights, layouts and letters there are, and the switch for each layout | `src/lib/look.ts` |
 | The fonts and their licences | `public/fonts`, made by `scripts/fonts.py` |
 | The design pages and their sources | `design` |
 | Tables | `src/db/schema.ts`, then `pnpm db:generate` |

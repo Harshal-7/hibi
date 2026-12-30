@@ -2,7 +2,7 @@
 import { day, end, hands, is, open, phone, signIn } from "./browser.mjs";
 
 await signIn();
-const p = await open("/"), { text, saved, go, button, named, add, pause, middle, drag, fits } = hands(p);
+const p = await open("/"), { text, saved, go, button, named, add, pause, middle, drag, fits, change } = hands(p);
 const settings = async () => { await go("Settings"); await p.waitForSelector(".newh"); };
 const focused = () => p.evaluate(() => document.activeElement.ariaLabel ?? document.activeElement.textContent);
 
@@ -64,7 +64,10 @@ is("all of it stays after a reload", (await list()) === full && (await onCard())
 
 // The look
 const look = (page) => page.locator(".app").evaluate(({ dataset: d }) => `${d.scene}.${d.layout}.${d.letters}`);
-const looks = [["Night train", "train.around.clean"], ["Hill road", "road.around.clean"], ["Fort trek", "fort.around.clean"], ["As a route", "fort.route.clean"], ["All around", "fort.around.clean"], ["On top", "fort.top.clean"], ["Milestone", "fort.top.milestone"], ["Round", "fort.top.round"], ["Clean", "fort.top.clean"]];
+const looks = [["Night train", "train.around.clean"], ["Hill road", "road.around.clean"], ["Fort trek", "fort.around.clean"], ["On top", "fort.top.clean"], ["All around", "fort.around.clean"], ["On top", "fort.top.clean"], ["Milestone", "fort.top.milestone"], ["Round", "fort.top.round"], ["Clean", "fort.top.clean"]];
+is("a layout that is switched off isn’t offered", (await p.getByRole("radio", { name: "As a route" }).count()) === 0);
+await change({ do: "look", layout: "route" });
+is("and who had it sees the picture all around", (await look(p)) === "road.around.clean", await look(p));
 for (const [name, wanted] of looks) {
   const radio = p.getByRole("radio", { name, exact: true });
   await p.locator(".look", { has: radio }).click();

@@ -52,6 +52,7 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 - A day runs from 4 am to 4 am, India time. Weeks start on Monday.
 - No AI inside the app. Google Calendar will be read only.
 - Look: chosen in Settings. A new planner starts with Hill road, the picture all around, clean letters and the light of the clock. The lock page always has the picture all around.
+- Layouts: new pages are drawn for "All around" only, in all three pictures, on laptop and phone. "As a route" is switched off in `src/lib/look.ts` (30 December 2026): it isn't in Settings, and a planner that had it shows "All around". Its code stays. "On top" can still be chosen, but gets nothing new.
 - Light: by the clock in India it is morning from 5, afternoon from 11, evening from half past four and night from 7. It can be held at one of them. Sleep is always at night.
 - Add form: "The card", picked out of three. What was typed in a new one stays when it is closed with a tap outside, until the end of the day. A day or a time that is tapped after that wins over the old one.
 - A weekly event repeats on the weekday of its day, until other weekdays are picked.

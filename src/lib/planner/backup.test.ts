@@ -7,7 +7,7 @@ import { bill, event, flow, follow, goal, habit, interview, logs, payment, pin, 
 
 describe("backups", () => {
   const full = planner({
-    profile: { ...planner().profile, look: { scene: "fort", light: "night", layout: "route", letters: "round" }, shown: ["h"], walk: { habitId: "h", km: 2.5, before: [{ to: "2027-01-10", km: 3 }] }, money: { savings: 5000, normal: null, leftOut: ["m"], asked: "2026-12" }, limits: { f: 900 }, remind: { ...planner().profile.remind, bills: { on: false, at: 540 } } },
+    profile: { ...planner().profile, look: { scene: "fort", light: "night", layout: "top", letters: "round" }, shown: ["h"], walk: { habitId: "h", km: 2.5, before: [{ to: "2027-01-10", km: 3 }] }, money: { savings: 5000, normal: null, leftOut: ["m"], asked: "2026-12" }, limits: { f: 900 }, remind: { ...planner().profile.remind, bills: { on: false, at: 540 } } },
     goals: [goal({})], habits: [habit({ goalId: "g" })], events: [event({ goalId: "g", repeat: "week", days: [5] })], todos: [todo({ goalId: "g" })],
     logs: { h: logs(1, 2) }, seen: { [`e@${TODAY}`]: true }, days: { [TODAY]: { closed: true, mood: 0, line: "A line" } },
     nights: { [TODAY]: { bed: -20, up: 410 } }, rares: [rare({})], did: { r: [TODAY, "2027-01-02"] }, flows: [flow({ monthly: [{ from: "2027-01", amount: 900 }] })], payments: [payment({})], pins: [pin({ goalId: "g" })],

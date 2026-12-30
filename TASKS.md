@@ -25,6 +25,7 @@ The one list of what is next. Every Claude account and every computer uses this 
 
 - [ ] What is left of round 3: workouts, weight and water, own trackers, the reset, the year as a road. Draw first, then build.
 - [ ] What is left of round 4: posts, projects, lists and search. Draw first, then build.
+- [ ] Maybe: switch the layout "As a route" on again (`LAYOUT_ON` in `src/lib/look.ts`), and draw for it, and for "On top", what was added since.
 
 ## Done
 
