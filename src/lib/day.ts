@@ -97,3 +97,8 @@ export const many = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "
 export const lengthText = (n: number) => (n >= 60 && n % 60 === 0 ? many(n / 60, "hour") : `${n} min`);
 /** 75 -> "1 h 15 min", where there is little room. */
 export const shortLength = (n: number) => (n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ""}`);
+/** When something last happened, from an ISO time: "today at 9:04 am", "yesterday at 9:40 pm", "on 3 Jan". */
+export function sinceText(at: string, today: Day): string {
+  const ms = Date.parse(at), day = dayOf(ms), n = daysBetween(day, today);
+  return n < 1 ? `today at ${clock(minuteOf(ms))}` : n === 1 ? `yesterday at ${clock(minuteOf(ms))}` : `on ${shortDate(day, today)}`;
+}

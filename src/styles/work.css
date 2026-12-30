@@ -16,7 +16,7 @@
 .drift.slow{animation:none}
 @keyframes drift{from{transform:translate(-3px,2px)}to{transform:translate(3px,-3px)}}
 .k-label{position:absolute;display:flex;width:max-content;translate:-50%}
-.kites .m-label{display:block;height:auto;min-height:48px;padding:5px 14px 6px;pointer-events:auto;text-align:center;color:var(--g-ink)}
+.app .kites .m-label{display:block;height:auto;min-height:48px;padding:5px 14px 6px;pointer-events:auto;text-align:center;color:var(--g-ink)}
 .k-label b,.k-label .m-label span span{display:block}
 .k-label .m-label>span>span{color:var(--g-muted)}
 
@@ -61,7 +61,9 @@
 .app .iv-link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border-radius:16px;background:var(--wash);color:var(--ink);font-weight:650;text-align:left;text-decoration:none}
 .iv-link .i:first-child{color:var(--accent)}
 @media (hover:hover){.app .iv-link:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}}
-.app .iv li{display:block;padding:0}
+.app .iv-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.app .iv-top>.iv-when{margin-bottom:14px}
+.app .iv li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:0}
 .app .iv li label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:50px;margin:0;cursor:pointer}
 .app .iv li .tick{height:36px;width:36px;min-width:0;padding:0;border-radius:50%;background:none}
 .app .iv li .tick[aria-checked=true]{background:var(--accent)}
@@ -71,18 +73,27 @@
 .iv-add .mini{height:48px}
 
 @container dev (min-width:760px){
-  .app[data-page=Work] .kites{left:544px;right:20px;top:146px;bottom:calc(min(272px,36cqh) + 26px)}
-  .app[data-page=Work] .p-body{padding:10px 22px 22px;mask:linear-gradient(transparent,#000 10px calc(100% - 22px),transparent)}
-  .app[data-page=Work] .wid{height:min(272px,36cqh)}
+  .app[data-page=Work][data-layout=around]{
+    .kites{left:544px;right:20px;top:146px;bottom:calc(min(272px,36cqh) + 26px)}
+    .p-body{padding:10px 22px 22px;mask:linear-gradient(transparent,#000 10px calc(100% - 22px),transparent)}
+    .wid{height:min(272px,36cqh)}
+    .short{bottom:auto}
+    .wid.short{height:auto;bottom:20px}
+  }
+  /* In the other two arrangements they fly where the picture is. */
+  .app[data-page=Work][data-layout=top]{--band:clamp(400px,54cqh,500px)}
+  .app[data-page=Work][data-layout=top] .kites{position:absolute;left:44%;right:36px;top:86px;height:calc(var(--band) - var(--lap) - 96px)}
+  .app[data-page=Work][data-layout=route] .kites{grid-area:1/1/-1/2;align-self:start;position:sticky;top:186px;height:calc(62cqh - 186px);margin:186px 8px 0 24px}
   .app[data-page=Work] .wins{display:flex;flex-direction:column;min-height:0;padding:14px 22px 0}
   .app[data-page=Work] .wins .quick{flex:none}
-  .app[data-page=Work] .short{bottom:auto}
-  .app[data-page=Work] .wid.short{height:auto;bottom:20px}.app[data-page=Work] .short .wins{padding-bottom:16px}
-  .tail{min-height:0;margin:0 -12px;padding:4px 12px 16px;overflow:hidden auto;scrollbar-width:none;mask:linear-gradient(transparent,#000 6px calc(100% - 20px),transparent)}
+  .app[data-page=Work] .short .wins{padding-bottom:16px}
+  [data-layout=around] .tail{min-height:0;margin:0 -12px;padding:4px 12px 16px;overflow:hidden auto;scrollbar-width:none;mask:linear-gradient(transparent,#000 6px calc(100% - 20px),transparent)}
 }
 @container dev (max-width:759px){
   .app[data-page=Work][data-layout=around] .top{height:calc(382px + var(--sat))}
+  .app[data-page=Work]:not([data-layout=around]){--band:calc(400px + var(--sat))}
   .app[data-page=Work] .kites{left:4px;right:4px;top:calc(var(--sat) + 112px);height:264px}
+  .app[data-page=Work]:not([data-layout=around]) .kites{height:246px}
   .app .kites .m-label{padding:4px 9px 5px;height:auto;font-size:15px;border-radius:14px}
   .app[data-page=Work] .top .hello{max-width:none}
 }
@@ -92,3 +103,9 @@
 .k-tile svg{display:block;width:100%;height:100%}
 .k-hill{fill:#a9d071}.k-hill.two{fill:#86bf62}
 .app[data-time=night] .k-tile{background:linear-gradient(#1c2460,#46508f)}
+
+.app .iv li .ed{align-self:center;min-width:0;padding:0;background:none;color:var(--muted)}
+@media (hover:hover){.app .iv li .ed:hover{background:var(--wash);color:var(--ink)}}
+.app .iv .iv-add{flex-wrap:wrap}.app .iv .iv-add input{flex:1;min-width:0}
+.app .iv-add [role=alert]{flex-basis:100%;margin:0;color:var(--bad)}
+.app .iv .iv-add+h3,.app .iv .iv-link+h3,.app .iv .iv-top+h3{margin-top:18px}

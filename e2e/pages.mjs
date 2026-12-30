@@ -202,7 +202,9 @@ await p.locator(".vs").getByRole("button", { name: "Day" }).click();
 is("day view", (await p.locator(".hc:visible").count()) === 1);
 is("names at the same hour can be read in a day", (await clear("Lunch with Rohan")) && (await clear("Call the plumber")));
 is("10 pm and 1 am don't share the width of a day", (await alone("Night bus home")) && (await alone("Late snack")));
-await p.locator(".fl").getByRole("button", { name: "Events" }).click();
+await p.locator(".show-b").click();
+await p.locator(".show-l").getByRole("switch", { name: "My events" }).click();
+await p.keyboard.press("Escape");
 is("filter hides events", (await p.locator(".ev", { hasText: "Dinner" }).count()) === 0);
 await go("Today");
 await go("Calendar");
@@ -243,7 +245,7 @@ is("still blurred after reload", /blur/.test(await blur()));
 // A screen reader can't see the blur, so it isn't told the names: not in the words, and not in the labels.
 for (const page of ["Today", "Habits", "Calendar"]) {
   await go(page);
-  if (page === "Calendar") await p.locator(".fl").getByRole("button", { name: "Habits" }).click();
+  if (page === "Calendar") { await p.locator(".show-b").click(); await p.locator(".show-l").getByRole("switch", { name: "Habits" }).click(); await p.keyboard.press("Escape"); }
   const said = await p.locator(".scroll").ariaSnapshot();
   is(`a private name isn't said on ${page}`, /private/i.test(said) && !/Coding practice|applications|Tokyo/.test(said), said.match(/.*(?:Coding practice|applications|Tokyo).*/)?.[0]);
 }

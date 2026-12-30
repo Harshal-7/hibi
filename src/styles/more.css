@@ -10,7 +10,6 @@
 /* The pages behind a small picture. Money is twice as wide. */
 .world{--peek:112px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .app[data-page=More] .world>button.glass{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;padding:7px 7px 13px;border-radius:24px;color:var(--ink);text-align:left;transition:scale .15s}
-.world>.two{grid-column:span 2}
 .world>button:active{scale:.985}
 .world>button>b+span b{font:inherit}
 .peek{position:relative;display:block;height:var(--peek);border-radius:18px;overflow:hidden;background:var(--wash);transition:filter .15s}

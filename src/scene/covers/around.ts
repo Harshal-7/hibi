@@ -91,7 +91,7 @@ function climb({ page, scene: { FOCUS }, small, box, sat, cards }: Room): Frame 
     Goals: wide ? { l: 150, t: 40, r: 330, b: cards + 32 } : { l: 430, t: 50, r: 180, b: cards + 30 },
     More: { l: 590, t: 170, r: more, b: 130 },
     Settings: { l: 635, t: 170, r: more, b: 130 },
-    Work: { l: 560, t: 34, r: 24, b: cards - 20 },
+    Work: { l: 560, t: 128, r: 24, b: cards - 20 },
     Sleep: { l: 635, t: box.h * 0.36, r: more, b: 30 },
     Walk: { l: 635, t: 170, r: more, b: 130 },
     "Last time": { l: 635, t: 170, r: more, b: 130 },
