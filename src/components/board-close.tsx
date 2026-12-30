@@ -7,8 +7,8 @@ import { cameTrue, goalOf, highOf, nameOf } from "@/lib/planner/board";
 import { goalFacts, tickStep } from "@/lib/planner/rules";
 import type { Goal, Pin } from "@/lib/planner/types";
 
-import { useApp } from "./app-context";
-import { goalWhen, Left, Nothing, Way } from "./bits";
+import { spoken, useApp } from "./app-context";
+import { goalWhen, Left, Nothing, Priv, Way } from "./bits";
 import { useFresh } from "./board-photos";
 import { Paper } from "./board-wall";
 import { named } from "./composer/parts";
@@ -28,7 +28,7 @@ export function fly(el: HTMLElement, from: Spot, turn = 0) {
 
 /** The goal it is for, and the next step. One that is ticked here stays, so a slip can be taken back. */
 function Toward({ goal }: { goal: Goal }) {
-  const { p, today, change, open } = useApp(), f = goalFacts(p, goal, today), [ticked, setTicked] = useState<number[]>([]), priv = goal.priv ? "priv" : "";
+  const { p, today, change, open } = useApp(), f = goalFacts(p, goal, today), [ticked, setTicked] = useState<number[]>([]);
   const toggle = (i: number) => {
     setTicked((x) => (x.includes(i) ? x : [...x, i]));
     change([tickStep(goal, i)]);
@@ -37,14 +37,14 @@ function Toward({ goal }: { goal: Goal }) {
     <>
       <header>
         <Tile x={goal} size="sm" />
-        <div className="txt"><h2 className={priv}>{goal.name}</h2><span className={priv}>{[goalWhen(goal, today), goal.note].filter(Boolean).join(", ")}</span></div>
+        <div className="txt"><Priv as="h2" on={goal.priv}>{goal.name}</Priv><Priv as="span" on={goal.priv}>{[goalWhen(goal, today), goal.note].filter(Boolean).join(", ")}</Priv></div>
       </header>
       <div className="gw"><Left f={f} /><Way at={f.progress} /></div>
       {!f.total && <Nothing text="No steps yet." step="Add steps" onClick={() => open({ kind: "goal", id: goal.id })} />}
       {f.total > 0 && <h3>{f.now ? "Next step" : "It came true"}</h3>}
       <ul className="steps">
         {goal.steps.map((s, i) => (s === f.now || ticked.includes(i)) && (
-          <li key={i} className={s.k ? "done" : "now"}><button type="button" role="checkbox" aria-checked={s.k} onClick={() => toggle(i)}><i><Icon name="check" weight={3.6} /></i><span className={priv}>{s.t}</span></button></li>
+          <li key={i} className={s.k ? "done" : "now"}><button type="button" role="checkbox" aria-checked={s.k} onClick={() => toggle(i)}><i><Icon name="check" weight={3.6} /></i><Priv as="span" on={goal.priv}>{s.t}</Priv></button></li>
         ))}
       </ul>
     </>
@@ -53,7 +53,7 @@ function Toward({ goal }: { goal: Goal }) {
 
 /** A picture taken off the wall and held close, with what it is for. */
 export function CloseUp({ pin, from, onClose, onChange, onMove }: { pin: Pin; from: Spot; onClose: () => void; onChange: () => void; onMove: () => void }) {
-  const { p, change, open } = useApp(), goal = goalOf(p, pin), large = useRef<HTMLDivElement>(null), fresh = useFresh(pin.kind === "photo" ? pin.picture : null), asked = useRef<number | null>(null);
+  const app = useApp(), { p, change, open } = app, goal = goalOf(p, pin), large = useRef<HTMLDivElement>(null), fresh = useFresh(pin.kind === "photo" ? pin.picture : null), asked = useRef<number | null>(null);
   // From where it hung, once.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => { if (large.current) fly(large.current, from); }, []);
@@ -65,7 +65,7 @@ export function CloseUp({ pin, from, onClose, onChange, onMove }: { pin: Pin; fr
   }, [p.goals, pin, change]);
   return (
     <Veil onClose={onClose}>
-      <div className="b-close" role="dialog" aria-modal aria-label={nameOf(pin) || "Photo"} tabIndex={-1}>
+      <div className="b-close" role="dialog" aria-modal aria-label={spoken(app, nameOf(pin) || "Photo", !!goal?.priv)} tabIndex={-1}>
         <div className="b-stage"><div ref={large} className={`b-large ${cameTrue(goal) ? "b-true" : ""}`} style={{ "--high": highOf(pin) } as React.CSSProperties} onClick={(e) => { if (!isSecond(e)) onClose(); }}><Paper pin={pin} priv={!!goal?.priv} done={cameTrue(goal)} /></div></div>
         <section className="b-card">
           {goal ? <Toward key={goal.id} goal={goal} /> : (

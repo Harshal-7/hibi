@@ -151,22 +151,22 @@
   .app .m-label{height:46px}
   .app[data-letters=milestone][data-page=Money] .hello h1{font-size:min(37px,8.5cqw)}
   .river .m-sum{top:calc(var(--sea) + 32px)}
-  /* On a phone the page begins with the valley: the title on its sky, the list after its sea. The first visit begins with its questions. */
-  .app[data-page=Money]:not(:has(.m-start)){
+  /* On a phone the page begins with the valley: the title on its sky, the list after its sea. The first visit begins with its questions, and Bills and Budget with their lists. */
+  .app[data-page=Money]:not(:has(.m-start),[data-part=bills],[data-part=budget]){
     .pic{visibility:hidden}
     .top{z-index:1;display:flow-root;height:0;padding:0 20px;overflow:visible;pointer-events:none}
-    .top .date{pointer-events:auto;margin-top:calc(var(--sat) - 6px)}
+    .top .date{pointer-events:auto;margin-top:-6px}
     .hello{margin-top:0}
     .river{position:relative;inset:auto;display:block;margin:0;padding:0}
     .panel{margin-top:0}
     .p-head{padding:18px 20px 8px}
     .gnew{margin-top:16px}
   }
-  .app[data-page=Money][data-layout=around]:not(:has(.m-start)){
+  .app[data-page=Money][data-layout=around]:not(:has(.m-start),[data-part=bills],[data-part=budget]){
     .scroll{background:var(--m-deep)}
     .gnew{background:var(--g2)}
   }
-  .app[data-page=Money]:not([data-layout=around]):not(:has(.m-start)) .river{border-radius:0 0 32px 32px}
+  .app[data-page=Money]:not([data-layout=around]):not(:has(.m-start),[data-part=bills],[data-part=budget]) .river{border-radius:0 0 32px 32px}
   .app[data-page=Money]:has(.m-start){
     .river{position:relative;inset:auto;display:block;margin:12px 12px var(--foot);padding:56px 0 0;border-radius:28px}
     .m-start .p-body{padding:20px 20px 16px}

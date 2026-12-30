@@ -14,14 +14,22 @@ export const LETTERS = ["clean", "milestone", "round", "book"] as const;
 export type Look = { scene: (typeof SCENE_IDS)[number]; light: (typeof LIGHTS)[number]; layout: (typeof LAYOUTS)[number]; letters: (typeof LETTERS)[number] };
 export type Light = Exclude<Look["light"], "clock">;
 
+/**
+ * The switch for each layout. One that is off isn't in Settings, and a planner that had it shows the first one instead.
+ * "As a route" is off since 30 December 2026: everything new is drawn for "All around" only. To bring it back, set it to
+ * true and draw what was added since, beginning with Work and the parts of Money and Settings.
+ */
+const LAYOUT_ON: Record<Look["layout"], boolean> = { around: true, top: true, route: false };
+export const OFFERED_LAYOUTS = LAYOUTS.filter((l) => LAYOUT_ON[l]);
+
 /** The font files of each style of letters, in public/fonts. Only the chosen ones are fetched. */
 export const FONT_FILES: Record<Look["letters"], string[]> = { clean: ["bricolage", "geist"], milestone: ["besley", "geist"], round: ["baloo", "nunito"], book: ["literata"] };
 
 const oneOf = <T extends string>(all: readonly T[], x: unknown): T => all.find((a) => a === x) ?? all[0];
-/** A saved look. What is missing, or no longer exists, falls back to the first of its kind. */
+/** A saved look. What is missing, switched off, or no longer exists, falls back to the first of its kind. */
 export function readLook(saved: unknown): Look {
   const { scene, light, layout, letters } = (saved ?? {}) as Record<string, unknown>;
-  return { scene: oneOf(SCENE_IDS, scene), light: oneOf(LIGHTS, light), layout: oneOf(LAYOUTS, layout), letters: oneOf(LETTERS, letters) };
+  return { scene: oneOf(SCENE_IDS, scene), light: oneOf(LIGHTS, light), layout: oneOf(OFFERED_LAYOUTS, layout), letters: oneOf(LETTERS, letters) };
 }
 
 /** The lock page is drawn before anyone is signed in, so this device also keeps the look in a cookie. */

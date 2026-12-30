@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { shortDay } from "@/lib/day";
+import { copyText } from "@/lib/planner/backup-text";
 import { did, due, inList } from "@/lib/planner/rules";
 import type { Tone } from "@/lib/planner/types";
 
@@ -15,11 +16,12 @@ import { moneyFact, MoneyTile } from "./money";
 import { postcardsFact, PostcardsTile } from "./postcards";
 import { sleepFact, SleepTile } from "./sleep";
 import { walkFact, WalkTile } from "./walk";
+import { workFact, WorkTile } from "./work";
 import { yearFact, YearTile } from "./year";
 
 /** The pages behind a small picture: what it shows, and a few words of what is on it now. */
 const WORLD: [AppPage, () => React.ReactNode, (view: View) => React.ReactNode][] = [
-  ["Money", MoneyTile, moneyFact], ["Board", BoardTile, boardFact], ["Sleep", SleepTile, sleepFact], ["Walk", WalkTile, walkFact], ["Last time", LastTimeTile, lastTimeFact], ["Year", YearTile, yearFact], ["Postcards", PostcardsTile, postcardsFact],
+  ["Money", MoneyTile, moneyFact], ["Work", WorkTile, workFact], ["Board", BoardTile, boardFact], ["Sleep", SleepTile, sleepFact], ["Walk", WalkTile, walkFact], ["Last time", LastTimeTile, lastTimeFact], ["Year", YearTile, yearFact], ["Postcards", PostcardsTile, postcardsFact],
 ];
 export const moreWords = ({ demo }: View): Words => ["More", demo ? "Made-up data. Yours isn’t touched." : "The rest of Hibi."];
 
@@ -36,7 +38,7 @@ function Line({ icon, tile, name, sub, problem, end = <Icon name="chevron-right"
 }
 
 export function MorePage({ hello }: { hello: React.ReactNode }) {
-  const { p, date, today, go, hidden, setHidden, change, lock } = useApp(), on = p.habits.filter((h) => due(p, h, today)), last = p.profile.lastDownload;
+  const { p, date, today, minute, go, hidden, setHidden, change, lock } = useApp(), on = p.habits.filter((h) => due(p, h, today)), last = p.profile.lastDownload, copy = copyText(p.profile.lastBackup, today, p.profile.startedOn);
   const [failed, setFailed] = useState(""), [saving, start] = useTransition();
   /** On a phone these two have no tab, so they stand first here. */
   const inbox = inList(p, "inbox", today).filter((t) => !t.doneOn).length;
@@ -57,14 +59,15 @@ export function MorePage({ hello }: { hello: React.ReactNode }) {
       <div className="top"><div className="hello">{hello}</div></div>
       <nav className="wid world" aria-label="More pages">
         {daily.map(([page, look, fact]) => <button key={page} type="button" className="glass daily thin" onClick={() => go(page)}><Tile x={look} size="sm" /><span className="txt"><b>{page}</b><span>{fact}</span></span></button>)}
-        {WORLD.map(([page, Picture, fact]) => <button key={page} type="button" className={`glass ${page === "Money" ? "two" : ""}`} onClick={() => go(page)}><span className="peek"><Picture /></span><b>{page}</b><span>{fact({ p, date, today })}</span></button>)}
+        {WORLD.map(([page, Picture, fact]) => <button key={page} type="button" className="glass" onClick={() => go(page)}><span className="peek"><Picture /></span><b>{page}</b><span>{fact({ p, date, today, minute })}</span></button>)}
       </nav>
       <section className="panel glass">
         <div className="p-body">
           <ul className="mlist">
-            <Line icon="palette" tile="violet" name="Settings" sub="The look and your habits" onClick={() => go("Settings")} />
+            <Line icon="palette" tile="violet" name="Settings" sub="Look, habits, reminders, connections" onClick={() => go("Settings")} />
             <Line icon="eye-off" tile="slate" name={<>Hide private things<kbd className="wide">H</kbd></>} sub="Blurs what is private" end={<i className="sw" />} role="switch" aria-checked={hidden} onClick={() => setHidden(!hidden)} />
             <Line icon="download" tile="blue" name="Download everything" sub={saving ? "Getting your file…" : last ? `Downloaded ${last === today ? "today" : `on ${shortDay(last, today)}`}` : "One file with all your data"} problem={failed} end={null} disabled={saving} onClick={download} />
+            <li className={`copy ${copy.missed ? "bad" : ""}`}><Tile x={{ tile: "teal", icon: "hard-drive" }} size="sm" /><div className="txt"><b>Weekly backup</b><span>{copy.text}</span></div></li>
             <Line icon="lock" tile="night" name="Lock Hibi" sub="Opens with your passphrase" end={null} onClick={lock} />
           </ul>
         </div>

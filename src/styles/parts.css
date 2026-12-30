@@ -128,17 +128,20 @@
 .few{display:flex;gap:3px;height:6px;text-decoration:none}
 .few i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 
-/* A name whose whole row reacts. What else can be pressed on that row stays on top of it. */
+/* A name whose whole row reacts. What else can be pressed on that row stays on top of it. A stop on the route is more than its row: the time and the line are beside it. */
 .app .nm2{text-align:left;overflow-wrap:anywhere}
-li:has(.whole){position:relative;isolation:isolate}
-li:has(.whole)::before,.whole::after{content:"";position:absolute;inset:0 -12px;border-radius:18px}
-li:has(.whole)::before{z-index:-1;transition:background .15s}
-.whole::after{z-index:1}
-li:has(.whole) :is(.tick,.mini,.step){position:relative;z-index:2}
-@media (hover:hover){li:has(.whole:hover)::before{background:var(--wash)}}
-li:has(.whole:active)::before{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.whole::after{content:"";position:absolute;z-index:1;inset:0 -12px}
 .app .whole:focus-visible{outline:none}
-li:has(.whole:focus-visible)::before{outline:3px solid var(--focus);outline-offset:-3px}
+:where(li:not(.stop),.stop .row,.main-thing):has(.whole){
+  position:relative;isolation:isolate;
+  &::before{content:"";position:absolute;z-index:-1;inset:0 -12px;border-radius:18px;transition:background .15s}
+  :is(.tick,.mini,.step){position:relative;z-index:2}
+  @media (hover:hover){&:has(.whole:hover)::before{background:var(--wash)}}
+  &:has(.whole:active)::before{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+  &:has(.whole:focus-visible)::before{outline:3px solid var(--focus);outline-offset:-3px}
+}
+/* The main thing is a card of its own, and fills it. */
+.main-thing:has(.whole)::before,.main-thing .whole::after{inset:0;border-radius:inherit}
 
 /* Switch */
 .sw{width:50px;height:30px;border-radius:15px;background:var(--ring);position:relative;transition:background .2s}
@@ -158,4 +161,42 @@ li:has(.whole:focus-visible)::before{outline:3px solid var(--focus);outline-offs
   .app :is(.ed,.mini,button.streak){position:relative}
   :is(.ed,.mini,button.streak)::before{content:"";position:absolute;inset:-4px}
   .hello button.year::before{inset:-6px}
+}
+
+/* Pages in parts */
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,auto);justify-content:stretch;gap:2px;padding:4px;border-radius:17px;background:var(--wash)}
+.app .tabs button{height:44px;padding:0 6px;border-radius:13px;font-size:16px;font-weight:650;color:var(--muted);white-space:nowrap;transition:background .15s}
+.app .tabs [aria-pressed=true]{background:var(--sel);color:var(--sel-ink)}
+@media (hover:hover){.app .tabs button:hover:not([aria-pressed=true]){color:var(--ink);background:var(--wash)}}
+.app .tabs button:active{scale:.97}
+.app .tabs :focus-visible{outline-offset:1px}
+.two-ends{display:flex;align-items:center;gap:10px}
+.row.still{cursor:default}
+.app .mini{display:inline-flex;align-items:center;gap:8px}
+.app .after{padding:6px 0 4px;color:var(--muted);font-size:16px;text-wrap:pretty}
+.app .quiet{margin-top:18px;color:var(--muted);font-size:16px;text-wrap:pretty}
+.app .other{margin-top:12px}
+.other .i{width:17px;height:17px}
+
+/* What comes from Google is only read here, so it is a frame and not a filled shape. */
+.tile.hollow{background:color-mix(in srgb,var(--c) 7%,var(--card));color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.app[data-time=night] .tile.hollow{color:#c9d5ff;box-shadow:inset 0 0 0 2px #c9d5ff;background:none}
+.app .chip.gc{background:none;box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--c) 75%,transparent)}
+.app .ev.gc{background:#fff;box-shadow:inset 0 0 0 1.8px var(--c)}
+.app[data-time=night] .ev.gc{background:#1f2660;box-shadow:inset 0 0 0 1.8px #a9bdff}
+.app .few .gc{background:none;box-shadow:inset 0 0 0 1.6px var(--c)}
+.row[data-kind=invite]{cursor:default}
+
+
+/* The first step of an empty page */
+.start{padding:16px 0 4px}
+.start>.tile{margin-bottom:12px}
+.start>b{display:block;font:var(--dw) 21px/1.25 var(--display);letter-spacing:var(--ds);text-wrap:balance}
+.app .start p{margin-top:6px;color:var(--muted);font-size:16.5px;line-height:1.45;text-wrap:pretty}
+.app .start .new{margin-top:14px;padding:0 18px}
+.tick[data-on]{background:var(--accent)!important;box-shadow:none}.tick[data-on] .i{transform:none}
+@container dev (max-width:759px){
+  .app .tabs button{height:46px}
+  .top .tabs{--wash:var(--g2);--muted:var(--g-muted);--ink:var(--g-ink);position:relative;z-index:2;pointer-events:auto;box-shadow:0 8px 24px -14px rgba(16,12,48,.5)}
+  .top>.tabs,.top>.thin>.tabs{margin:0 -8px 12px}
 }

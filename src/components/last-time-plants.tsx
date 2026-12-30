@@ -116,8 +116,8 @@ const GROUND = '<ellipse class="under" cx="2" cy="51" rx="25" ry="3.2"/><path cl
 const swing = (t: number) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 
 /** The plant of a thing. The pot has its colour and icon. The plant says how it is doing: a seedling before the first time, a sprout while Hibi has no rhythm yet, then a plant that hangs its head when it is time again. `ghost` shows what could grow there. */
-export function Potted({ rare, days, every, age, ghost }: Pick<RareFacts, "days" | "every" | "age"> & { rare: Pick<Rare, "tile" | "icon" | "sort">; ghost?: boolean }) {
-  const dry = useGlide(thirst(age), 280, 110, swing), nth = Math.abs(rare.sort), plant = ghost || every != null && days.length ? PLANTS[nth % PLANTS.length](dry) : days.length ? SPROUT : SEEDLING;
+export function Potted({ rare, days, every, age, ghost }: Pick<RareFacts, "days" | "every" | "age"> & { rare: Pick<Rare, "tile" | "icon" | "sort"> & Partial<Pick<Rare, "plant">>; ghost?: boolean }) {
+  const dry = useGlide(thirst(age), 280, 110, swing), nth = Math.abs(rare.plant ?? rare.sort), plant = ghost || every != null && days.length ? PLANTS[nth % PLANTS.length](dry) : days.length ? SPROUT : SEEDLING;
   return (
     <span className={`potted ${rare.tile} ${ghost ? "ghost" : ""}`} style={{ "--dry": Math.max(0, dry) } as CSSProperties} aria-hidden>
       <svg viewBox="-64 -92 128 146" dangerouslySetInnerHTML={{ __html: `${GROUND}<g class="plant">${plant}</g>` + pot(POTS[nth % POTS.length]) }} />

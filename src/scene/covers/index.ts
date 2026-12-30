@@ -6,7 +6,7 @@ import { around } from "./around";
 import { route } from "./route";
 import { top } from "./top";
 
-export type PageName = "Today" | "Calendar" | "To-dos" | "Habits" | "Goals" | "More" | "Settings" | "Sleep" | "Walk" | "Last time" | "Money" | "Board" | "Year" | "Postcards" | "Lock";
+export type PageName = "Today" | "Calendar" | "To-dos" | "Habits" | "Goals" | "More" | "Settings" | "Work" | "Sleep" | "Walk" | "Last time" | "Money" | "Board" | "Year" | "Postcards" | "Lock";
 /** What a layout knows about the page when it frames the picture. All in px. */
 export type Room = {
   page: PageName; scene: Scene; small: boolean; box: Size;

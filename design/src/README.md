@@ -24,6 +24,10 @@ node contrast.mjs "$PWD/../round1.html" round1
 
 `app.js` and `app.css` feed both pages, so rebuild and test both after changing them.
 
+## The round 2 pages
+
+`round2.html` one folder up holds the round 2 pages, as they were approved. It was made from the app's own components, which have moved on since, so its sources are gone. They are in the history: `git log -- design/src/round2`.
+
 Run the checks one after another. Two test browsers at once slow each other down on this Mac.
 
 | File | What it is |

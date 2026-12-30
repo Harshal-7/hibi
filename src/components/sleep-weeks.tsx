@@ -33,7 +33,7 @@ export function Week({ pick }: Props) {
       <div className="beams" role="group" aria-label="The last seven nights">
         {lines.map((m) => <i key={m} className="hour" style={{ "--y": at(m) } as CSSProperties} aria-hidden>{shortClock((m + 1440) % 1440)}</i>)}
         {often && <i className="often" style={{ "--a": at(often.early), "--b": at(often.late) } as CSSProperties} aria-hidden />}
-        <span className="unit" aria-hidden>Hours</span>
+        <span className="unit" aria-hidden><i className="wide">Hours</i><i className="thin">h</i></span>
         {[6, 5, 4, 3, 2, 1, 0].map((ago) => {
           const d = addDays(today, -ago), s = sleptOn(p, d), name = says(p, d, today);
           return (

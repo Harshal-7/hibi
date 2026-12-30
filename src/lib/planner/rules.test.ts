@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { addDays } from "@/lib/day";
 
 import { applyAll } from "./changes";
-import { birthdays, bumpHabit, closeDay, dayStreak, due, falls, fromText, goalFacts, habitRun, habitsOnToday, habitState, inList, nextRepeat, partOf, stepOf, stopAt, stopsOf, thingsOn, todayList, toggleItem, toggleTodo } from "./rules";
+import { birthdays, bumpHabit, closeDay, dayStreak, daysText, due, falls, fromText, goalFacts, habitRun, habitsOnToday, habitState, inList, nextRepeat, partOf, patternText, stepOf, stopAt, stopsOf, thingsOn, todayList, toggleItem, toggleTodo } from "./rules";
 import { event, flow, goal, habit, logs, pin, planner, rare, TODAY, todo } from "./testing";
 
 const ids = (() => { let n = 0; return () => `new${++n}`; })();
@@ -53,6 +53,18 @@ describe("streaks", () => {
   it("reaches every target in nine taps at most, with round numbers", () => {
     expect([1, 10, 30, 60, 150, 2000, 10_000].map(stepOf)).toEqual([1, 5, 10, 20, 50, 500, 2000]);
     expect(Math.max(...range(1, 20_000).map((n) => Math.ceil(n / stepOf(n))))).toBe(9);
+  });
+});
+
+describe("the days in words", () => {
+  const week = [0, 1, 2, 3, 4, 5, 6];
+  it("names the day that is missing of six, whichever it is and in whatever order they were picked", () => {
+    expect(week.map((off) => daysText(week.filter((d) => d !== off).reverse()))).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((name) => `Every day but ${name}`));
+    expect(patternText(habit({ on: [0, 1, 2, 3, 4, 5] }))).toBe("Every day but Sunday");
+  });
+  it("says the rest as before", () => {
+    expect([week, [0, 1, 2, 3, 4], [6, 5], [0, 1, 2, 3, 5], [3, 0], [2], []].map(daysText)).toEqual(["Every day", "Weekdays", "Weekends", "Mon, Tue, Wed, Thu, Sat", "Mon, Thu", "Wed", ""]);
+    expect(patternText(habit({ pattern: "times", on: [0, 1, 2, 3, 4, 5] }))).toBe("3 times a week");
   });
 });
 

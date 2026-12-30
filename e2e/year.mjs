@@ -84,7 +84,7 @@ await p.locator(".y-day").getByRole("button", { name: "Close the day" }).click()
 await p.locator(".sheet").getByRole("button", { name: "Good" }).click();
 await p.locator(".sheet").getByRole("button", { name: "Close the day" }).click();
 is("closing it here grows its flower", (await mood()) === "Good" && (await title()) === long(today), `${await title()} / ${await mood()}`);
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("and undo opens it again", (await mood()) === "Today is still open.", await mood());
 
 // Another year

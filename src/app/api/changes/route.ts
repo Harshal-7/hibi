@@ -5,6 +5,7 @@ import { saveChanges } from "@/db/planner";
 import { currentSession, unauthorized } from "@/lib/auth/session";
 import { changeSchema } from "@/lib/planner/change-schema";
 import type { Change } from "@/lib/planner/types";
+import { planSoon } from "@/lib/remind/soon";
 
 const bodySchema = z.object({ changes: z.array(z.object({ cid: z.string().max(64), change: z.unknown() })).min(1).max(200) });
 /** Postgres says that a value is wrong (22) or breaks a rule of a table (23). Anything else may work the next time. */
@@ -34,5 +35,6 @@ export async function POST(request: Request) {
     }
   };
   await save(good);
+  planSoon(db, good.map((c) => c.change));
   return Response.json({ refused });
 }

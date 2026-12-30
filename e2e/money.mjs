@@ -10,7 +10,7 @@ const rows = (s = "") => p.locator(".panel .row").filter({ hasText: s }), toast 
 const amount = form.getByRole("textbox", { name: "Amount in rupees" }), note = form.getByRole("textbox", { name: "What it was" });
 const place = (name) => p.locator(".m-places").getByRole("button", { name, exact: true });
 // Not faster than a person: a tap in the same place right after it would count as the second half of a double tap.
-const send = async () => { await form.locator("[type=submit]").click(); await pause(); }, undo = async () => { await p.locator(".toast button").click(); await pause(); };
+const send = async () => { await form.locator("[type=submit]").click(); await pause(); }, undo = async () => { await p.locator(".toast .undo").click(); await pause(); };
 const months = async (name) => { await p.locator(".date:visible").first().getByRole("button", { name }).click(); await p.waitForTimeout(200); };
 
 // The river
@@ -92,6 +92,12 @@ await form.getByRole("button", { name: "Same every month" }).click();
 await form.getByRole("textbox", { name: "Every month" }).fill("1500");
 await send();
 is("a new place with its monthly amount", (await at("Gym")) === 1500 && (await left()) === before - 1500, `${await at("Gym")} ${await left()}`);
+const order = async () => (await p.locator(".m-label b:first-child").allInnerTexts()), stood = (await order()).indexOf("Food"), after = (await order())[stood + 1];
+await label("Food").click();
+await button("Change Food").click();
+await button("One place later").click();
+await send();
+is("a place can stand further down the river", (await order())[stood] === after && (await order())[stood + 1] === "Food", (await order()).join());
 await label("Rent").click();
 await button("Change Rent").click();
 await form.getByRole("textbox", { name: "Every month" }).fill("20,000");

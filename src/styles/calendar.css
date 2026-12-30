@@ -58,19 +58,21 @@
 .one .ha>div{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 .hs{overflow:hidden auto;border-top:1px solid var(--line);scrollbar-width:none;position:relative}
 .hs::-webkit-scrollbar{display:none}
-.hg{position:relative;background:repeating-linear-gradient(transparent 0 53px,var(--line) 53px 54px)}
+.hg{position:relative}
 .hl2{position:relative}.hl2 span{position:absolute;left:11px;padding-top:3px;font-size:15px;color:var(--muted);white-space:nowrap}
+.hl2 span+span::after{content:"";position:absolute;left:-11px;top:-1px;width:100cqi;border-top:1px solid var(--line)}
 .hc{position:relative;margin:0 1px;border-left:1px solid var(--line);cursor:pointer}
 .hc.t{background:color-mix(in srgb,var(--accent) 7%,transparent)}
 .app .ev{position:absolute;z-index:1;overflow:clip;display:flex;align-items:flex-start;border-radius:9px;padding:3px 0 3px 10px;margin-left:2px;text-align:left;font-size:15px;line-height:18px;color:#1a2030;background:linear-gradient(90deg,var(--c) 4px,color-mix(in srgb,var(--c) 20%,#fff) 0)}
 /* The name takes the lines there are, and a time that no longer fits is left out. Both stay in view while a long event scrolls by. */
-.ev>span{position:sticky;top:3px;flex:1;min-width:0;max-height:calc(var(--l)*18px);overflow:hidden;mask:linear-gradient(90deg,#000 calc(100% - 8px),transparent)}
-.ev b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l);overflow:hidden;hyphens:auto}
+.ev>span{position:sticky;top:3px;flex:1;min-width:0;max-height:calc(var(--l)*18px);overflow:hidden}
+.ev b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l);overflow:hidden;hyphens:auto;overflow-wrap:anywhere}
 .ev time{display:block;color:#4c5670;white-space:nowrap}
 .one .ev time{white-space:normal;text-wrap:balance}
 .app .short :is(b,time){display:block;flex:none;white-space:nowrap}
-.short>span{display:flex;flex-wrap:wrap;gap:0 10px}
-.app .slim{padding:3px 0 3px 7px;margin-left:1px}
+.short>span{display:flex;flex-wrap:wrap;gap:0 10px;mask:linear-gradient(90deg,#000 calc(100% - 8px),transparent)}
+/* In a week, one that lies on another. */
+.app .over{box-shadow:0 0 0 1.5px var(--bar)}
 .app .ev.dn{color:#4c5670;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,#fff) 4px,color-mix(in srgb,var(--c) 10%,#fff) 0)}.ev.dn b{font-weight:550}
 .app[data-time=night] .ev{color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 78%,#fff) 4px,color-mix(in srgb,var(--c) 38%,#1f2660) 0)}.app[data-time=night] .ev time{color:#dfe2ff}
 .app[data-time=night] .ev.dn{color:#c9cdf2;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,#1f2660) 4px,color-mix(in srgb,var(--c) 18%,#1f2660) 0)}
@@ -86,7 +88,7 @@
   .md:hover,.app .hh button:hover:not([aria-pressed=true]){background:var(--wash)}
   .app .chip:hover{box-shadow:inset 0 0 0 1.5px var(--c)}
   .app .ev:hover{box-shadow:0 0 0 1.5px var(--c)}
-  .hc:hover:not(:has(.ev:hover))::after{content:"+ " attr(data-at);position:absolute;top:var(--y);left:2px;right:2px;height:51px;padding:4px 9px;border-radius:9px;box-shadow:inset 0 0 0 2px var(--ring);font-size:15px;line-height:18px;font-weight:650;text-align:right;color:var(--muted);pointer-events:none}
+  .hc:hover:not(:has(.ev:hover))::after{content:"+ " attr(data-at);position:absolute;top:var(--y);left:2px;right:2px;height:var(--h);padding:4px 9px;border-radius:9px;box-shadow:inset 0 0 0 2px var(--ring);font-size:15px;line-height:18px;font-weight:650;text-align:right;color:var(--muted);pointer-events:none}
 }
 
 @container dev (min-width:760px){
@@ -151,3 +153,29 @@
   .fl{gap:4px}.app .fl button{padding:0 3px;gap:4px}.fl i{width:11px;height:11px}
 }
 @media (prefers-reduced-motion:no-preference){.wks{scroll-behavior:smooth}}
+
+/* Calendar: one button instead of a row of seven */
+.show{position:relative;z-index:6}
+.app .show-b{display:flex;align-items:center;gap:9px;height:46px;padding:0 13px 0 15px;border-radius:17px;background:var(--g2);border:1px solid var(--g-line);color:var(--g-ink);font-size:16px;font-weight:650}
+.show-b .i{width:18px;height:18px}
+.dotted{display:flex;gap:4px}
+.dotted i{width:10px;height:10px;border-radius:4px;background:var(--c)}
+.dotted .gc{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+.show-l{position:absolute;right:0;top:calc(100% + 8px);width:304px;padding:8px;border-radius:22px;background:var(--bar);color:var(--g-ink);box-shadow:0 22px 50px -18px rgba(16,12,48,.6),0 0 0 1px var(--g-hair)}
+.app .show-l button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 10px 0 12px;border-radius:14px;text-align:left;font-size:16.5px;font-weight:600}
+.show-l button>i:first-child{width:16px;height:16px;border-radius:5.5px;background:var(--c)}
+.show-l .gc>i:first-child{background:none;box-shadow:inset 0 0 0 2.4px var(--c)}
+.show-l u{color:var(--g-muted);text-underline-offset:3px}
+.show-l .sw{--ring:color-mix(in srgb,var(--g-ink) 34%,transparent)}
+@media (hover:hover){.app .show-l button:hover{background:color-mix(in srgb,var(--g-ink) 7%,transparent)}.app .show-b:hover{background:var(--bar)}}
+@container dev (min-width:760px){
+  /* The bar stays in front of the days, so the list can lie over them. */
+  .app[data-page=Calendar] .calbar{position:relative;z-index:5}
+}
+@container dev (max-width:759px){
+  .app .calbar{z-index:6}
+  .calbar .c2{grid-template-columns:minmax(0,1fr) auto!important}
+  .show .dotted{display:none}
+  .app .show-b{height:54px}
+  .show-l{width:min(304px,calc(100cqw - 24px))}
+}

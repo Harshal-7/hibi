@@ -3,12 +3,13 @@
 import { useRef, useState } from "react";
 
 import { addDays, addMonths, dayMonth, firstOfMonth, many, monthName, nearDay, nearText, tinyDay, type Day } from "@/lib/day";
+import { reordered } from "@/lib/planner/changes";
 import { byNowBefore, fixedFrom, fixedIn, monthOf, placeFor, readAmount, restoreFlow, rupees } from "@/lib/planner/money";
 import { capital } from "@/lib/planner/parse";
-import { TONES, type Flow, type Payment } from "@/lib/planner/types";
+import { TONES, type Change, type Flow, type Payment } from "@/lib/planner/types";
 
 import { newId, useApp } from "./app-context";
-import { lowerFirst } from "./bits";
+import { lowerFirst, Place, Priv } from "./bits";
 import { CardForm } from "./composer/card-form";
 import { Modes, named, Pill, Stepper } from "./composer/parts";
 import { PastMonth } from "./composer/past-month";
@@ -80,7 +81,7 @@ export function Spend({ flow, old, on, change, onClose }: { flow?: Flow; old?: P
   );
 }
 /** All amounts are private: they blur while private things are hidden. */
-export const Amount = ({ n, sign = "" }: { n: number; sign?: string }) => <b className="priv">{sign}{rupees(n)}</b>;
+export const Amount = ({ n, sign = "" }: { n: number; sign?: string }) => <Priv>{sign}{rupees(n)}</Priv>;
 
 /** A step that fits an amount: 100 for hundreds, 1,000 for tens of thousands. */
 const stepFor = (n: number) => 10 ** Math.max(1, Math.floor(Math.log10(Math.max(n, 100))) - (n < 10_000 ? 0 : 1));
@@ -88,11 +89,15 @@ const stepFor = (n: number) => 10 ** Math.max(1, Math.floor(Math.log10(Math.max(
 export function PlaceForm({ old, first = "out", onClose }: { old?: Flow; /** Which way a new one goes. */ first?: Flow["way"]; onClose: () => void }) {
   const app = useApp(), { p, today } = app, month = firstOfMonth(today), was = old ? fixedIn(old, month) : 0, free = TONES.find((t) => !p.flows.some((f) => f.tile === t)) ?? "teal";
   const [name, setName] = useState(old?.name ?? ""), [look, setLook] = useState<Pick<Flow, "tile" | "icon">>(old ?? { tile: free, icon: "wallet" }), [way, setWay] = useState<Flow["way"]>(old?.way ?? first), [fixed, setFixed] = useState(was > 0), [amount, setAmount] = useState(was || 1000), [error, setError] = useState("");
+  // On the river, what is the same every month comes before what varies. The order is among its like.
+  const like = old ? p.flows.filter((f) => f.way === old.way && fixedIn(f, month) > 0 === was > 0) : [], stood = like.findIndex((f) => f.id === old?.id), [at, setAt] = useState(stood), stays = old && way === old.way && fixed === was > 0;
   const each = fixed ? amount : 0, earlier = old && each !== was && fixedIn(old, addMonths(month, -1)) > 0;
   const save = () => {
     const title = name.trim();
     if (!title) return setError("Give it a name first.");
-    app.change([{ do: "flow", row: { id: old?.id ?? newId(), tile: look.tile, icon: look.icon, name: title, way, monthly: fixedFrom(old ?? { monthly: [] }, month, each), sort: old?.sort ?? Math.max(-1, ...p.flows.map((f) => f.sort)) + 1 } }]);
+    const row: Flow = { id: old?.id ?? newId(), tile: look.tile, icon: look.icon, name: title, way, monthly: fixedFrom(old ?? { monthly: [] }, month, each), sort: old?.sort ?? Math.max(-1, ...p.flows.map((f) => f.sort)) + 1 };
+    const moved = stays && at !== stood ? reordered(like.map((f) => (f.id === row.id ? row : f)), row.id, at) : [];
+    app.change([{ do: "flow", row }, ...moved.map((x): Change => ({ do: "flow", row: x }))]);
     app.toast(old ? "Saved" : `Added: ${title}`);
     onClose();
   };
@@ -107,6 +112,7 @@ export function PlaceForm({ old, first = "out", onClose }: { old?: Flow; /** Whi
       <Modes label="Which way" all={[["out", "Money goes there"], ["in", "Money comes in"]]} now={way} pick={setWay} />
       <Modes label="How often" all={[["no", "It varies"], ["yes", "Same every month"]]} now={fixed ? "yes" : "no"} pick={(x) => setFixed(x === "yes")} />
       {fixed && <Stepper priv label="Every month" value={rupees(amount)} read={(t) => { const n = readAmount(t); if (n) setAmount(n); }} step={(up) => setAmount(Math.max(10, up ? (Math.floor(amount / stepFor(amount)) + 1) * stepFor(amount) : (Math.ceil(amount / stepFor(amount - 1)) - 1) * stepFor(amount - 1)))} />}
+      {stays && like.length > 1 && <Place at={at} of={like.length} set={setAt} />}
       {old && earlier && <p className="m-then">From {monthName(today)} on. The months before keep <Amount n={fixedIn(old, addMonths(month, -1))} />.</p>}
     </Thing>
   );

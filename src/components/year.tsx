@@ -8,7 +8,7 @@ import { amountText, isPrivate, thingsOn } from "@/lib/planner/rules";
 import { MOODS, type Habit } from "@/lib/planner/types";
 import { daysIn, firstDay, flowerOf, habitFacts, habitSpots, lastFilled, moodSpot, yearFacts, years, yearSays, type HabitSpot, type Spot } from "@/lib/planner/year";
 
-import { useApp, type View, type Words } from "./app-context";
+import { spoken, useApp, type View, type Words } from "./app-context";
 import { Arrows, Nothing, Priv } from "./bits";
 import { Tile } from "./icon";
 import { Flower, head, type HeadName } from "./year-flowers";
@@ -51,7 +51,7 @@ export function YearPage({ hello }: { hello: React.ReactNode }) {
             {p.habits.length > 0 && (
               <div className="y-switch" role="group" aria-label="What the flowers show">
                 <button type="button" aria-pressed={!habit} onClick={show(null)}><Flower name={4} /><span>Moods</span></button>
-                {p.habits.map((h) => <button key={h.id} type="button" aria-pressed={h === habit} aria-label={h.name} title={hidden && secret(h) ? undefined : h.name} onClick={show(h.id)}><Tile x={h} size="xs" />{h === habit && <span className={secret(h) ? "priv" : ""}>{h.name}</span>}</button>)}
+                {p.habits.map((h) => <button key={h.id} type="button" aria-pressed={h === habit} aria-label={spoken({ hidden }, h.name, secret(h))} title={hidden && secret(h) ? undefined : h.name} onClick={show(h.id)}><Tile x={h} size="xs" />{h === habit && <Priv as="span" on={secret(h)}>{h.name}</Priv>}</button>)}
               </div>
             )}
           </header>
@@ -83,7 +83,7 @@ function DayCard({ at, pick, from, to, habit, state }: { at: Day; pick: (d: Day)
       </div>
       <div className="p-body">
         {habit && state && <p className="y-habit"><Tile x={habit} size="xs" /><span><Priv on={isPrivate(p, habit.goalId)}>{habit.name}</Priv>: {[STATE[state], state === "on" && amountText(habit)].filter(Boolean).join(", ")}</span></p>}
-        {typeof spot === "number" || spot === "bud" ? <div className="y-mood"><Flower name={spot} /><div><b>{spot === "bud" ? "Closed" : MOODS[spot]}</b>{line && <p className="priv">{line}</p>}</div></div>
+        {typeof spot === "number" || spot === "bud" ? <div className="y-mood"><Flower name={spot} /><div><b>{spot === "bud" ? "Closed" : MOODS[spot]}</b>{line && <Priv as="p">{line}</Priv>}</div></div>
           : at === today ? <Nothing text="Today is still open." more="Close it, and its flower grows here." step="Close the day" onClick={closeDay} />
           : <Nothing text="Not filled in yet." more={`How was ${dayName(at)}? Fill it in, and its flower grows here.`} step="Fill in this day" onClick={open} />}
         {done.length > 0 && <><h3>Done</h3><ul className="y-done">{done.map((x) => <li key={x.id}><Tile x={x} size="xs" /><Priv on={x.priv}>{x.title}</Priv></li>)}</ul></>}

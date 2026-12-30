@@ -10,6 +10,7 @@ import { houseBox, labelBox, planRiver, type Label, type Room } from "@/lib/plan
 import type { Flow } from "@/lib/planner/types";
 
 import { useApp } from "./app-context";
+import { Priv } from "./bits";
 import { Icon, Tile } from "./icon";
 import { armOf, backdrop, current, farms, freeOf, river, skin, things } from "./money-land";
 
@@ -23,6 +24,8 @@ function useRoom() {
     const el = ref.current!, title = el.closest(".scroll")!.querySelector(".hello");
     const measure = () => {
       const box = el.getBoundingClientRect(), style = getComputedStyle(el), words = title?.getBoundingClientRect(), over = words && words.left < box.right && words.right > box.left ? words.bottom - box.top : 0;
+      // A phone doesn't show it beside Bills and Budget.
+      if (!box.width) return;
       const next: Room = { w: Math.round(box.width), h: px(style.minHeight) || null, left: px(style.paddingLeft), right: Math.round(box.width) - px(style.paddingRight), sky: Math.round(Math.max(px(style.paddingTop), over > 0 && over < 420 ? over + px(style.getPropertyValue("--hills")) : 0)) };
       setRoom((was) => (was && (Object.keys(next) as (keyof Room)[]).every((k) => was[k] === next[k]) ? was : next));
     };
@@ -35,19 +38,19 @@ function useRoom() {
 const Live = ({ n, text }: { n: number; text: string }) => { const [first] = useState(n); return <span key={n} className={n === first ? "" : "up"}>{text}</span>; };
 /** The label of a branch. A tap adds to it. On the first visit it only shows what will be. */
 function PlaceName({ at, stream: { flow, amount }, tap, point }: { at: Label; stream: Share; tap?: () => void; point: (on: boolean) => void }) {
-  const says = <><Tile x={flow} size="sm" /><span><b>{flow.name}</b>{(tap || amount > 0) && <span className="priv"><Live n={amount} text={shortRupees(amount)} /></span>}</span></>;
+  const { hidden } = useApp(), says = <><Tile x={flow} size="sm" /><span><b>{flow.name}</b>{(tap || amount > 0) && <Priv as="span"><Live n={amount} text={shortRupees(amount)} /></Priv>}</span></>;
   return (
     <li className={at.tie} style={{ "--x": `${at.x}px`, "--y": `${at.y}px`, "--max": `${at.max}px` } as React.CSSProperties}>
-      {tap ? <button type="button" className="m-label" aria-label={`${flow.name}, ${rupees(amount)}. Add an amount`} onClick={tap} onPointerEnter={(e) => { if (e.pointerType === "mouse") point(true); }} onPointerLeave={() => point(false)} onFocus={(e) => point(e.target.matches(":focus-visible"))} onBlur={() => point(false)}>{says}</button> : <div className="m-label">{says}</div>}
+      {tap ? <button type="button" className="m-label" aria-label={`${flow.name}, ${hidden ? "amount hidden" : rupees(amount)}. Add an amount`} onClick={tap} onPointerEnter={(e) => { if (e.pointerType === "mouse") point(true); }} onPointerLeave={() => point(false)} onFocus={(e) => point(e.target.matches(":focus-visible"))} onBlur={() => point(false)}>{says}</button> : <div className="m-label">{says}</div>}
     </li>
   );
 }
 /** What reaches the sea. On a phone it also leads to the list below. Until something comes in, it asks for that. */
 export function Sum({ m, now, list, add }: { m: Month; now: boolean; list?: () => void; add?: () => void }) {
   const month = monthName(m.month), says = m.left < 0 ? "more went out than came in" : now ? `left in ${month}` : `was left in ${month}`;
-  if (!m.got && add) return <div className="m-sum"><p>{m.gone ? <><b className="priv">{rupees(m.gone)}</b> went out, nothing came in.</> : "Nothing has come in yet."}</p><button type="button" className="go new" onClick={add}><Icon name="plus" weight={2.6} />Add what came in</button></div>;
+  if (!m.got && add) return <div className="m-sum"><p>{m.gone ? <><Priv>{rupees(m.gone)}</Priv> went out, nothing came in.</> : "Nothing has come in yet."}</p><button type="button" className="go new" onClick={add}><Icon name="plus" weight={2.6} />Add what came in</button></div>;
   if (!m.got && !m.gone) return null;
-  return <div className="m-sum"><b className="priv"><Live n={m.left} text={rupees(m.left)} /></b><span>{says}{list && <button type="button" className="thin" aria-label={`Everything in ${month}`} onClick={list}><Icon name="chevron-down" weight={2.8} /></button>}</span></div>;
+  return <div className="m-sum"><Priv><Live n={m.left} text={rupees(m.left)} /></Priv><span>{says}{list && <button type="button" className="thin" aria-label={`Everything in ${month}`} onClick={list}><Icon name="chevron-down" weight={2.8} /></button>}</span></div>;
 }
 
 /** The month as a river: what comes in, a branch for every place it goes to, and what is left for the sea. */

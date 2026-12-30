@@ -1,11 +1,11 @@
 import { createDb } from "@/db/client";
-import { loadPlanner, saveChanges } from "@/db/planner";
+import { loadPlanner, noteCopy, saveChanges } from "@/db/planner";
 import { addDays, dayOf, weekday } from "@/lib/day";
 import { due } from "@/lib/planner/rules";
 import { event, goal, habit, todo } from "@/lib/planner/testing";
 import type { Change, Planner } from "@/lib/planner/types";
 
-import { LINES, more, year, YEAR } from "./fill-more.mjs";
+import { LINES, more, work, year, YEAR } from "./fill-more.mjs";
 
 const url = process.env.DATABASE_URL ?? "", demo = url.endsWith("/hibi_demo");
 if (!demo && !url.endsWith("/hibi_e2e")) throw new Error("This only fills the demo and the test database.");
@@ -42,5 +42,8 @@ for (let n = -30; n < 0; n++) {
   for (const h of habits) if (due(p, h, d(n)) && (n * 7 + h.sort * 5) % 11 && (h.id !== "walk" || n % 2)) changes.push({ do: "log", habitId: h.id, date: d(n), amount: h.target, done: true });
 }
 await saveChanges(db, [...changes, ...more(today), ...(demo ? year(today) : [])]);
+await work(db, today);
+// As if the weekly backup ran last Sunday.
+await noteCopy(db, d(-weekday(today) - 1));
 await db.$client.end();
 console.log(`The made-up ${demo ? "" : "test "}planner is ready.`);

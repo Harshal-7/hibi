@@ -6,6 +6,7 @@
 //   pnpm db:restore <file>   fill an empty planner from a backup file
 //   deploy            migrate, on every Vercel build
 import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 import { createDb } from "@/db/client";
 import { runMigrations } from "@/db/migrate";
@@ -35,7 +36,8 @@ async function main(command = "") {
     if (command === "restore") {
       const file = process.argv[3];
       if (!file) throw new Error("Which file? pnpm db:restore <backup file>");
-      return console.log(`Restored ${await restorePlanner(db, JSON.parse(readFileSync(file, "utf8")))} things from ${file}.`);
+      const beside = (id: string) => { const photo = join(dirname(file), "photos", id); return existsSync(photo) ? readFileSync(photo) : null; };
+      return console.log(`Restored ${await restorePlanner(db, JSON.parse(readFileSync(file, "utf8")), beside)} things from ${file}.`);
     }
     if (command !== "starter") {
       await runMigrations(db);

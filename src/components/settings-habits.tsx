@@ -6,7 +6,7 @@ import { isSecond, leaveRow, noRepeat } from "@/lib/dom";
 import { amountText, habitsOnToday, isPrivate, patternText } from "@/lib/planner/rules";
 import type { Habit } from "@/lib/planner/types";
 
-import { sayOf, useApp } from "./app-context";
+import { sayOf, spoken, useApp } from "./app-context";
 import { Nothing, Priv } from "./bits";
 import { restoreOf } from "./composer-draft";
 import { Icon, Tile } from "./icon";
@@ -35,13 +35,13 @@ export function HabitSettings() {
   const way = (from: number, to: number) => { const a = rows()[from], b = rows()[to]; return b.offsetTop - a.offsetTop + (to > from ? b.offsetHeight - a.offsetHeight : 0); };
   /** Puts a habit in another place, coming from `y` px away from where it was. */
   const move = (from: number, to: number, y = 0) => {
-    const { id, name } = habits[from];
+    const { id, name, goalId } = habits[from];
     setHeld(null);
     setPut({ id, y: y - way(from, to) });
     if (to === from) return;
     // Until someone chooses, the first three are on the card. A new order must not change which.
     change([{ do: "order", habits: ids.toSpliced(from, 1).toSpliced(to, 0, id) }, { do: "shown", habits: shown }]);
-    setSaid(`${name} is now ${to + 1} of ${ids.length}.`);
+    setSaid(`${spoken(app, name, isPrivate(p, goalId))} is now ${to + 1} of ${ids.length}.`);
   };
   const grab = (e: React.PointerEvent<HTMLElement>, from: number) => {
     if (e.button || held) return;
@@ -80,7 +80,7 @@ export function HabitSettings() {
   const shift = (i: number) => (!held ? 0 : i === held.from ? held.y : i > held.from && i <= held.to ? -held.size : i < held.from && i >= held.to ? held.size : 0);
 
   return (
-    <section className="glass habs">
+    <div className="habs">
       <div className="hd"><h2>Habits</h2>{habits.length > 0 && <span className="when" aria-hidden>On the Habits card</span>}</div>
       {habits.length ? <p>Each habit is on Today’s list on its days. The switch also puts it on the Habits card. Pick one to change it.</p> : <Nothing text="No habits yet. Start with something small." />}
       <ul ref={list} className={`order ${held ? "moving" : ""}`}>
@@ -88,10 +88,10 @@ export function HabitSettings() {
           const on = shown.includes(h.id), amount = amountText(h);
           return (
             <li key={h.id} className={held?.from === i ? "held" : put?.id === h.id ? "put" : ""} style={held ? { translate: `0 ${shift(i)}px` } : put?.id === h.id ? ({ "--y": `${put.y}px` } as React.CSSProperties) : undefined}>
-              <button type="button" className="grip" aria-label={`Move ${h.name}`} aria-describedby="how-to-move" onPointerDown={(e) => grab(e, i)} onKeyDown={(e) => nudge(e, i)}><Icon name="grip-vertical" /></button>
+              <button type="button" className="grip" aria-label={`Move ${spoken(app, h.name, isPrivate(p, h.goalId))}`} aria-describedby="how-to-move" onPointerDown={(e) => grab(e, i)} onKeyDown={(e) => nudge(e, i)}><Icon name="grip-vertical" /></button>
               <button type="button" className="pick" onClick={() => open({ kind: "habit", id: h.id })}><Tile x={h} size="sm" /><span className="txt"><i className="sr">Change </i><Priv on={isPrivate(p, h.goalId)}>{h.name}</Priv><span>{patternText(h)}{amount && `, ${amount}`}</span></span></button>
-              <button type="button" role="switch" aria-checked={on} aria-label={`${h.name} on the Habits card`} onClick={() => show(h, !on)}><i className="sw" /></button>
-              <button type="button" className="ed" aria-label={`Delete ${h.name}`} onKeyDown={noRepeat} onClick={(e) => { if (!isSecond(e)) remove(h, e.currentTarget); }}><Icon name="trash-2" /></button>
+              <button type="button" role="switch" aria-checked={on} aria-label={`${spoken(app, h.name, isPrivate(p, h.goalId))} on the Habits card`} onClick={() => show(h, !on)}><i className="sw" /></button>
+              <button type="button" className="ed" aria-label={`Delete ${spoken(app, h.name, isPrivate(p, h.goalId))}`} onKeyDown={noRepeat} onClick={(e) => { if (!isSecond(e)) remove(h, e.currentTarget); }}><Icon name="trash-2" /></button>
             </li>
           );
         })}
@@ -99,6 +99,6 @@ export function HabitSettings() {
       <button type="button" className="newh" onClick={() => open({ kind: "habit" })}><span className="tile sm"><Icon name="plus" weight={2.6} /></span><b>New habit</b></button>
       <p id="how-to-move" hidden>Drag it, or press the arrow keys up and down.</p>
       <p className="sr" role="status">{said}</p>
-    </section>
+    </div>
   );
 }

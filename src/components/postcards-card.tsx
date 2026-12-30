@@ -11,6 +11,7 @@ import { SCENES, type Route } from "@/scene/scenes";
 import { draw } from "@/scene/stage";
 
 import { useApp } from "./app-context";
+import { Priv } from "./bits";
 import { head } from "./year-flowers";
 
 /** The light on the picture goes by the mood: a rough day has the moon and lit windows. */
@@ -92,7 +93,7 @@ function Back({ card }: { card: Card }) {
         </svg>
         <address><span>{name || "Me"},</span><span>a month later,</span><span>{dayMonth(returns(card.day)[0])}</span></address>
       </div>
-      <p className="priv">{card.line}</p>
+      <Priv as="p">{card.line}</Priv>
     </div>
   );
 }

@@ -9,19 +9,21 @@ import { newId } from "./app-context";
 
 /** The longer side of a photo that is sent, and how many bytes it may have. */
 const SIDE = 1200, MOST = 300_000;
+/** The same for its small copy. */
+const SMALL_SIDE = 400, SMALL_MOST = 40_000;
 /** A photo added in this visit, or left over from the last one: where to see it, and whether the server has it. */
 type Fresh = { url: string; state: "sending" | "waiting" | "sent" };
 
 // ---------- Making it small ----------
 const drawn = (canvas: HTMLCanvasElement, type: string, quality: number) => new Promise<Blob | null>((done) => canvas.toBlob(done, type, quality));
 /** A photo small enough to send, turned the right way. Drawing it anew also leaves out where it was taken. */
-async function shrink(file: Blob): Promise<{ blob: Blob; w: number; h: number }> {
+async function shrink(file: Blob, side = SIDE, most = MOST): Promise<{ blob: Blob; w: number; h: number }> {
   const url = URL.createObjectURL(file), img = new Image(), canvas = document.createElement("canvas");
   try {
     img.src = url;
     await img.decode();
     if (!img.naturalWidth) throw new Error("A picture without a size");
-    for (let scale = Math.min(1, SIDE / Math.max(img.naturalWidth, img.naturalHeight)); scale > 0.01; scale *= 0.8) {
+    for (let scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight)); scale > 0.01; scale *= 0.8) {
       const w = (canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))), h = (canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))), pen = canvas.getContext("2d")!;
       pen.imageSmoothingQuality = "high";
       // Behind a cut-out there is paper, not black.
@@ -31,7 +33,7 @@ async function shrink(file: Blob): Promise<{ blob: Blob; w: number; h: number }>
       for (const quality of [0.84, 0.74, 0.6]) {
         // A browser that can't write webp answers with png.
         const webp = await drawn(canvas, "image/webp", quality), blob = webp?.type === "image/webp" ? webp : await drawn(canvas, "image/jpeg", quality);
-        if (blob && blob.size <= MOST) return { blob, w, h };
+        if (blob && blob.size <= most) return { blob, w, h };
       }
     }
     throw new Error("A picture that can't be drawn");
@@ -66,6 +68,9 @@ async function flush() {
   for (const [id, blob] of left) {
     show(id, "sending");
     const answer = await fetch(`/api/photos/${id}`, { method: "PUT", headers: { "content-type": blob.type }, body: blob }).then((r) => r.status, () => 0);
+    // The small copy is only a saving: without it the photo itself is shown.
+    const small = answer === 200 && (await shrink(blob, SMALL_SIDE, SMALL_MOST).catch(() => null))?.blob;
+    if (small) await fetch(`/api/photos/${id}?small`, { method: "PUT", headers: { "content-type": small.type }, body: small }).catch(() => undefined);
     show(id, answer === 200 ? "sent" : "waiting");
     // 400: it will never take this one.
     if (answer !== 200 && answer !== 400) continue;

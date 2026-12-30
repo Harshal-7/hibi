@@ -27,7 +27,7 @@ const Money = ({ label, value, set }: { label: string; value: string; set: (text
 );
 
 /** The first visit: what comes in, the rent, and which places to begin with. The river fills while you type. */
-export function FirstVisit({ hello, words }: { hello: React.ReactNode; words: (view: View) => Words }) {
+export function FirstVisit({ hello, tabs, words }: { hello: React.ReactNode; tabs: React.ReactNode; words: (view: View) => Words }) {
   const app = useApp(), { p, today, date } = app, [pay, setPay] = useState(""), [rent, setRent] = useState(""), [off, setOff] = useState<string[]>([]), from = today.slice(0, 7);
   const flows = useMemo(() => {
     const monthly = (text: string) => { const amount = readAmount(text); return amount ? [{ from, amount }] : []; };
@@ -42,8 +42,9 @@ export function FirstVisit({ hello, words }: { hello: React.ReactNode; words: (v
   };
   return (
     <>
-      <div className="top"><div className="hello">{month.got ? <><h1>{title}</h1><p className="sub">{sub}</p></> : hello}</div></div>
+      <div className="top"><div className="thin">{tabs}</div><div className="hello">{month.got ? <><h1>{title}</h1><p className="sub">{sub}</p></> : hello}</div></div>
       <section className="panel glass m-start">
+        <div className="wide">{tabs}</div>
         <form className="p-body" onSubmit={start}>
           <h2>What comes in every month?</h2>
           <Money label="What comes in every month" value={pay} set={setPay} />

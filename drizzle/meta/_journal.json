@@ -15,6 +15,20 @@
       "when": 1798600623512,
       "tag": "0001_seven_ideas",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798631352976,
+      "tag": "0002_photos_and_plants",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798635436965,
+      "tag": "0003_round_two",
+      "breakpoints": true
     }
   ]
 }

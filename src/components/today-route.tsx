@@ -9,10 +9,10 @@ import { stopAt, stopsOf, type Item } from "@/lib/planner/rules";
 import { SCENES } from "@/scene/scenes";
 
 import { useApp } from "./app-context";
-import { Priv, Tick } from "./bits";
+import { Priv } from "./bits";
 import { Icon, type IconName } from "./icon";
 import { Quick } from "./quick";
-import { Cards, DateNav, EmptyDay, Facts, Heads, Streak, useDay, useToggle, YearWord } from "./today-parts";
+import { Cards, DateNav, EmptyDay, End, Facts, Heads, Name, Streak, useDay, YearWord } from "./today-parts";
 
 /** Who travels in each picture. */
 const TRAVELLER: Record<Look["scene"], IconName> = { road: "car", fort: "footprints", train: "train-front" };
@@ -31,7 +31,7 @@ function LowerEdge() {
   return (
     <div className="pills facts glass">
       <div><Streak /><span>in a row</span></div>
-      {next && <div><b>{next.days ? many(next.days, "day") : "Today"}</b><span className={next.g.priv ? "priv" : ""}>{next.days ? "to " : ""}{next.g.name}</span></div>}
+      {next && <div><b>{next.days ? many(next.days, "day") : "Today"}</b><span>{next.days ? "to " : ""}<Priv as="i" on={next.g.priv}>{next.g.name}</Priv></span></div>}
       <div><YearWord /></div>
     </div>
   );
@@ -39,7 +39,7 @@ function LowerEdge() {
 
 /** The foot of the signboard: what came before, and what comes next. */
 function Foot({ before, after }: { before?: Item; after?: Item }) {
-  const name = (x: Item) => <i className={x.priv ? "priv" : ""}>{x.title}</i>;
+  const name = (x: Item) => <i className={x.priv && x.kind !== "follow" ? "priv" : ""}>{x.title}</i>;
   return (
     <footer aria-hidden>
       <span>{before && <><Icon name="chevron-left" />{name(before)}</>}</span>
@@ -49,19 +49,19 @@ function Foot({ before, after }: { before?: Item; after?: Item }) {
 }
 /** One stop. With `now` it is the signboard: the same thing, larger. */
 function Stop({ x, at, passed, now, before, after }: { x: Item; at: string; passed: boolean; now?: string; before?: Item; after?: Item }) {
-  const { p, just } = useApp(), toggle = useToggle();
+  const { p, just } = useApp();
   return (
     <li className={`stop ${passed ? "passed" : ""} ${x.done ? "done" : ""} ${now ? "cur" : ""}`}>
       <span className="at">{at}</span>
       <i className="node" aria-hidden>{now && <Icon name={TRAVELLER[p.profile.look.scene]} />}</i>
       <div className={now ? "sign" : ""}>
-        <div className={`${now ? "main-thing" : "row"} ${x.main ? "main" : ""} ${x.done ? "done" : ""} ${just === x.id ? "just" : ""}`} data-id={x.id} onClick={() => toggle(x)}>
+        <div className={`${now ? "main-thing" : "row"} ${x.main ? "main" : ""} ${x.done ? "done" : ""} ${just === x.id ? "just" : ""}`} data-id={x.id}>
           <div className="txt">
             {(now || x.main) && <small>{now ?? "Main thing"}</small>}
-            <Priv on={x.priv}>{x.title}</Priv>
+            <Name x={x} />
             <Facts x={x} />
           </div>
-          <Tick on={x.done} label={x.title} />
+          <End x={x} />
         </div>
         {(before || after) && <Foot before={before} after={after} />}
       </div>
@@ -71,7 +71,7 @@ function Stop({ x, at, passed, now, before, after }: { x: Item; at: string; pass
 
 /** Today as a route: a line through the day, with a stop for each thing. */
 export function TodayRoute({ hello }: { hello: React.ReactNode }) {
-  const { p, date, today, minute } = useApp(), { items, done, empty } = useDay(), stops = stopsOf(items), { scene } = p.profile.look;
+  const { p, date, today, minute } = useApp(), { items, done, total, empty } = useDay(), stops = stopsOf(items), { scene } = p.profile.look;
   const clock = inDay(minute);
   const now = date === today ? stopAt(stops, clock) : undefined, at = now ? stops.indexOf(now) : date > today ? 0 : stops.length;
   // Late in the day the stop for now is far down, so the page opens there.
@@ -82,16 +82,16 @@ export function TodayRoute({ hello }: { hello: React.ReactNode }) {
       <LowerEdge />
       <section className="panel glass">
         <h2 className="sr">{date === today ? "Today" : dayName(date)}</h2>
-        <div className="p-head"><DateNav />{!empty && <p className="count">{date > today ? `${items.length} planned` : `${done} of ${items.length} done`}</p>}</div>
+        <div className="p-head"><DateNav />{!empty && <p className="count">{date > today ? `${total} planned` : `${done} of ${total} done`}</p>}</div>
         <div className="p-body">
           <Heads />
           {empty && <EmptyDay />}
           <ol className="route">
             {stops.map((x, i) => <Stop key={x.id} x={x} at={x.at || (stops[i - 1]?.at === "" ? "" : "Any time")} passed={i < at} {...(x === now && { now: sayWhen(x, clock), before: stops[i - 1], after: stops.slice(i + 1).find((y) => !y.done) })} />)}
-            {done === items.length && done > 0 && date <= today && (
+            {done === total && done > 0 && date <= today && (
               <li className="stop cur end">
                 <i className="node" aria-hidden><Icon name={TRAVELLER[scene]} /></i>
-                <div className="sign"><div className="txt"><small>Day done</small><b>{SCENES[scene].meta.end.split(". ")[0]}</b><span className="priv">{p.days[date]?.line}</span></div></div>
+                <div className="sign"><div className="txt"><small>Day done</small><b>{SCENES[scene].meta.end.split(". ")[0]}</b>{p.days[date]?.line && <Priv as="span">{p.days[date].line}</Priv>}</div></div>
               </li>
             )}
           </ol>

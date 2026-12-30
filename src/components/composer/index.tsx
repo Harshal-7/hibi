@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { focusEnd } from "@/lib/dom";
 import { isPrivate } from "@/lib/planner/rules";
 
-import { newId, sayOf, useApp } from "../app-context";
+import { newId, sayOf, spoken, useApp } from "../app-context";
 import { changesOf, draftOf, findRow, LOOKS, partsOf, restoreOf, toneOf, type Draft, type FormKind, type Prefill } from "../composer-draft";
 import { Icon } from "../icon";
 import { NavIcon, type NavPage } from "../nav-icons";
@@ -92,7 +92,7 @@ export function Composer({ kind, id, pre, onClose }: { kind: FormKind; id?: stri
           <div className="c-parts">
             <div role="tablist" aria-label={`Parts of the ${word}`}>
               {trays.map(([t, label], i) => (
-                <button key={t} type="button" role="tab" aria-label={[label, line.find((x) => x.part === t)?.text ?? (t === "goal" && goal?.name)].filter(Boolean).join(", ")} aria-selected={t === tray} aria-controls={trayId} tabIndex={t === tray || (at < 0 && !i) ? 0 : -1} disabled={isOff(d, t) || (t === "day" && weekly)} onClick={(e) => { setTray(t); setTapped(e.detail > 0); }}>
+                <button key={t} type="button" role="tab" aria-label={[label, line.find((x) => x.part === t)?.text ?? (t === "goal" && goal && spoken(app, goal.name, goal.priv))].filter(Boolean).join(", ")} aria-selected={t === tray} aria-controls={trayId} tabIndex={t === tray || (at < 0 && !i) ? 0 : -1} disabled={isOff(d, t) || (t === "day" && weekly)} onClick={(e) => { setTray(t); setTapped(e.detail > 0); }}>
                   <i><Face tray={t} d={d} goal={goal} /></i><span>{label}</span>
                 </button>
               ))}

@@ -6,20 +6,20 @@ import { addDays, addMonths, dayNo, daysInMonth, firstOfMonth, longDay, many, mo
 import { amountOn, amountText, bumpHabit, did, due, habitRun, habitState, isPrivate, patternText, stepOf, toggleItem, thingsOn, weekCount } from "@/lib/planner/rules";
 import type { Habit } from "@/lib/planner/types";
 
-import { newId, useApp, type View, type Words } from "./app-context";
+import { newId, spoken, useApp, type View, type Words } from "./app-context";
 import { Arrows, Count, DayLetters, Dots, Nothing, Priv, Run, Tick } from "./bits";
 import { Icon, Tile } from "./icon";
 
 function HabitRow({ h, picked, pick }: { h: Habit; picked: boolean; pick: () => void }) {
-  const app = useApp(), { p, today } = app, amount = amountOn(p, h, today), done = did(p, h, today), step = stepOf(h.target);
+  const app = useApp(), { p, today } = app, amount = amountOn(p, h, today), done = did(p, h, today), step = stepOf(h.target), name = spoken(app, h.name, isPrivate(p, h.goalId));
   const toggle = () => { const x = thingsOn(p, today, today).find((i) => i.id === h.id); if (x) app.tick(h.id, toggleItem(p, x, today, today, newId)); };
   return (
     <li className={`${h.tile} ${picked ? "sel" : ""} ${app.just === h.id ? "just" : ""}`}>
       <div className="h1">
         <Tile x={h} />
         <div className="txt"><button type="button" className="nm2 whole" aria-pressed={picked} onClick={pick}><Priv on={isPrivate(p, h.goalId)}>{h.name}</Priv></button><span>{patternText(h)}{amountText(h) && <i className="wide">, {amountText(h)}</i>}</span></div>
-        {!due(p, h, today) ? <span className="when">{h.pattern === "times" ? "Done this week" : "Rest day"}</span> : h.type === "yes" ? <Tick on={done} label={h.name} onClick={toggle} /> : (
-          <Count names={[`Less ${h.name}`, `More ${h.name}`]} less={amount > 0 && (() => app.change([bumpHabit(p, h, today, -step)]))} more={() => app.change([bumpHabit(p, h, today, step)])} n={amount} unit={`/${h.target}`} met={done} />
+        {!due(p, h, today) ? <span className="when">{h.pattern === "times" ? "Done this week" : "Rest day"}</span> : h.type === "yes" ? <Tick on={done} label={name} onClick={toggle} /> : (
+          <Count names={[`Less ${name}`, `More ${name}`]} less={amount > 0 && (() => app.change([bumpHabit(p, h, today, -step)]))} more={() => app.change([bumpHabit(p, h, today, step)])} n={amount} unit={`/${h.target}`} met={done} />
         )}
       </div>
       <div className="h2"><Dots p={p} h={h} today={today} /><Run p={p} h={h} today={today} /></div>
@@ -28,13 +28,13 @@ function HabitRow({ h, picked, pick }: { h: Habit; picked: boolean; pick: () => 
 }
 
 function HabitMonth({ h }: { h: Habit }) {
-  const { p, today, open } = useApp(), [back, setBack] = useState(0), first = addMonths(firstOfMonth(today), -back), days = Array.from({ length: daysInMonth(first) }, (_, i) => addDays(first, i));
+  const app = useApp(), { p, today, open } = app, [back, setBack] = useState(0), first = addMonths(firstOfMonth(today), -back), days = Array.from({ length: daysInMonth(first) }, (_, i) => addDays(first, i));
   const used = weekOf(today).some((d) => habitState(p, h, d, today) === "free");
   return (
     <section className="glass">
       <div className="mhead">
         <h2><Priv on={isPrivate(p, h.goalId)}>{h.name}</Priv></h2>
-        <button type="button" className="ed" aria-label={`Change ${h.name}`} onClick={() => open({ kind: "habit", id: h.id })}><Icon name="pencil" /></button>
+        <button type="button" className="ed" aria-label={`Change ${spoken(app, h.name, isPrivate(p, h.goalId))}`} onClick={() => open({ kind: "habit", id: h.id })}><Icon name="pencil" /></button>
         <div className="arr">
           <Arrows names={["Month before", "Next month"]} back={first > firstOfMonth(p.profile.startedOn) && (() => setBack(back + 1))} on={back > 0 && (() => setBack(back - 1))}><b aria-live="polite">{monthText(first, today)}</b></Arrows>
         </div>

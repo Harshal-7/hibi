@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { applyChange } from "./changes";
 import { habit, logs, planner, TODAY } from "./testing";
 import type { Habit, Planner } from "./types";
 import { ahead, kmText, perKm, reachedOn, ROUND, STOPS, walked, walkHabit, walkNews, weekWalks } from "./walk";
@@ -27,6 +28,17 @@ test("the chosen habit moves you, or the first one with footsteps, or one that i
 test("one time goes 3 km, or as far as was set", () => {
   expect(walked(went([4, 6]))).toMatchObject({ km: 6, last: 1, next: 2, left: 3, walks: 1, rounds: 0 });
   expect(walked(went([4, 6], {}, { walk: { habitId: null, km: 2.5 } })).km).toBe(5);
+});
+test("a new distance leaves the walks before it as they were", () => {
+  const set = (p: Planner, km: number, from?: string) => applyChange(p, { do: "walk", habitId: "w", km, from }), p = went([4, 6, 20]);
+  const twice = set(set(p, 3.5, TODAY), 4, TODAY);
+  expect(twice.profile.walk).toEqual({ habitId: "w", km: 4, before: [{ to: TODAY, km: 3 }] });
+  expect(walked(twice).days).toEqual([["2027-01-04", 3], ["2027-01-06", 3], [TODAY, 4]]);
+  // Sent again, it is the same.
+  expect(set(set(twice, 3.5, TODAY), 4, TODAY)).toEqual(twice);
+  // Another one later, and choosing another habit in between.
+  const later = set(set(twice, 4), 5, "2027-01-25"), more = applyChange(later, { do: "log", habitId: "w", date: "2027-01-26", amount: 1, done: true });
+  expect(walked(more).days.map(([, km]) => km)).toEqual([3, 3, 4, 5]);
 });
 test("minutes go 5 km an hour, km and steps count as they are, even below the target", () => {
   expect(walked(amounts({ type: "mins", target: 60 }, [4, 30, false], [5, 60])).km).toBe(7.5);

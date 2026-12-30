@@ -1,5 +1,5 @@
 // Uses the Last time page and its line on Today the way a person would, on a laptop and a phone.
-import { day, end, hands, is, open, phone, signIn } from "./browser.mjs";
+import { day, end, hands, is, open, phone, QUIET, signIn } from "./browser.mjs";
 
 await signIn();
 const p = await open("/"), { text, saved, change, go, button, form, named, add, pause, fits } = hands(p);
@@ -9,7 +9,7 @@ const focused = () => p.evaluate(() => document.activeElement.innerText || docum
 const reload = async () => { await saved(); await p.reload(); await p.waitForSelector(".shelf"); };
 
 // The line on Today. Only two show at a time and this one comes last, so last night is filled in and the birthday goes.
-await change({ do: "night", date: day(), bed: -20, up: 420 }, { do: "remove", kind: "event", id: "bday" });
+await change({ do: "night", date: day(), bed: -20, up: 420 }, { do: "remove", kind: "event", id: "bday" }, ...QUIET);
 is("Today says once what its time went by for", (await p.locator(".heads.rare").isVisible()) && /Water the big plant, 8 days ago/.test(await text(".heads.rare")), await text(".heads.rare"));
 await p.locator(".heads.rare").click();
 is("one tap and it is done", (await p.locator(".heads.rare").count()) === 0 && (await toast()) === "Done today: Water the big plant", await toast());
@@ -23,7 +23,7 @@ is("it names what it is time for", (await text(".hello .sub")) === "It’s about
 is("done from Today shows here", (await says("Water the big plant")) === "Today", await says("Water the big plant"));
 await plant("Dentist").getByRole("checkbox").click();
 is("one tap on the drop: done today", (await says("Dentist")) === "Today" && (await thirsty()) === 2 && (await toast()) === "Done today: Dentist", `${await says("Dentist")} / ${await thirsty()} / ${await toast()}`);
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("undo takes it back", /^8 months ago/.test(await says("Dentist")) && (await thirsty()) === 3, await says("Dentist"));
 await pause();
 await plant("Haircut").getByRole("checkbox").focus();
@@ -78,11 +78,20 @@ await look("Call Aunt Leela");
 await button("Change").click();
 await form.getByRole("button", { name: "Delete" }).click();
 is("deleted", (await plant("Call Aunt Leela").count()) === 0 && (await toast()) === "Deleted: Call Aunt Leela", await toast());
-await p.locator(".toast button").click();
+await p.locator(".toast .undo").click();
 is("undo brings it back with its days", (await says("Call Aunt Leela")) === "9 days ago", await says("Call Aunt Leela"));
 is("no sideways scroll", await fits());
 await reload();
 is("and that stays too", (await says("Call Aunt Leela")) === "9 days ago" && (await plant("Wash the bike").count()) === 1, await says("Call Aunt Leela"));
+
+// Another place on the shelf
+const shelf = async () => (await p.locator(".shelf [data-id] .r-see b").allInnerTexts()), pots = () => p.locator(".shelf [data-id] .potted").evaluateAll((all) => all.map((e) => e.innerHTML.length)), [names, looks] = [await shelf(), await pots()];
+await look(names[0]);
+await button("Change").click();
+await button("One place later").click();
+await add();
+const [names2, looks2] = [await shelf(), await pots()];
+is("a thing can be moved, and takes its plant along", names2[0] === names[1] && names2[1] === names[0] && looks2[0] === looks[1] && looks2[1] === looks[0], `${names} > ${names2} / ${looks} > ${looks2}`);
 
 // An empty shelf
 while (await p.locator(".r-did").count()) { await p.locator(".r-see").first().click(); await button("Change").click(); await form.getByRole("button", { name: "Delete" }).click(); await pause(); }
