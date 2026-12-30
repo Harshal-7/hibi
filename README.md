@@ -51,13 +51,43 @@ Vercel builds every push to `main`. The project needs, for Production:
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Postgres | the Neon integration (free plan, Singapore) |
 | `PASSPHRASE_HASH` | the scrambled passphrase | `pnpm auth:hash --vercel` |
 | `SESSION_SECRET` | signs the sign-in cookie | `pnpm auth:secret --vercel` |
-| `CRON_SECRET` | lets only Vercel start the weekly backup | any long random text |
+| `CRON_SECRET` | lets only Vercel start the weekly backup and the nightly plan of reminders | any long random text |
 | `BLOB_READ_WRITE_TOKEN` | private storage for backups | a private Blob store |
 
 A backup is saved every Sunday, early morning in India, and the last 26 are kept. The More page says when the last one was
 made. In the Blob store they lie in `backups/`, and the photos of all of them once in `backups/photos/`. To bring one back
 into an empty planner: `pnpm db:restore <file>`. A weekly copy also needs its folder `photos` beside it; a file from
 "Download everything" has them inside. Preview builds have no database on purpose, so they can never touch real data.
+
+## Connect other things
+
+All of this is optional. Without it Hibi works as before, and Settings says what isn't set up yet.
+
+**Reminders.** The server sends them to each browser itself, and Upstash QStash (free) wakes it up at the right minute.
+
+1. Run `pnpm push:keys --vercel` once. It makes `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` and sends them to Vercel.
+2. Make a free account at https://console.upstash.com and open QStash. Its Quickstart shows `QSTASH_TOKEN`,
+   `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`. Add all three in Vercel, under Settings, Environment
+   Variables, for Production. An account in the American region also needs `QSTASH_URL=https://qstash-us-east-1.upstash.io`.
+3. Redeploy: in Vercel, open the newest deployment and pick Redeploy.
+4. On every device, open Settings, Reminders, and turn on "Reminders on this device". On an iPhone, put Hibi on the Home
+   Screen first and open it from there.
+
+**Google Calendar.** Read only.
+
+1. On a computer, open the settings of Google Calendar and pick your calendar on the left.
+2. Under "Integrate calendar", copy the "Secret address in iCal format". Treat it like a password.
+3. In Hibi, open Settings, Connected, Google Calendar, and paste it. It is stored encrypted and never shown again.
+
+**What sends to Hibi.** The job tracker, Michi and Claude each get a key of their own. Turn one on in Settings, Connected:
+it shows the key once, and what to do with it. On a Mac the key goes into the Keychain. Then:
+
+```bash
+node scripts/hibi-send.mjs tracker update.json
+```
+
+The top of [scripts/hibi-send.mjs](scripts/hibi-send.mjs) says what each one may send. With a key an app can
+send its own things; nothing in the planner can be read with it.
 
 ## Checks
 
