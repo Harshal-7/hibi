@@ -1,0 +1,76 @@
+/* What round 2 adds to the parts every page shares. */
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,auto);justify-content:stretch;gap:2px;padding:4px;border-radius:17px;background:var(--wash)}
+.app .tabs button{height:44px;padding:0 6px;border-radius:13px;font-size:16px;font-weight:650;color:var(--muted);white-space:nowrap;transition:background .15s}
+.app .tabs [aria-pressed=true]{background:var(--sel);color:var(--sel-ink)}
+@media (hover:hover){.app .tabs button:hover:not([aria-pressed=true]){color:var(--ink);background:var(--wash)}}
+.app .tabs button:active{scale:.97}
+.app .tabs :focus-visible{outline-offset:1px}
+.two-ends{display:flex;align-items:center;gap:10px}
+.row.still{cursor:default}
+.app .mini{display:inline-flex;align-items:center;gap:8px}
+.app .after{padding:6px 0 4px;color:var(--muted);font-size:16px;text-wrap:pretty}
+.app .quiet{margin-top:18px;color:var(--muted);font-size:16px;text-wrap:pretty}
+.app .other{margin-top:12px}
+.other .i{width:17px;height:17px}
+
+/* What comes from Google is only read here, so it is a frame and not a filled shape. */
+.tile.hollow{background:color-mix(in srgb,var(--c) 7%,var(--card));color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.app[data-time=night] .tile.hollow{color:#c9d5ff;box-shadow:inset 0 0 0 2px #c9d5ff;background:none}
+.app .chip.gc{background:none;box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--c) 75%,transparent)}
+.app .ev.gc{background:#fff;box-shadow:inset 0 0 0 1.8px var(--c)}
+.app[data-time=night] .ev.gc{background:#1f2660;box-shadow:inset 0 0 0 1.8px #a9bdff}
+.app .few .gc{background:none;box-shadow:inset 0 0 0 1.6px var(--c)}
+.row.invite{cursor:default}
+
+/* Interviews and bills over the list: the same line as a birthday */
+.app .soon{--g3:color-mix(in srgb,var(--c) 11%,#fff)}
+
+/* Money is as wide as the others on More now, so its number is only under its name. */
+.world .m-tile span{display:none}
+
+/* The first step of an empty page */
+.start{padding:16px 0 4px}
+.start>.tile{margin-bottom:12px}
+.start>b{display:block;font:var(--dw) 21px/1.25 var(--display);letter-spacing:var(--ds);text-wrap:balance}
+.app .start p{margin-top:6px;color:var(--muted);font-size:16.5px;line-height:1.45;text-wrap:pretty}
+.app .start .new{margin-top:14px;padding:0 18px}
+
+/* A reminder, as the device shows it */
+.app .bell{position:absolute;z-index:30;right:20px;top:20px;width:min(380px,calc(100% - 24px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px;padding:14px 16px;border-radius:22px;text-align:left;background:rgba(250,250,252,.96);color:#1a2030;box-shadow:0 20px 50px -16px rgba(10,8,40,.55),0 0 0 1px rgba(20,24,60,.08);animation:bell .32s cubic-bezier(.2,.9,.3,1)}
+.bell .mark{width:38px;height:38px}
+.bell b,.bell span{display:block;line-height:1.35}.bell span{font-size:16px}
+.bell time{font-size:15px;color:#586075}
+@keyframes bell{from{transform:translateY(-24px);opacity:0}}
+
+/* Calendar: one button instead of a row of seven */
+.show{position:relative;z-index:6}
+.app .show-b{display:flex;align-items:center;gap:9px;height:46px;padding:0 13px 0 15px;border-radius:17px;background:var(--g2);border:1px solid var(--g-line);color:var(--g-ink);font-size:16px;font-weight:650}
+.show-b .i{width:18px;height:18px}
+.dotted{display:flex;gap:4px}
+.dotted i{width:10px;height:10px;border-radius:4px;background:var(--c)}
+.dotted .gc{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+.show-l{position:absolute;right:0;top:calc(100% + 8px);width:304px;padding:8px;border-radius:22px;background:var(--bar);color:var(--g-ink);box-shadow:0 22px 50px -18px rgba(16,12,48,.6),0 0 0 1px var(--g-hair)}
+.app .show-l button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 10px 0 12px;border-radius:14px;text-align:left;font-size:16.5px;font-weight:600}
+.show-l button>i:first-child{width:16px;height:16px;border-radius:5.5px;background:var(--c)}
+.show-l .gc>i:first-child{background:none;box-shadow:inset 0 0 0 2.4px var(--c)}
+.show-l u{color:var(--g-muted);text-underline-offset:3px}
+.show-l .sw{--ring:color-mix(in srgb,var(--g-ink) 34%,transparent)}
+@media (hover:hover){.app .show-l button:hover{background:color-mix(in srgb,var(--g-ink) 7%,transparent)}.app .show-b:hover{background:var(--bar)}}
+
+@container dev (min-width:760px){
+  /* The calendar keeps its bar in front of the days, so the list can lie over them. */
+  .app[data-page=Calendar] .calbar{position:relative;z-index:5}
+}
+@container dev (max-width:759px){
+  [data-page=Today] .two-ends{gap:8px}
+  .app[data-page=Today] .two-ends .mini{padding:0 10px}
+  .app .calbar{z-index:6}
+  .calbar .c2{grid-template-columns:minmax(0,1fr) auto!important}
+  .show .dotted{display:none}
+  .app .show-b{height:54px}
+  .show-l{width:min(304px,calc(100cqw - 24px))}
+  .app .tabs button{height:46px}
+  .top .tabs,.s-tabs .tabs{--wash:var(--g2);--muted:var(--g-muted);--ink:var(--g-ink);position:relative;z-index:2;pointer-events:auto;box-shadow:0 8px 24px -14px rgba(16,12,48,.5)}
+  .top>.tabs,.top>.thin>.tabs{margin:0 -8px 12px}
+  .app .bell{right:12px;top:12px}
+}
