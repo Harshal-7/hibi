@@ -1,0 +1,54 @@
+/* A card over the page: close the day, the word of the year. It turns dark at night (frame.css). The buttons stay, everything above them scrolls. */
+/* The veil’s inside is what a phone’s keyboard leaves free, so 100cqh in a sheet is the height you can see. */
+.veil{position:absolute;inset:0;z-index:20;container-type:size;padding:var(--kt) 0 var(--kb);display:grid;place-items:center;place-items:safe center;overflow:auto;overscroll-behavior:contain;background:rgba(18,16,46,0);transition:background .25s}
+.veil.on{background:rgba(18,16,46,.46)}
+.sheet{width:min(520px,calc(100% - 32px));max-height:min(780px,calc(100cqh - 40px));display:flex;flex-direction:column;overflow:hidden;background:var(--card);color:var(--ink);border-radius:30px;transform:translateY(30px);opacity:0;transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .2s;box-shadow:0 40px 90px -30px rgba(10,8,40,.7)}
+.on>.sheet{transform:none;opacity:1}
+.app .sheet:focus-visible{outline:none}
+.s-body{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;padding:26px 30px 20px}
+.sheet header{margin-bottom:18px}
+.sheet h2{font-size:31px}
+.sheet p{margin-top:7px;color:var(--muted);text-wrap:balance}
+.app .sheet input{width:100%;height:52px;scroll-margin:38px 0 14px;border-radius:16px;border:2px solid #dfe2ea;padding:0 16px;background:var(--card);color:var(--ink)}
+.app[data-time=night] .sheet input{border-color:var(--ring);background:var(--wash)}
+.sheet input::placeholder{color:var(--muted);opacity:1}
+.sheet fieldset{border:0;margin:0 -8px 20px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.sheet :is(legend,label){display:block;margin-bottom:8px;padding:0;font-weight:650}
+.sheet legend{margin:0 0 2px 8px}
+.sheet input{scroll-margin:38px 0 14px}
+.app .sheet fieldset button{position:relative;display:grid;justify-items:center;gap:6px;padding:11px 0 10px;border-radius:18px;font-size:15.5px;font-weight:600;color:var(--muted);transition:background .15s}
+@media (hover:hover){.app .sheet fieldset button:hover{background:var(--wash)}}
+.sheet fieldset button:focus-visible{outline-offset:0}
+.sheet fieldset svg{width:44px;height:44px;fill:#ffe08a;stroke:#5b3b00;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+.sheet fieldset circle{stroke:none}
+/* The flower that this day grows in the year. */
+.app .sheet fieldset .y-fl{position:absolute;left:calc(50% + 7px);top:3px;width:26px;height:26px;stroke:none;animation:pop .28s cubic-bezier(.3,1.5,.5,1)}
+.sheet fieldset .m{fill:none}
+.app .sheet fieldset button[aria-pressed=true]{background:var(--soft);color:var(--accent-2);font-weight:700}
+.sheet fieldset [aria-pressed=true] svg{transform:scale(1.14)}
+.app .s-act .go:disabled{opacity:.45}
+.sheet fieldset:has([aria-pressed=true]) [aria-pressed=false] svg{opacity:.5}
+.sheet h3{margin-top:24px}
+.app .sheet ul{margin:4px 0 0}
+.sheet li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;padding:6px 0}
+.sheet li+li{border-top:1px solid var(--line)}
+.sheet li b{font-weight:600;overflow-wrap:anywhere}
+.app .sheet li button{height:44px;min-width:76px;padding:0 16px;border-radius:14px;font-weight:650;font-size:16px;background:var(--soft);color:var(--accent-2)}
+.app .sheet li button:active{background:color-mix(in srgb,var(--accent-2) 26%,transparent)}
+@media (hover:hover){.app .sheet li button:hover:not(:active){background:color-mix(in srgb,var(--accent-2) 18%,transparent)}}
+.sheet .gone .tile{filter:saturate(.35) opacity(.5)}
+.sheet .gone b{color:var(--muted);text-decoration:line-through}
+.app .sheet .rest{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+.sheet .rest li{display:flex;gap:8px;padding:0;border:0;color:var(--muted)}
+.s-act{display:flex;gap:12px;padding:14px 30px 24px;border-top:1px solid var(--line)}
+.app .s-act button{height:54px;border-radius:17px;font-weight:700;font-size:17.5px;padding:0 22px}
+.app .s-act .ghost{background:var(--wash)}
+.app .s-act .ghost:active{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+@media (hover:hover){.app .s-act .ghost:hover:not(:active){background:color-mix(in srgb,var(--ink) 11%,transparent)}}
+.s-act .go{flex:1}
+@container dev (max-width:759px){
+  .veil{place-items:end center;place-items:safe end center}
+  .sheet{width:100%;max-height:calc(100cqh - 54px);border-radius:30px 30px 0 0}
+  .s-body{padding:24px 20px 18px}
+  .s-act{padding:12px 20px calc(10px + var(--sab))}
+}

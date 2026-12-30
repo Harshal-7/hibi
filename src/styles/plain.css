@@ -1,0 +1,5 @@
+/* Picture on top and Day as a route: a plain page that scrolls, with the picture as a part of it. */
+:is([data-layout=top],[data-layout=route]){--page:#fff}
+.app[data-time=night]:is([data-layout=top],[data-layout=route]){--page:#11163c;background:var(--page)}
+.app[data-time=night]:is([data-layout=top],[data-layout=route]) .scroll{--ink:#f4f3ff;--muted:#bfc4ec;--line:rgba(206,214,255,.16);--wash:rgba(206,214,255,.09);--card:#1c2253;--ring:rgba(206,214,255,.42);color:var(--ink)}
+:is([data-layout=top],[data-layout=route]) .scroll .glass{background:var(--card);border-color:var(--line);backdrop-filter:none}

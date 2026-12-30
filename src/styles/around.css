@@ -1,0 +1,37 @@
+/* Picture all around: cards of glass over the drawing. What only one page needs is in that page’s own file. */
+[data-layout=around] .pic{inset:0}
+[data-layout=around] .scroll{overflow:hidden}
+[data-layout=around] .top{position:absolute;left:560px;right:20px;top:40px;color:var(--sky-ink)}
+[data-layout=around] .pills{position:absolute;right:20px;top:30px}
+:where([data-layout=around]){
+  .panel.glass{background:linear-gradient(var(--g) 45%,var(--g2))}
+  .panel{position:absolute;left:134px;top:20px;bottom:20px;width:400px;border-radius:30px;display:flex;flex-direction:column;overflow:hidden}
+  .wid{position:absolute;left:560px;right:20px;bottom:20px;display:grid;gap:16px}
+  .wid .glass{border-radius:28px;padding:16px 22px 12px;background:var(--g2)}
+}
+.p-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 12px}
+.p-head h2{font-size:27px}
+.p-body{flex:1;overflow:hidden auto;padding:0 22px 14px;scrollbar-width:none}
+.p-body::-webkit-scrollbar{display:none}
+[data-layout=around] .row{padding:9px 0;gap:13px}
+[data-layout=around] .part+.part{margin-top:17px}
+@container dev (max-width:1390px) and (min-width:760px){
+  :where([data-layout=around]){
+    .wid .glass{padding:16px 20px 12px}
+  }
+}
+@container dev (max-width:759px){
+  [data-layout=around] .scroll{overflow:hidden auto}
+  [data-layout=around] .pills{top:var(--sat);right:16px}
+  [data-layout=around] .top{position:relative;left:0;top:0;padding:calc(var(--sat) + 2px) 20px 0;height:calc(350px + var(--sat))}
+  [data-layout=around] .hello{margin-top:4px}
+  [data-layout=around] .panel{position:relative;left:0;top:0;bottom:auto;width:auto;margin:0 12px;padding-bottom:8px;background:linear-gradient(var(--g),var(--g2) 180px)}
+  [data-layout=around] .p-body{overflow:visible}
+  [data-layout=around] .wid{position:static;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 12px var(--foot)}
+  .app[data-layout=around] .wid .glass{padding:18px 20px 14px}
+  :where([data-layout=around]){
+    &.app:not([data-page=Today],[data-page=Lock],[data-page=Calendar]) .top{height:calc(278px + var(--sat))}
+    &.app:not([data-page=Today],[data-page=Lock]) .hello{margin-top:6px}
+    &.app:not([data-page=Today]) .panel .p-body{padding:4px 20px 6px}
+  }
+}

@@ -1,40 +1,26 @@
-import { z } from "zod";
+import type { Change, Planner, Profile } from "./types";
 
-import { isDay } from "@/lib/day";
-
-import { MARKS, TONES, type Change, type Planner } from "./types";
-
-// ---------- What the server accepts ----------
-const day = z.string().refine(isDay, "Not a day");
-const id = z.string().min(1).max(64);
-const minute = z.number().int().min(0).max(1439);
-const weekdays = z.array(z.number().int().min(0).max(6)).max(7);
-const look = { id, tile: z.enum(TONES), icon: z.enum(MARKS) };
-const text = z.string().trim().min(1).max(200);
-
-const rows = {
-  todo: z.object({ ...look, title: text, date: day.nullable(), list: z.enum(["inbox", "someday"]), min: minute.nullable(), repeat: z.enum(["", "day", "week", "month"]), anchor: day.nullable(), main: z.boolean(), movedFrom: day.nullable(), goalId: id.nullable(), doneOn: day.nullable(), nextId: id.nullable() }),
-  event: z.object({ ...look, title: text, date: day, min: minute.nullable(), len: z.number().int().min(5).max(1440), repeat: z.enum(["", "week", "year"]), days: weekdays, birthday: z.boolean(), goalId: id.nullable() }),
-  habit: z.object({ ...look, name: text, pattern: z.enum(["days", "times"]), on: weekdays, times: z.number().int().min(1).max(7), type: z.enum(["yes", "count", "mins"]), target: z.number().int().min(1).max(1e6), unit: z.string().max(24), min: minute.nullable(), goalId: id.nullable(), startOn: day, sort: z.number().int() }),
-  goal: z.object({ ...look, name: text, by: day.nullable(), note: z.string().max(60), steps: z.array(z.object({ t: text, k: z.boolean() })).max(50), priv: z.boolean(), sort: z.number().int() }),
-};
-
-export const changeSchema: z.ZodType<Change> = z.discriminatedUnion("do", [
-  z.object({ do: z.literal("todo"), row: rows.todo }),
-  z.object({ do: z.literal("event"), row: rows.event }),
-  z.object({ do: z.literal("habit"), row: rows.habit }),
-  z.object({ do: z.literal("goal"), row: rows.goal }),
-  z.object({ do: z.literal("remove"), kind: z.enum(["todo", "event", "habit", "goal"]), id }),
-  z.object({ do: z.literal("log"), habitId: id, date: day, amount: z.number().int().min(0).max(1e6), done: z.boolean() }),
-  z.object({ do: z.literal("seen"), eventId: id, date: day, on: z.boolean() }),
-  z.object({ do: z.literal("day"), date: day, closed: z.boolean(), mood: z.number().int().min(0).max(4).nullable(), line: z.string().max(500) }),
-  z.object({ do: z.literal("profile"), name: z.string().trim().max(40).optional(), word: z.object({ year: z.string().regex(/^\d{4}$/), word: z.string().trim().max(24) }).optional(), lastDownload: day.optional() }),
-]);
-
-// ---------- What a change does ----------
 const upsert = <T extends { id: string }>(xs: T[], row: T): T[] => (xs.some((x) => x.id === row.id) ? xs.map((x) => (x.id === row.id ? row : x)) : [...xs, row]);
 const without = <T>(record: Record<string, T>, drop: (key: string) => boolean): Record<string, T> => Object.fromEntries(Object.entries(record).filter(([k]) => !drop(k)));
 
+type ProfileChange = Extract<Change, { do: "profile" | "look" | "shown" | "walk" }>;
+/** The profile after a change to it. The server saves exactly this, so it can't drift from what the browser shows. */
+export function nextProfile(me: Profile, c: ProfileChange): Profile {
+  switch (c.do) {
+    case "profile":
+      return { ...me, name: c.name ?? me.name, words: c.word ? { ...me.words, [c.word.year]: c.word.word } : me.words, lastDownload: c.lastDownload ?? me.lastDownload };
+    case "look": {
+      const { do: _, ...picked } = c;
+      return { ...me, look: { ...me.look, ...picked } };
+    }
+    case "shown":
+      return { ...me, shown: c.habits };
+    case "walk":
+      return { ...me, walk: { habitId: c.habitId, km: c.km } };
+  }
+}
+
+const inOrder = (a: { sort: number }, b: { sort: number }) => a.sort - b.sort;
 /** The planner after one change. Never edits the one it is given. Applying a change twice is the same as once. */
 export function applyChange(p: Planner, c: Change): Planner {
   switch (c.do) {
@@ -43,16 +29,20 @@ export function applyChange(p: Planner, c: Change): Planner {
     case "event":
       return { ...p, events: upsert(p.events, c.row) };
     case "habit":
-      return { ...p, habits: upsert(p.habits, c.row) };
+      return { ...p, habits: upsert(p.habits, c.row).sort(inOrder) };
     case "goal":
-      return { ...p, goals: upsert(p.goals, c.row) };
+      return { ...p, goals: upsert(p.goals, c.row).sort(inOrder) };
     case "remove": {
       const keep = <T extends { id: string }>(xs: T[]) => xs.filter((x) => x.id !== c.id);
       if (c.kind === "todo") return { ...p, todos: keep(p.todos) };
       if (c.kind === "event") return { ...p, events: keep(p.events), seen: without(p.seen, (k) => k.startsWith(`${c.id}@`)) };
       if (c.kind === "habit") return { ...p, habits: keep(p.habits), logs: without(p.logs, (k) => k === c.id) };
+      if (c.kind === "rare") return { ...p, rares: keep(p.rares), did: without(p.did, (k) => k === c.id) };
+      if (c.kind === "flow") return { ...p, flows: keep(p.flows), payments: p.payments.filter((x) => x.flowId !== c.id) };
+      if (c.kind === "payment") return { ...p, payments: keep(p.payments) };
+      if (c.kind === "pin") return { ...p, pins: keep(p.pins) };
       const free = <T extends { goalId: string | null }>(xs: T[]) => xs.map((x) => (x.goalId === c.id ? { ...x, goalId: null } : x));
-      return { ...p, goals: keep(p.goals), todos: free(p.todos), events: free(p.events), habits: free(p.habits) };
+      return { ...p, goals: keep(p.goals), todos: free(p.todos), events: free(p.events), habits: free(p.habits), pins: free(p.pins) };
     }
     case "log": {
       const { [c.date]: _, ...rest } = p.logs[c.habitId] ?? {};
@@ -65,10 +55,28 @@ export function applyChange(p: Planner, c: Change): Planner {
     case "day":
       return { ...p, days: { ...p.days, [c.date]: { closed: c.closed, mood: c.mood, line: c.line } } };
     case "profile":
-      return {
-        ...p,
-        profile: { ...p.profile, name: c.name ?? p.profile.name, words: c.word ? { ...p.profile.words, [c.word.year]: c.word.word } : p.profile.words, lastDownload: c.lastDownload ?? p.profile.lastDownload },
-      };
+    case "look":
+    case "shown":
+    case "walk":
+      return { ...p, profile: nextProfile(p.profile, c) };
+    case "night": {
+      const { [c.date]: _, ...rest } = p.nights;
+      return { ...p, nights: c.bed == null && c.up == null ? rest : { ...rest, [c.date]: { bed: c.bed, up: c.up } } };
+    }
+    case "rare":
+      return { ...p, rares: upsert(p.rares, c.row).sort(inOrder) };
+    case "did": {
+      const { [c.rareId]: days = [], ...rest } = p.did, next = [...days.filter((d) => d !== c.date), ...(c.on ? [c.date] : [])].sort().reverse();
+      return { ...p, did: next.length ? { ...rest, [c.rareId]: next } : rest };
+    }
+    case "flow":
+      return { ...p, flows: upsert(p.flows, c.row).sort(inOrder) };
+    case "payment":
+      return { ...p, payments: upsert(p.payments, c.row) };
+    case "pin":
+      return { ...p, pins: upsert(p.pins, c.row).sort(inOrder) };
+    case "order":
+      return { ...p, habits: p.habits.map((h) => (c.habits.includes(h.id) ? { ...h, sort: c.habits.indexOf(h.id) } : h)).sort(inOrder) };
   }
 }
 export const applyAll = (p: Planner, changes: Change[]) => changes.reduce(applyChange, p);

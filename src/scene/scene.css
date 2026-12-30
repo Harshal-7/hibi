@@ -1,8 +1,8 @@
 /* Shared by every scene: sky, sun, clouds, lamps. */
-.sc .sun{transform:translate(var(--sunx),var(--suny));transition:transform 1.4s cubic-bezier(.3,.7,.2,1)}
+.sc .sun{transform:translate(var(--sunx),var(--suny));transition:transform 1.4s cubic-bezier(.3,.7,.2,1),opacity .7s}
 .sc .stars{opacity:var(--starsO);transition:opacity 1.2s}
 .sc .craters{opacity:calc(var(--starsO)*.32);transition:opacity 1.2s}
-.sc .tw{animation:sc-tw 4s ease-in-out infinite}
+.pic[data-time=night] .tw{animation:sc-tw 4s ease-in-out infinite}
 .sc .cloud{animation:sc-drift 70s ease-in-out infinite alternate}
 .sc .c2{animation-duration:90s;animation-direction:alternate-reverse}
 .sc .c3{animation-duration:110s}

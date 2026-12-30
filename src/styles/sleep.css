@@ -1,0 +1,176 @@
+/* Sleep: a moon for every night. */
+/* Around a moon it is always night, so it keeps its colours in every light. */
+.app{--moon:#fbf4dd;--moon-high:#fffdf1;--moon-sea:#e9debe;--moon-deep:#dfd2ac;--moon-dark:#474e94;--night-sky:linear-gradient(#121a40,#2a3575 58%,#5d569b)}
+.moon{display:block;width:100%;height:100%;overflow:visible;rotate:-18deg}
+.m-lit{fill:var(--moon)}.m-high{stop-color:var(--moon-high)}.m-low{stop-color:var(--moon)}
+.m-sea{fill:var(--moon-sea)}.m-deep{fill:var(--moon-deep);opacity:.7}
+.m-spot{fill:var(--moon-high)}.m-spot path{stroke:var(--moon-high);stroke-width:.8;stroke-linecap:round;opacity:.7}
+.m-shade{fill:var(--moon-dark);opacity:.95}.m-soft{fill:var(--moon-dark);opacity:.26}
+.moon[data-dark=true] .m-lit{fill:color-mix(in srgb,var(--ink) 10%,transparent)}
+
+/* Last night hangs in the sky of the picture, whose own moon and clouds make room for it. */
+[data-page=Sleep] .sc :is(.sun,.cloud){display:none}
+.tonight{position:relative;display:grid;justify-items:center;gap:20px;width:max-content;max-width:100%}
+.orb{--halo:calc(var(--m)/10*(.5 + var(--lit)/2));--moon-dark:#3b4180;position:relative;display:block;width:var(--m);height:var(--m);border-radius:50%;box-shadow:0 0 var(--halo) rgba(242,238,255,.5),0 0 calc(var(--halo)*3.2) calc(var(--halo)*.5) rgba(190,194,246,.4),0 0 calc(var(--halo)*7) calc(var(--halo)*1.4) rgba(169,174,230,.24)}
+.tonight .orb{cursor:pointer;transition:scale .15s,box-shadow .26s}.tonight .orb:active{scale:.985}
+@media (hover:hover){.app .tonight:has(.orb:hover) .streak{background:color-mix(in srgb,var(--g-ink) 9%,var(--g2))}}
+.orb[data-dark=true]{box-shadow:0 0 0 1.5px rgba(206,214,255,.34),0 0 calc(var(--halo)*3) rgba(190,194,246,.16),0 0 calc(var(--halo)*7) rgba(169,174,230,.1)}
+.orb[data-dark=true] .m-shade{opacity:.86}
+.tonight .streak{position:relative;font-weight:600;font-variant-numeric:tabular-nums;padding:0 14px 0 18px}
+.app .tonight .streak .i{width:17px;height:17px;color:var(--g-muted)}
+.ask{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 20px;border-radius:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.ask p{margin-right:10px;text-wrap:balance}
+.app .ask button{height:44px;padding:0 17px;border-radius:14px;font-size:16.5px;font-weight:650}
+
+/* The last seven nights */
+[data-page=Sleep] .p-body section+section{margin-top:26px}
+[data-page=Sleep] .p-body section>p{margin-top:4px;color:var(--muted);text-wrap:pretty}
+[data-page=Sleep] .p-body section>p b{color:var(--ink)}
+.beams{--end:48px;--all:calc(100% - var(--end));--d:30px;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:clamp(220px,27cqh,300px);margin:20px -8px 0 0;padding-left:46px}
+.hour{position:absolute;left:0;right:8px;top:calc(var(--y)*var(--all));translate:0 -50%;display:grid;grid-template-columns:46px 1fr;align-items:center;font-size:15px;line-height:1;color:var(--muted);white-space:nowrap}
+.hour::after{content:"";border-top:1px solid var(--line)}
+.often{position:absolute;left:46px;right:8px;top:calc(var(--a)*var(--all));height:calc((var(--b) - var(--a))*var(--all));border-radius:10px;background:color-mix(in srgb,var(--moon) 9%,transparent)}
+.unit{position:absolute;left:0;bottom:23px;font-size:15px;line-height:1.3;color:var(--muted)}
+.app .beams button{position:relative;display:grid;align-content:end;justify-items:center;height:100%;border-radius:14px;font-size:15px;line-height:1.35;color:var(--muted);transition:background .15s}
+.beams b{font:var(--dw) 19px/1.2 var(--display);letter-spacing:var(--ds);color:var(--ink)}
+.fall{position:absolute;left:50%;width:var(--d);margin-left:calc(var(--d)/-2);top:calc(var(--a)*var(--all) - var(--d)/2);bottom:calc((1 - var(--b))*var(--all) + var(--end))}
+.fall::before{content:"";position:absolute;inset:calc(var(--d)/2) 4px 0;border-radius:0 0 11px 11px;background:linear-gradient(#fff1cc,#a79ee6 52%,#ffa583)}
+.fall .moon{position:relative;height:var(--d)}
+.fall[data-dark=true]::before{display:none}
+
+/* Five weeks of moons */
+[data-page=Sleep] .mhead{flex-wrap:nowrap;min-height:36px}
+.app[data-page=Sleep] .mhead .arr{flex:none;margin-right:-8px}
+.moons{--d:clamp(30px,3.7cqh,36px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:10px -8px 0;font-size:15px;text-align:center;color:var(--muted)}
+.moons>div{display:contents}.moons i{padding-bottom:3px;font-weight:600}
+.moons>:is(button,span){display:grid;justify-items:center;align-content:end;gap:3px;height:calc(var(--d) + 28px);padding-bottom:4px;border-radius:14px;font-variant-numeric:tabular-nums;transition:background .15s}
+.moons .moon{width:var(--d);height:var(--d)}
+.moons [aria-current]{color:var(--ink);font-weight:750}
+@media (hover:hover){.app :is(.beams,.moons) button:hover{background:var(--wash)}}
+.app :is(.beams,.moons) button:active{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.app :is(.beams,.moons) button:focus-visible{outline-offset:-3px}
+
+/* One night to change */
+.n-sheet .c-card{cursor:default}
+.app .n-len{font:var(--dw) 30px/1.15 var(--display);letter-spacing:var(--ds)}
+.n-sheet .c-line{color:var(--muted)}
+.ring24{--s:236px;position:relative;width:var(--s);height:var(--s);margin:0 auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.ring24[data-held]{cursor:grabbing}
+.r-sky,.r-hole{position:absolute;border-radius:50%}
+.r-sky{inset:0;background:conic-gradient(#1b2052,#2b2f6a 12deg,#6b5a9e 24deg,#e79a94 36deg,#ffdcae 54deg,#bfe3f7 90deg,#8fcdf3 157deg,#a8d4ee 200deg,#ffc27e 224deg,#ee8a6b 240deg,#7a5ba6 260deg,#2f3675 284deg,#1b2052 315deg)}
+.r-hole{inset:15.5%;background:var(--night-sky)}
+.ring24>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.r-night{fill:none;stroke:rgba(255,248,224,.92);stroke-width:13;stroke-linecap:round}
+.ring24>svg circle{fill:rgba(255,255,255,.6)}
+.r-moon{position:absolute;inset:25%;--moon-dark:#3b4180}
+.r-end{position:absolute;left:calc(50% + var(--x)*var(--s)/250);top:calc(50% + var(--y)*var(--s)/250);width:38px;height:38px;margin:-19px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#3b4180;box-shadow:0 2px 8px rgba(20,24,60,.4)}
+.r-end.up{color:#e08a12}.app .r-end .i{width:20px;height:20px}
+.n-times{display:grid;gap:12px}
+.n-times span{display:block;margin:0 0 5px 4px;font-size:15px;font-weight:600;color:var(--muted)}
+
+/* On Today: last night, to say yes to */
+.app .heads.slept{grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 4px;padding:8px 6px 8px 11px}
+.slept>span+span{margin-left:6px}
+.slept button{display:grid;place-items:center;min-width:44px;height:44px;margin:-8px 0;padding:0 8px;border-radius:12px}
+.app .heads.slept .i{width:19px;height:19px;color:var(--muted)}
+@media (hover:hover){.app .heads.slept:hover{background:color-mix(in srgb,var(--c) 13%,transparent)}.slept button:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}}
+.slept button:active{background:color-mix(in srgb,var(--c) 26%,transparent)}
+.peep{width:30px;height:30px;padding:5px;border-radius:50%;background:var(--night-sky)}
+
+/* The tile on More */
+.nightfall{--m:58%;position:absolute;inset:0;background:var(--night-sky)}
+.nightfall>svg{position:absolute;inset:0;width:100%;height:100%}.nightfall>svg:last-child{inset:auto 0 0;height:36%}
+.nightfall .orb{--halo:calc(6px*(.5 + var(--lit)/2));position:absolute;left:50%;top:9%;width:auto;height:var(--m);aspect-ratio:1;translate:-50%}
+.t-stars{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;opacity:.75}
+.t-far{fill:#2b2f72}.t-near{fill:#161b4a}.t-eaves{fill:none;stroke:#161b4a;stroke-width:3.4;stroke-linecap:round}.t-lamp{fill:#ffd76e}
+
+@container dev (min-width:760px){
+  [data-page=Sleep]{--m:clamp(180px,min(19cqw,31cqh),350px)}
+  [data-layout=around][data-page=Sleep]{
+    --wide:min(440px,44cqw);
+    .panel{width:var(--wide);bottom:auto;max-height:calc(100cqh - 40px)}
+    .p-body{padding:20px 22px;mask:linear-gradient(transparent,#000 14px calc(100% - 14px),transparent)}
+    :is(.top,.wid){left:calc(var(--wide) + 160px)}
+    .wid{top:max(150px,16.5cqh);bottom:auto;justify-items:center}
+    /* The mountain of Fort trek is on the right. */
+    &[data-scene=fort] .wid{justify-items:start;padding-left:max(0px,min(38px,100cqw - 1080px))}
+  }
+  /* --x is the middle of the moon. The words keep out of its way. */
+  [data-layout=top][data-page=Sleep]{
+    --band:clamp(430px,58cqh,680px);--m:clamp(170px,25cqh,290px);--x:72cqw;
+    &[data-scene=fort]{--x:min(38cqw + 290px,100cqw - 220px)}&[data-scene=train]{--x:80cqw}
+    .scroll{grid-template:"head" calc(var(--band) - var(--lap)) "list" auto/minmax(0,1fr)}
+    .hello{max-width:calc(var(--x) - var(--m)/2 - var(--side) - 24px)}
+    .wid{grid-area:head;justify-self:start;align-self:start;grid-template-columns:0;justify-items:center;margin:100px 0 0 calc(var(--x) - var(--side))}
+    .tonight{max-width:none}
+    .p-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0 64px;padding:26px 34px 28px}
+    .p-body section+section{margin:0}
+    /* The first visit has only one of the two. */
+    .panel:not(:has(section+section)){width:min(100%,620px);.p-body{grid-template-columns:minmax(0,1fr)}}
+    /* Side by side, both headings are on one line. The other one has buttons. */
+    .p-body section>h2{line-height:36px}
+  }
+  [data-layout=route][data-page=Sleep]{
+    --m:clamp(180px,min(20cqw,31cqh),330px);
+    .wid{grid-area:1/1/-1/2;align-self:start;position:sticky;top:max(190px,24cqh);height:0;margin:0 0 0 16px;display:grid;justify-items:center}
+    .p-body section+section{margin-top:38px}
+  }
+  .n-sheet .c-tray>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:26px;padding:18px 20px 18px 18px}
+  .app .n-sheet .c-tray>div>*{margin:0}
+  .app .cmp.n-sheet{width:min(540px,calc(100% - 40px))}
+}
+/* A usual laptop shows all five weeks, also in a browser window with its bars. */
+@container dev (min-width:760px) and (max-height:880px){
+  [data-layout=around][data-page=Sleep]{
+    .p-body{padding-block:16px 12px}
+    .p-body section+section{margin-top:14px}
+    .beams{height:186px;margin-top:14px}
+    .moons>:is(button,span){height:calc(var(--d) + 23px)}
+  }
+}
+/* Too narrow for the moon on the right of the snow mountain. */
+@container dev (min-width:760px) and (max-width:1299px){[data-layout=top][data-page=Sleep][data-scene=train]{--x:60cqw}}
+/* A tablet: beside the card there is just room for the moon. */
+@container dev (min-width:760px) and (max-width:1049px){
+  :is([data-layout=around],[data-layout=route])[data-page=Sleep]{
+    --m:180px;
+    .ask{flex-wrap:wrap;justify-content:center;max-width:220px;padding:12px}
+    .ask p{flex:1 0 100%;margin:0 0 4px;text-align:center}
+    .wid{top:max(232px,24cqh)}
+  }
+}
+@container dev (max-width:759px){
+  :where([data-layout=around])[data-page=Sleep] .panel{margin-bottom:var(--foot)}
+  [data-page=Sleep]{--m:min(178px,24cqh)}
+  .app[data-layout=around][data-page=Sleep]{
+    .top{height:auto}
+    .wid{margin:20px 12px 24px;justify-items:center}
+    .p-body{padding:18px 20px 12px}
+  }
+  .app[data-letters=milestone][data-page=Sleep] .hello h1{font-size:min(33px,8.5cqw)}
+  /* The band is as high as what hangs in it. The question is higher than its answer. */
+  [data-page=Sleep]{--taller:0px}[data-page=Sleep]:has(.ask){--taller:34px}
+  .app[data-layout=top][data-page=Sleep]{
+    --band:calc(var(--sat) + var(--m) + 236px + var(--taller));
+    .top{height:auto}
+    .hello{display:block}
+    .wid{grid-template-columns:minmax(0,1fr);justify-items:center;margin:20px 12px 24px}
+    .panel .p-body{padding:18px 20px 12px}
+  }
+  .app[data-layout=route][data-page=Sleep]{
+    --band:calc(var(--sat) + var(--m) + 200px + var(--taller));
+    .top{height:auto}
+    .wid{grid-template-columns:minmax(0,1fr);justify-items:center;margin:20px 16px 0;min-height:calc(var(--m) + 86px + var(--taller))}
+    .panel{margin-top:34px}
+  }
+  /* In Fort trek haze hides the mountain as far down as the moon. */
+  .app[data-scene=fort][data-page=Sleep]:not([data-layout=route]) .pic:not(.still)::after{height:calc(var(--sat) + var(--m) + 196px)}
+  .app[data-scene=fort][data-layout=route][data-page=Sleep] .scroll>.pic::after{inset:0 0 6%}
+  .ring24{--s:min(236px,32cqh)}
+  .n-sheet .c-tray>div{padding:12px 8px 8px}
+  .n-times{grid-template-columns:1fr 1fr;gap:6px}
+}
+@container dev (max-width:379px){
+  .n-sheet .c-tray>div{padding:12px 4px 4px}.n-times{gap:4px}
+  .app .n-times input{font-size:16px;letter-spacing:-.03em}
+}

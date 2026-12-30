@@ -1,0 +1,180 @@
+/* Money: the month as a river. The drawing's own colours come from money-land.ts. */
+/* The river reads its room from here: min-height is the least it has to fill, the padding is what covers its sides, and the hills need this much sky under the title. */
+.river{--hills:46px;position:relative;overflow:hidden;height:var(--h);background:linear-gradient(var(--sky1),var(--sky3) 21%,var(--land) 21%,var(--land2) 83%,var(--deep) 83%);color:var(--g-ink)}
+.river>svg{position:absolute;left:0;top:0;width:100%;height:var(--h);animation:fade .4s both}
+.river>svg:has(.flow){will-change:transform}
+.river .flow path{animation:m-flow 8s steps(120) infinite}
+@keyframes m-flow{to{stroke-dashoffset:-184}}
+/* The arm you point at, and one that was just added to. */
+.river .m-arm{animation:none;pointer-events:none;fill:#fff}
+.m-arm path{opacity:.3;animation:fade .15s}
+.m-arm .new{opacity:0;animation:m-new .3s ease-out}
+@keyframes m-new{from{opacity:.75}}
+.river .wheel{animation:sc-spin 80s steps(960) infinite}
+.river .boat text{font:750 16.5px/1 var(--body);fill:#1a2030}
+.app[data-time=night] .river .boat text{fill:#fff}
+.river li{position:absolute;left:var(--x);top:var(--y);display:flex;width:max-content;max-width:var(--max)}
+.river .middle{translate:-50%}.river .right{translate:-100%}
+.app .m-label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px;max-width:100%;height:48px;padding:0 13px 0 6px;border-radius:17px;background:var(--g2);box-shadow:0 6px 18px -8px rgba(16,12,48,.5);text-align:left;font-size:15.5px;line-height:1.22;transition:scale .15s,background .15s}
+.app button.m-label:active{scale:.96}
+@media (hover:hover){.app button.m-label:hover{background:color-mix(in srgb,var(--g-ink) 8%,var(--g2))}}
+.river b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.river li .priv{display:block;font-variant-numeric:tabular-nums}
+.river .m-sum{position:absolute;left:0;right:0;top:calc(var(--sea) + 38px);padding-inline:inherit;text-align:center;color:#fff}
+.river .m-sum>b{font:var(--dw) 46px/1.05 var(--display);letter-spacing:var(--ds)}
+.m-sum{font-weight:550}
+.m-sum p b{display:inline}
+.app .m-sum button.thin{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;margin:-4px -28px -4px 4px;vertical-align:middle;border-radius:8px;background:rgba(255,255,255,.2)}
+.m-sum button.thin::before{content:"";position:absolute;inset:-64px -14px -12px -200px}
+.app .m-sum button.thin .i{width:17px;height:17px}
+.hidep[data-page=Money] :is(h1 .priv,.m-sum b){filter:blur(15px)}
+
+/* The list of the month */
+[data-page=Money] .p-head .date{margin-left:-10px;font:var(--dw) 25px/1.2 var(--display);letter-spacing:var(--ds)}
+.m-out{color:var(--muted);font-weight:550}
+.m-out b{color:var(--ink);font-variant-numeric:tabular-nums}
+[data-page=Money] .part h3{display:flex;justify-content:space-between}
+[data-page=Money] .row>b{font-variant-numeric:tabular-nums}
+.m-ask{position:absolute;z-index:1;inset:auto -1px calc(100% + 8px);padding:14px 14px 12px;border-radius:20px;background:var(--bar);box-shadow:0 14px 40px -14px rgba(16,12,48,.55),0 0 0 1px var(--line)}
+.m-ask p{margin-bottom:8px;font-weight:650}
+
+/* The forms */
+.m-amount{display:flex;align-items:center;gap:4px;font:var(--dw) 33px/1.15 var(--display);letter-spacing:var(--ds)}
+.m-amount span{color:var(--muted)}
+.app .m-amount input{width:100%;min-width:0;height:44px;margin:-4px 0;border:0;padding:0;background:none;outline:none;caret-color:var(--rim)}
+.m-amount input::placeholder{color:var(--muted);opacity:.7}
+.app .spend .m-edit{margin-right:59px}
+.m-places{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:4px}
+.app .m-places button{display:grid;justify-items:center;gap:4px;padding:8px 2px 7px;border-radius:16px;font-size:15px;font-weight:600;line-height:1.25;color:var(--muted);transition:background .15s}
+.m-places span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .m-places [aria-pressed=true]{background:var(--up,var(--wash));color:var(--ink);box-shadow:0 0 0 2.5px var(--rim)}
+@media (hover:hover){.app .m-places button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}}
+.app .m-then{padding:2px 4px;font-size:15.5px;line-height:1.4;color:var(--muted);text-wrap:pretty}
+.m-then b{color:var(--ink)}
+
+/* The tile on More */
+.m-tile{position:absolute;inset:0;overflow:hidden;background:var(--land)}
+.m-tile svg{display:block;width:100%;height:100%}
+.m-tile .flow path{animation:m-flow 9s steps(90) infinite}
+.m-tile span{position:absolute;right:16px;top:50%;translate:0 -50%;color:#fff;font-size:15.5px;font-weight:550;line-height:1.3;text-align:right}
+.app .m-tile b{display:block;margin:0;font:var(--dw) 25px/1.1 var(--display);letter-spacing:var(--ds)}
+.hidep .m-tile b{filter:blur(11px)}
+
+/* The first visit */
+.m-start h2+.m-field{margin:10px 0 26px}
+.m-field{display:flex;align-items:center;gap:6px;height:58px;padding:0 16px;border-radius:18px;background:var(--wash);font:var(--dw) 28px/1 var(--display);letter-spacing:var(--ds);cursor:text}
+.m-field:focus-within{outline:3px solid var(--focus);outline-offset:-1px}
+.m-field span{color:var(--muted)}
+.app .m-field input{width:100%;min-width:0;border:0;padding:0;background:none;outline:none}
+.m-field input::placeholder{color:var(--muted);opacity:.6}
+.m-start li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;min-height:64px}
+.m-start li+li{border-top:1px solid var(--line)}
+.m-start li .m-field{width:104px;height:44px;padding:0 12px;border-radius:14px;font:650 17px/1 var(--body);letter-spacing:0}
+.m-start .txt span{font-size:15.5px}
+.m-start .off :is(.tile,.txt){opacity:.55}
+.app .m-start [role=switch]{grid-column:4;display:grid;align-items:center;min-height:44px}
+.app .m-start .go{width:100%;height:54px;margin:18px 0 10px;justify-content:center;padding:0 16px;border-radius:18px;font-size:17.5px}
+.m-start p{text-align:center;color:var(--muted);font-size:15.5px}
+
+/* Where it is narrow, a smaller icon leaves room for the amount. */
+.app .river:not([data-big=true]) .m-label{gap:8px;padding:0 11px 0 7px}
+.app .river:not([data-big=true]) .tile{width:32px;height:32px;border-radius:11px}
+/* In a low window a label has one line. */
+.app .river[data-flat=true] .m-label{height:36px;border-radius:13px}
+.app .river[data-flat=true] .tile{width:26px;height:26px;border-radius:9px}
+.river[data-flat=true] .tile .i{width:15px;height:15px}
+.river[data-flat=true] .m-label>span:last-child{display:flex;gap:6px;min-width:0}
+@container dev (min-width:760px){
+  /* All around, the valley takes the place of the picture. The list lies over it. */
+  :where([data-layout=around])[data-page=Money]{
+    .pic{visibility:hidden}
+    .scroll{display:grid;grid-template:auto/minmax(0,1fr);overflow:hidden auto}
+    .river,.panel{grid-area:1/1}
+    .river{position:relative;inset:auto;display:block;min-height:100cqh;padding:0 10px 0 548px}
+    .top{z-index:1;pointer-events:none}
+    .panel{z-index:1;position:sticky;left:auto;top:20px;bottom:auto;height:calc(100cqh - 40px);margin:20px 0 20px 134px}
+    .m-start{height:auto;max-height:calc(100cqh - 40px);align-self:start}
+    .m-start .p-body{padding:22px 22px 18px;mask:none}
+    .p-body{padding:10px 22px 22px;mask:linear-gradient(transparent,#000 10px calc(100% - 22px),transparent)}
+    .gnew{z-index:1}
+  }
+  /* Its sky is open on the left, whichever picture is chosen. */
+  .app[data-page=Money][data-sky=right][data-layout=around]{
+    .top{left:560px;right:auto;top:40px;max-width:none;display:block;text-align:left}
+    .hello,.date+.hello{display:block;justify-items:normal;margin:0}
+    .date{margin:0 0 0 -10px}
+  }
+  .app[data-page=Money][data-layout=around] .hello h1{font-size:clamp(38px,3.7cqw,52px)}
+  /* On top, the valley is a large card beside the list. */
+  [data-layout=top][data-page=Money]{
+    .river{grid-area:list;display:block;min-height:calc(100cqh - var(--band) + var(--lap) - 20px);padding-top:58px;border-radius:28px;box-shadow:0 22px 48px -22px rgba(18,20,58,.42)}
+    .panel{grid-area:side;overflow:clip}
+    .p-body{padding:0 22px 8px}
+    .m-start .p-body{padding-top:22px}
+    .quick{position:sticky;bottom:14px;margin:4px 14px 14px;box-shadow:0 40px 0 var(--card),0 -10px 12px -4px var(--card)}
+  }
+  /* As a route, it stands where the picture stands. */
+  [data-layout=route][data-page=Money]{
+    .river{grid-area:1/1/-1/2;align-self:start;position:sticky;top:16px;display:block;min-height:calc(100cqh - 32px);margin:16px 0 0 16px;border-radius:36px}
+    .top{z-index:1;pointer-events:none}
+    .scroll>.pic{visibility:hidden}
+    .gnew{z-index:1;align-self:start;justify-self:end;top:36px;bottom:auto;margin:36px 20px 0 0}
+    /* Too many places for a low window: it scrolls with the page, and its title with it. */
+    &:has(.river[data-tall=true]) :is(.top,.river,.gnew){position:relative;top:0}
+    &:has(.river[data-tall=true]) .logo{visibility:hidden}
+  }
+}
+/* A tablet held upright: the valley is as wide as the window, and the list comes after it. As a route, it is a card above the list. */
+@container dev (min-width:760px) and (max-width:1019px){
+  :where([data-layout=around])[data-page=Money]{
+    .scroll{display:block}
+    .top{left:140px}
+    .panel{position:relative;width:auto;height:auto;max-height:none;margin:-6px 20px 20px 134px}
+    .p-body{mask:none}
+    &:not(:has(.m-start)) .scroll{background:var(--m-deep)}
+    .river{min-height:0;padding:0 0 0 124px}
+    &:has(.m-start){
+      .pic{visibility:visible}
+      .top{position:relative;left:0;top:0;margin:40px 20px 24px 140px}
+      .panel{margin:0 20px 16px 134px}
+      .river{margin:0 20px 20px 134px;padding:58px 0 0;border-radius:28px}
+    }
+  }
+  [data-layout=route][data-page=Money]{
+    .scroll>.pic{visibility:visible}
+    .river{grid-area:2/2;position:relative;top:0;min-height:0;margin:0 var(--side) 24px;padding-top:58px;border-radius:28px}
+    .panel{grid-row:3}
+    .gnew{align-self:end;justify-self:start;top:auto;bottom:36px;margin:0 20px 36px 36px}
+  }
+}
+@container dev (max-width:759px){
+  .app .m-label{height:46px}
+  .app[data-letters=milestone][data-page=Money] .hello h1{font-size:min(37px,8.5cqw)}
+  .river .m-sum{top:calc(var(--sea) + 32px)}
+  /* On a phone the page begins with the valley: the title on its sky, the list after its sea. The first visit begins with its questions. */
+  .app[data-page=Money]:not(:has(.m-start)){
+    .pic{visibility:hidden}
+    .top{z-index:1;display:flow-root;height:0;padding:0 20px;overflow:visible;pointer-events:none}
+    .top .date{pointer-events:auto;margin-top:calc(var(--sat) - 6px)}
+    .hello{margin-top:0}
+    .river{position:relative;inset:auto;display:block;margin:0;padding:0}
+    .panel{margin-top:0}
+    .p-head{padding:18px 20px 8px}
+    .gnew{margin-top:16px}
+  }
+  .app[data-page=Money][data-layout=around]:not(:has(.m-start)){
+    .scroll{background:var(--m-deep)}
+    .gnew{background:var(--g2)}
+  }
+  .app[data-page=Money]:not([data-layout=around]):not(:has(.m-start)) .river{border-radius:0 0 32px 32px}
+  .app[data-page=Money]:has(.m-start){
+    .river{position:relative;inset:auto;display:block;margin:12px 12px var(--foot);padding:56px 0 0;border-radius:28px}
+    .m-start .p-body{padding:20px 20px 16px}
+  }
+  .app[data-page=Money][data-layout=around]:has(.m-start) .top{height:calc(180px + var(--sat))}
+}
+/* The deep water of the drawing in each light, for the page to go on in. */
+[data-page=Money]{--m-deep:#226195}
+[data-page=Money][data-time=morning]{--m-deep:#3d6a94}
+[data-page=Money][data-time=evening]{--m-deep:#33527c}
+[data-page=Money][data-time=night]{--m-deep:#0f2e5d}

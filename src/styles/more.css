@@ -1,0 +1,60 @@
+/* More */
+.mlist li+li{border-top:1px solid var(--line)}
+.app .mlist button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:calc(100% + 20px);margin:4px -10px;padding:9px 10px;border-radius:16px;text-align:left;transition:background .15s}
+@media (hover:hover){.app .mlist button:enabled:hover{background:var(--wash)}}
+.app .mlist button:enabled:active{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.mlist kbd{margin-left:9px;padding:1px 7px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--ring);font:650 15px/1.3 var(--body);color:var(--muted)}
+.app .mlist [role=alert]{margin:-4px 0 13px 50px;color:var(--bad)}
+/* The pages behind a small picture. Money is twice as wide. */
+.world{--peek:112px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.app[data-page=More] .world>button.glass{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;padding:7px 7px 13px;border-radius:24px;color:var(--ink);text-align:left;transition:scale .15s}
+.world>.two{grid-column:span 2}
+.world>button:active{scale:.985}
+.world>button>b+span b{font:inherit}
+.peek{position:relative;display:block;height:var(--peek);border-radius:18px;overflow:hidden;background:var(--wash);transition:filter .15s}
+@media (hover:hover){.world>button:hover .peek{filter:brightness(1.06)}}
+.world>button>b{margin:10px 9px 0;font:var(--dw) 18px/1.25 var(--display);letter-spacing:var(--ds);white-space:nowrap}
+.world>button>b+span{margin:0 9px;font-size:15.5px;line-height:1.35;color:var(--muted);text-wrap:balance}
+@container dev (min-width:760px){
+  [data-layout=around][data-page=More] .world{left:600px;gap:12px}
+  [data-layout=top][data-page=More]{
+    .scroll{grid-template:"head head" calc(var(--band) - var(--lap)) "world world" auto "list ." auto/minmax(0,1.42fr) minmax(0,1fr)}
+    .world{grid-area:world;gap:16px}
+    .panel{margin-top:26px}
+  }
+  [data-layout=route][data-page=More]{
+    .world{grid-row:2;gap:14px}
+    .panel{grid-row:3;margin-top:30px}
+  }
+  :where([data-layout=around]){
+    &[data-page=More] .panel{width:440px;bottom:auto}&[data-page=More] .top{left:600px}
+    &[data-page=More] .p-body{padding:5px 22px}
+  }
+}
+@container dev (min-width:760px) and (max-width:1199px){
+  .world{--peek:92px}
+  /* No room for them under the title, so they start the list, and the page scrolls. */
+  [data-layout=around][data-page=More]{
+    .scroll{overflow:hidden auto}
+    .world,.panel{position:relative;left:134px;right:auto;top:20px;bottom:auto;width:440px}
+    .world{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .panel{margin:14px 0 40px}
+    .top{position:sticky;top:40px;left:0;height:0;margin-left:600px}
+  }
+}
+@container dev (min-width:760px) and (max-width:1000px){
+  [data-layout=top][data-page=More] .scroll{grid-template:"head" calc(var(--band) - var(--lap)) "world" auto "list" auto/minmax(0,1fr)}
+  [data-layout=route][data-page=More] .world{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container dev (max-width:759px){
+  .app .world{--peek:26cqw;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  /* To-dos and Habits have no tab here, so they come first. */
+  .app[data-page=More] .world>button.daily{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;padding:12px;border-radius:22px}
+  .daily .txt span{white-space:nowrap}
+  [data-layout=around][data-page=More] .world{margin-bottom:12px}
+  [data-layout=route][data-page=More] .world{gap:12px;margin-top:16px}
+  .mlist [role=alert]{scroll-margin-bottom:var(--foot)}
+  :where([data-layout=around]){
+    &.app[data-page=More] .panel{margin-bottom:var(--foot)}
+  }
+}

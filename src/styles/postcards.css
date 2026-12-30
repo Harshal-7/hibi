@@ -1,0 +1,157 @@
+/* Postcards: lines from earlier days, on a string in front of the picture. */
+/* The hand they are written in. A page fetches it only when a card is on it. */
+@font-face{font-family:"Playpen Sans";src:url(/fonts/playpen.woff2) format("woff2");font-weight:400;font-display:swap}
+.app{--pc-paper:#fdf8ec;--pc-edge:#efe5cf;--pc-pen:#2c3a80;--pc-print:#cfc3a9;--pc-post:#50557f;--pc-pin:#e3b778;--pc-pin-d:#c9965a;--pc-stem:#dff0d8;--pc-s0:#27325f;--pc-s1:#3f6fa6;--pc-s2:#6f9b7c;--pc-s3:#2f7263;--pc-s4:#f2dcae;--pc-hand:"Playpen Sans","Bradley Hand","Segoe Print",cursive}
+.app[data-time=night]{--pc-paper:#efe6d4;--pc-edge:#d9ceb8;--pc-pen:#28346f;--pc-print:#bfb294}
+[data-page=Postcards] .wid{scroll-margin-top:calc(var(--sat) + 4px)}
+.pc-line{position:relative;display:grid;justify-items:center;--pc-wide:100cqw;--pc-w:min(100cqw - 48px,(100cqh - 420px)*1.5);--pc-step:calc(var(--pc-w) + 24px)}
+.pc-string{position:absolute;inset:0 auto auto 50%;translate:-50% 0;width:var(--pc-wide);height:46px;overflow:visible;pointer-events:none}
+.pc-string path{fill:none;stroke:#fff;stroke-width:2.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 1px rgba(20,16,50,.4))}
+.pc-track{position:relative;width:var(--pc-w);aspect-ratio:3/2;margin-top:30px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.pc-hang{position:absolute;inset:0;transform-origin:50% 0;transform:translate(calc(var(--k)*var(--pc-step) + var(--pull)),calc(var(--k)*var(--k)*-7px)) rotate(calc(var(--k)*1.6deg - .5deg));transition:transform .28s cubic-bezier(.2,.85,.3,1)}
+.pc-track.pulled .pc-hang{transition:none}
+.pc-pin{position:absolute;top:-24px;left:15%;width:16px;height:44px;filter:drop-shadow(0 2px 2px rgba(20,16,50,.3))}
+.pc-pin+.pc-pin{left:auto;right:15%}
+
+/* The card. Everything on it is as large as the card allows. */
+.pc-hang article{position:absolute;inset:0;container-type:size}
+.pc-side{position:absolute;inset:0;overflow:hidden;border-radius:6px;background:var(--pc-paper);box-shadow:0 1px 2px rgba(20,16,50,.28),0 26px 46px -20px rgba(20,16,50,.55)}
+/* A flat turn: Safari shows both sides of a real one. */
+.pc-side{transition:transform .13s .13s ease-out}
+[data-side=back]>.pc-front,[data-side=front]>.pc-back{transform:scaleX(0);transition:transform .13s ease-in}
+/* A little grain, and a shade towards one corner. */
+.pc-side::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 140% at 12% 0,transparent 55%,color-mix(in srgb,var(--pc-edge) 60%,transparent)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .18 0 0 0 .3 -.1'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pc-side>*{position:relative}
+.pc-back>div{position:absolute;inset:0}
+.pc-back svg{position:absolute;inset:0;width:100%;height:100%}
+.pc-print{fill:none;stroke:var(--pc-print);stroke-width:1.5}
+.pc-edge{fill:#fffefa;filter:drop-shadow(0 .8px .9px rgba(70,50,20,.42))}
+.pc-mark{fill:none;stroke:var(--pc-post);opacity:.78}
+.pc-mark text{fill:var(--pc-post);stroke:none;text-anchor:middle}
+.pc-date{font:var(--dw) 19px/1 var(--display)}.pc-mon{font-size:14px}
+.pc-ring{font:650 8.4px/1 var(--body);letter-spacing:.08em}
+.pc-back>p,.pc-back address{font-family:var(--pc-hand);font-style:normal;color:var(--pc-pen);letter-spacing:-.03em;word-spacing:.05em}
+.pc-back>p{position:absolute;left:5.5%;top:8%;width:45%;font-size:clamp(16px,47cqw/var(--n),6cqw);line-height:1.34;overflow-wrap:anywhere}
+.pc-back.long{
+  >p{top:6.5%;width:90%;font-size:clamp(15px,72cqw/var(--n),4.5cqw);line-height:1.24;&::before{content:"";float:right;width:37cqw;height:28cqh}}
+  :is(address,.pc-print){display:none}
+}
+@container (max-width:330px){.pc-back.long>p{top:6%;left:4.5%;width:92%;line-height:1.17}}
+@container (max-width:420px){
+  .pc-back.longish{
+    >p{top:6.5%;width:90%;font-size:clamp(16px,72cqw/var(--n),6cqw);line-height:1.28;&::before{content:"";float:right;width:37cqw;height:28cqh}}
+    :is(address,.pc-print){display:none}
+  }
+}
+.pc-back address{position:absolute;left:59%;top:49.5%;display:grid;font-size:max(15px,4cqw);line-height:12cqh;white-space:nowrap}
+.pc-front{display:grid;grid-template-rows:minmax(0,1fr) auto;padding:2.6cqw 2.6cqw 0}
+.pc-view{position:relative;overflow:hidden;border-radius:3px}
+.pc-view .pic{inset:0}
+.pc-front p{display:flex;justify-content:space-between;padding:1.7cqw .4cqw 2cqw;font-size:max(15px,2.9cqw);line-height:1.3;color:#4a4335}
+.pc-front b{font:var(--dw) 1.06em/1.25 var(--display);letter-spacing:var(--ds)}
+
+/* One that came back today: it lands, shows its picture, and turns over. */
+.pc-hang.news{animation:pc-land .28s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes pc-land{from{translate:0 -70px;rotate:-6deg;opacity:0}}
+.news .pc-front{animation:pc-away 1.6s linear backwards}.news .pc-back{animation:pc-come 1.6s linear backwards}
+@keyframes pc-away{0%,82%{transform:none}91%,100%{transform:scaleX(0)}}
+@keyframes pc-come{0%,91%{transform:scaleX(0)}100%{transform:none}}
+
+/* What it is, and the way to the others */
+.pc-bar{display:grid;grid-template-columns:auto repeat(3,auto);align-items:center;gap:0 4px;margin-top:22px;padding:7px 8px 7px 20px;border-radius:20px;background:var(--g2);border:1px solid var(--g-line);color:var(--g-ink);backdrop-filter:blur(20px) saturate(1.4)}
+.pc-bar p{margin-right:14px!important;line-height:1.3;text-wrap:balance}.pc-bar p b{display:block}.pc-bar p span{font-size:15.5px;color:var(--g-muted)}
+.app .pc-bar button{height:44px;min-width:44px;display:grid;place-items:center;border-radius:14px;font-weight:650;font-size:16px}
+.app .pc-turn{padding:0 14px;white-space:nowrap}
+.app .pc-bar button[aria-disabled=true]{opacity:.35;cursor:default}
+@media (hover:hover){.app .pc-bar button:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--g-ink) 9%,transparent)}}
+
+/* All of them */
+.pc-month{content-visibility:auto;contain-intrinsic-size:auto 400px;margin:0 -12px;padding:0 12px 14px}
+.pc-month+.pc-month{padding-top:6px}
+.pc-month ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:9px!important}
+.app .pc-mini{display:grid;align-content:start;width:100%;height:113px;overflow:hidden;padding:8px 9px 0 11px;border-radius:5px;background:var(--pc-paper);color:var(--pc-pen);text-align:left;box-shadow:0 1px 2px rgba(20,16,50,.24),0 8px 16px -9px rgba(20,16,50,.45);transition:rotate .15s,translate .15s}
+.pc-mini .pc-edge{filter:none;stroke:rgba(70,50,20,.2)}
+.pc-mini svg{float:right;width:32px;height:39px;margin:1px 0 1px 6px}
+.pc-mini time{display:block;font-size:15px;font-weight:650;line-height:20px;color:#5a5446}
+/* Four whole lines. The last one fades where a longer text goes on. */
+.pc-mini .priv{display:block;max-height:80px;font:400 15.5px/20px var(--pc-hand);letter-spacing:-.03em;overflow-wrap:anywhere;mask:linear-gradient(#000 0 0) 0 0/100% 60px no-repeat,linear-gradient(90deg,#000 55%,transparent 97%) 0 60px/100% 20px no-repeat}
+.app .pc-mini[aria-current]{box-shadow:0 0 0 3px var(--accent),0 8px 16px -9px rgba(20,16,50,.45)}
+.app[data-time=night] .pc-mini[aria-current]{box-shadow:0 0 0 3px var(--mark)}
+@media (hover:hover){.app .pc-mini:hover{rotate:-1.2deg;translate:0 -2px}}
+@container dev (min-width:760px){
+  :where([data-layout=around]){
+    &[data-page=Postcards] .wid{left:534px;right:0;top:150px;bottom:auto;display:block;overflow-x:clip;padding-bottom:40px}
+    &[data-page=Postcards] .panel{bottom:auto;max-height:calc(100% - 40px)}
+    &[data-page=Postcards] .panel:has(.nothing){padding-top:10px}
+    &[data-page=Postcards] .p-head{padding-bottom:6px}
+    &[data-page=Postcards] .p-body{padding-top:8px;mask:linear-gradient(transparent,#000 10px calc(100% - 22px),transparent)}
+  }
+  [data-layout=around][data-page=Postcards] .pc-line{--pc-wide:calc(100cqw - 534px);--pc-w:max(330px,min(660px,var(--pc-wide) - 120px,(100cqh - 330px)*1.5));--pc-step:calc(var(--pc-w) + 46px)}
+  /* A higher band, with the card hanging in it. All of them follow on the page. */
+  [data-layout=top][data-page=Postcards]{
+    --band:clamp(540px,69cqh,720px);--lap:0px;--from:max(var(--side) + 275px,24cqw);
+    .scroll{grid-template:"head" var(--band) "panel" auto/minmax(0,1fr)}
+    .hello{display:block;max-width:calc(var(--from) - var(--side) + 40px);.sub{margin-top:8px}}
+    /* The string comes out of the haze beside the words. */
+    .wid{grid-area:head;display:block;padding-top:24px;margin:54px calc(-1*var(--side)) 0 calc(var(--from) - var(--side));overflow-x:clip;mask:linear-gradient(90deg,transparent,#000 110px)}
+    .pc-line{--pc-wide:calc(100cqw - var(--from));--pc-w:min(660px,var(--pc-wide) - 170px,(var(--band) - 210px)*1.5);--pc-step:calc(var(--pc-w) + 46px)}
+    .scroll>.panel{grid-area:panel;margin-top:26px;background:none;border:0;box-shadow:none}
+    .p-head,.panel .p-body{padding:0 0 10px}
+    .pc-month ul{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+  }
+  /* The card hangs in the picture on the left. The page has all of them. */
+  [data-layout=route][data-page=Postcards]{
+    .wid{grid-area:1/1/-1/2;align-self:start;position:sticky;top:206px;display:block;margin:206px 0 0 16px;overflow-x:clip;padding-bottom:30px}
+    .pc-line{--pc-wide:calc(var(--left) - 16px);--pc-w:min(var(--pc-wide) - 60px,(100cqh - 400px)*1.5);--pc-step:calc(var(--pc-w) + 26px)}
+    .p-head{margin-bottom:8px}
+    .pc-month ul{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+  }
+}
+/* The picture is too narrow for a card here, so it hangs over the page, on a string that shows on plain paper. */
+@container dev (min-width:760px) and (max-width:1049px){
+  [data-layout=route][data-page=Postcards]{
+    .wid{grid-area:2/2;position:relative;top:0;margin:4px 0 0}
+    .panel{grid-row:3}
+    .pc-line{--pc-wide:calc(100cqw - var(--left));--pc-w:min(480px,var(--pc-wide) - 84px)}
+    .pc-string path{stroke:#c9b58f;filter:none}
+  }
+}
+@container dev (min-width:760px) and (max-width:1300px){
+  /* Two rows, as on a phone: the picture is narrow here. */
+  [data-layout=route] .pc-bar{grid-template-columns:repeat(3,1fr);width:var(--pc-w);padding:10px 6px 5px;text-align:center;p{grid-column:1/-1;margin:0!important;padding:0 10px}}
+  .app[data-layout=route] .pc-bar button{width:100%}
+}
+/* A narrow window has no room beside the list: the card comes first, and the page scrolls. */
+@container dev (min-width:760px) and (max-width:999px){
+  [data-layout=around][data-page=Postcards]{
+    .scroll{overflow:hidden auto}
+    .top{position:relative;left:154px;right:auto;top:0;width:calc(100% - 174px);padding-top:40px}
+    .wid{position:relative;left:116px;top:0;width:calc(100% - 116px);margin-top:18px}
+    .panel{position:relative;left:134px;top:0;bottom:auto;width:calc(100% - 154px);max-height:none;margin-bottom:20px}
+    .p-body{mask:none}
+    .pc-line{--pc-wide:calc(100cqw - 116px);--pc-w:min(580px,var(--pc-wide) - 90px)}
+  }
+}
+@container dev (max-width:759px){
+  /* Small enough to stay clear of the first line. */
+  .pc-pin{top:-22px;width:12px;height:33px}
+  .pc-bar{grid-template-columns:repeat(3,1fr);width:var(--pc-w);margin-top:18px;padding:10px 6px 5px;text-align:center}
+  .pc-bar p{grid-column:1/-1;margin:0!important;padding:0 10px}
+  .app .pc-bar button{width:100%}
+  /* On plain paper it needs an edge. */
+  :is([data-layout=top],[data-layout=route]) .pc-bar{border-color:var(--line);box-shadow:0 10px 24px -14px rgba(18,20,58,.4)}
+  .app[data-page=Postcards]{
+    .top{height:auto}
+    .wid{display:block;margin:16px 0 14px;overflow-x:clip}
+    .panel{margin-top:0}
+  }
+  [data-layout=around][data-page=Postcards] .panel.glass{margin-bottom:var(--foot);background:var(--g2)}
+  /* The picture reaches far enough down to have the card in front of it. */
+  :is([data-layout=top],[data-layout=route])[data-page=Postcards]{--band:calc(300px + var(--sat))}
+}
+
+/* On More, and on Today */
+.pc-tile{position:absolute;inset:0;width:100%;height:100%}
+.pc-sheet{fill:var(--pc-paper);filter:drop-shadow(0 2px 3px rgba(20,16,50,.35))}
+.pc-lines{fill:none;stroke:var(--pc-pen);stroke-width:2.2;stroke-linecap:round}
+.pc-today svg{width:26px;height:32px;margin:-4px 2px -4px -2px;rotate:-4deg}

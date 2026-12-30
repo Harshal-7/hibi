@@ -1,15 +1,18 @@
 import {
-  ArrowLeft, BookOpen, Cake, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, CodeXml, Coffee, Download, Dumbbell, Ellipsis, EyeOff, Flag, Flame, Footprints, Globe, GraduationCap, Heart, Hourglass,
-  ListChecks, Lock, Minus, MoonStar, Music, Pencil, Phone, Plane, Plus, Repeat, Send, ShoppingBasket, Sparkles, SquareCheckBig, Sun, Target, Trash2, Video, Wallet, X, Zap, type LucideIcon,
+  ArrowLeft, Banknote, BedDouble, Bike, BookOpen, Briefcase, Bus, Cake, CalendarDays, Car, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, CodeXml, Coffee, Download, Droplets, Dumbbell, EyeOff, Flag, Flame, Footprints, Fuel,
+  Gift, Glasses, Globe, GraduationCap, GripVertical, HardDrive, Heart, Hourglass, House, Image as ImageIcon, ImagePlus, Inbox, KeyRound, ListChecks, Lock, Map as MapIcon, Minus, MoonStar, Move, Music, Palette, PawPrint, Pencil, Phone, PiggyBank, Pill, Plane, Plus, Repeat, RotateCcw, RotateCw, Scissors,
+  Send, Shirt, ShoppingBasket, Smile, Sparkles, Sprout, SquareCheckBig, Star, Sun, Target, TrainFront, Trash2, Type, Utensils, Video, Wallet, WashingMachine, Wifi, Wrench, X, Zap, ZoomIn, ZoomOut, type LucideIcon,
 } from "lucide-react";
 
 import type { Mark, Tone } from "@/lib/planner/types";
 
 const ICONS = {
-  "arrow-left": ArrowLeft, "book-open": BookOpen, cake: Cake, "calendar-days": CalendarDays, check: Check, "chevron-left": ChevronLeft, "chevron-right": ChevronRight, clock: Clock, "code-xml": CodeXml, coffee: Coffee,
-  download: Download, dumbbell: Dumbbell, ellipsis: Ellipsis, "eye-off": EyeOff, flag: Flag, flame: Flame, footprints: Footprints, globe: Globe, "graduation-cap": GraduationCap, heart: Heart, hourglass: Hourglass,
-  "list-checks": ListChecks, lock: Lock, minus: Minus, "moon-star": MoonStar, music: Music, pencil: Pencil, phone: Phone, plane: Plane, plus: Plus, repeat: Repeat, send: Send, "shopping-basket": ShoppingBasket,
-  sparkles: Sparkles, "square-check-big": SquareCheckBig, sun: Sun, target: Target, "trash-2": Trash2, video: Video, wallet: Wallet, x: X, zap: Zap,
+  "arrow-left": ArrowLeft, banknote: Banknote, bed: BedDouble, bike: Bike, "book-open": BookOpen, briefcase: Briefcase, bus: Bus, cake: Cake, "calendar-days": CalendarDays, car: Car, check: Check, "chevron-down": ChevronDown, "chevron-left": ChevronLeft,
+  "chevron-right": ChevronRight, clapperboard: Clapperboard, "code-xml": CodeXml, coffee: Coffee, download: Download, droplets: Droplets, dumbbell: Dumbbell, "eye-off": EyeOff, flag: Flag, flame: Flame,
+  footprints: Footprints, fuel: Fuel, gift: Gift, glasses: Glasses, globe: Globe, "graduation-cap": GraduationCap, "grip-vertical": GripVertical, "hard-drive": HardDrive, heart: Heart, hourglass: Hourglass, house: House, image: ImageIcon, "image-plus": ImagePlus, inbox: Inbox,
+  "key-round": KeyRound, "list-checks": ListChecks, lock: Lock, map: MapIcon, minus: Minus, "moon-star": MoonStar, move: Move, music: Music, palette: Palette, "paw-print": PawPrint, pencil: Pencil, phone: Phone, "piggy-bank": PiggyBank, pill: Pill,
+  plane: Plane, plus: Plus, repeat: Repeat, "rotate-ccw": RotateCcw, "rotate-cw": RotateCw, scissors: Scissors, send: Send, shirt: Shirt, "shopping-basket": ShoppingBasket, smile: Smile, sparkles: Sparkles, sprout: Sprout, "square-check-big": SquareCheckBig, star: Star, sun: Sun,
+  target: Target, "train-front": TrainFront, "trash-2": Trash2, type: Type, utensils: Utensils, video: Video, wallet: Wallet, "washing-machine": WashingMachine, wifi: Wifi, wrench: Wrench, x: X, zap: Zap, "zoom-in": ZoomIn, "zoom-out": ZoomOut,
 } satisfies Record<string, LucideIcon>;
 export type IconName = keyof typeof ICONS;
 

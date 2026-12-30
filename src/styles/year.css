@@ -1,0 +1,164 @@
+/* The year in colours: a meadow with one flower for each day that was closed. */
+/* The five moods, the green of stems and leaves, and the soil they stand in, in each light. */
+.app{--m0:#8a98ff;--m0d:#5460d6;--m0i:#e2e6ff;--m1:#b5d3ff;--m1s:#7fabee;--m1d:#fff6cc;--m2:#fff6e2;--m2d:#f3ab2f;--m3:#ffbf3d;--m3d:#ef8f1f;--m4:#ff7757;--m4d:#dc4a34;--m4i:#421a2b;--y-soil:#2a5c45;--y-row:#34694f;--y-leaf:#79bd90;--y-seed:#d8c68f;--y-ink:#f3faf4}
+.app[data-time=morning]{--y-soil:#365f4c;--y-row:#416d58;--y-leaf:#8cc29d}
+.app[data-time=evening]{--y-soil:#314d45;--y-row:#3c5a50;--y-leaf:#8bb094}
+.app[data-time=night]{--m0:#8d99ff;--m1:#a9c6f8;--m2:#f1e8d6;--m3:#f8b648;--m3d:#dd8424;--m4:#f97a5b;--m4d:#c74735;--y-soil:#112f3e;--y-row:#1a3c4b;--y-leaf:#4f908c;--y-seed:#8c93a4;--y-ink:#e6ecff}
+
+/* The field. --hc is a habit's colour, light enough for the soil. */
+.y-card{--hc:color-mix(in oklab,var(--c) 66%,#fff);--y-h:350px;container:field/inline-size;position:relative;color:var(--y-ink)}
+@supports (color:oklch(from red l c h)){.y-card{--hc:oklch(from var(--c) .74 c h)}}
+.y-card>header{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px;margin-bottom:12px}
+.y-year{display:flex;align-items:center;gap:2px}
+.y-year h2{font-size:27px;font-variant-numeric:tabular-nums}
+.app .y-year button{width:36px;height:36px;display:grid;place-items:center;border-radius:11px}
+.app .y-year button[aria-disabled=true]{opacity:.35;cursor:default}
+.y-switch{display:flex;gap:2px;min-width:0;overflow:auto hidden;scrollbar-width:none;padding:4px;border-radius:17px;background:color-mix(in srgb,#000 20%,transparent)}
+.app .y-switch button{flex:none;display:flex;align-items:center;gap:7px;height:36px;padding:0 6px;border-radius:12px;font-size:16px;font-weight:650;white-space:nowrap}
+.app .y-switch button:has(span:not(.tile)){padding-right:12px}
+.app .y-switch [aria-pressed=true]{background:color-mix(in srgb,#fff 17%,transparent)}
+.app .y-switch button:focus-visible{outline-offset:-1px}
+.y-switch .y-fl{width:24px;height:24px}
+.y-switch span:not(.tile){overflow:hidden;max-width:clamp(116px,24cqw,220px);text-overflow:ellipsis}
+.y-field{position:relative;height:var(--y-h)}
+.y-field svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.y-hill{fill:var(--y-soil)}
+.y-grass{fill:none;stroke:var(--y-row);stroke-width:2;stroke-linecap:round}
+.y-row{fill:none;stroke:var(--y-row)}
+.y-week{stroke:color-mix(in srgb,var(--y-ink) 24%,var(--y-soil));stroke-linecap:round}
+.y-land text{font-size:15px;font-weight:620;fill:var(--y-ink)}
+.y-stems{fill:none;stroke:var(--y-leaf);stroke-width:1.6;opacity:.8}
+.y-sprouts{fill:var(--y-leaf);stroke:var(--y-leaf);stroke-width:1.2}
+.y-now{fill:var(--mark);stroke:var(--mark)}
+.y-seeds{fill:none;stroke:var(--y-seed);stroke-linecap:round;opacity:.62}
+.y-rests{stroke:var(--y-leaf);opacity:.5}
+.y-sign{fill:#a87b4c}.y-sign rect{fill:#e9cf9f}.y-land .y-sign text{fill:#4a3212}
+.y-grow>*{transition:opacity .2s}
+[data-only] .y-grow>*{opacity:.13}
+[data-only] .y-grow>.only{opacity:1}
+/* The rows come up one after the other. */
+.y-grow{animation:y-grow .28s ease-out backwards}
+@keyframes y-grow{from{clip-path:inset(0 0 100% 0);opacity:.3}}
+
+/* The pointer over it, and the day that is open */
+.y-aim{position:absolute;inset:0;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.y-at circle{fill:var(--y-soil);stroke:#fff;stroke-width:2.5}
+.y-at .bare{fill:none}
+.y-pop{animation:y-pop .22s cubic-bezier(.3,1.6,.5,1) backwards;transform-box:fill-box;transform-origin:center}
+@keyframes y-pop{from{transform:scale(.5)}}
+input:focus-visible~.y-at circle{stroke:var(--focus);stroke-width:4}
+.y-tip{position:absolute;z-index:3;translate:-50% -100%;padding:5px 12px 6px;border-radius:11px;background:#fff;color:#1a2644;font-size:15.5px;font-weight:650;white-space:nowrap;pointer-events:none;box-shadow:0 8px 22px -10px rgba(4,20,12,.7)}
+/* Above the finger, not under it. */
+.y-tip.high{translate:-50% calc(-100% - 30px)}
+
+/* What each flower stands for. A tap leaves only that one in colour. */
+.y-kinds{position:relative;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:4px -4px 0}
+.app .y-kinds button{display:grid;grid-template-columns:1fr auto auto 1fr;align-items:center;gap:1px 5px;padding:4px 0 5px;border-radius:14px;font-size:15px;line-height:1.3;white-space:nowrap}
+.y-kinds .y-fl{grid-column:2;width:26px;height:26px}
+.y-kinds b{font-variant-numeric:tabular-nums}
+.y-kinds span{grid-column:1/-1;justify-self:center}
+.app .y-kinds button:disabled{cursor:default}
+.app .y-kinds button:disabled b{opacity:.65}
+.y-kinds.blank .y-fl{grid-column:2/4;justify-self:center}
+.app .y-kinds [aria-pressed=true]{background:color-mix(in srgb,#fff 18%,transparent)}
+@container field (min-width:600px){
+  .y-kinds{justify-content:start;grid-auto-columns:max-content;gap:4px;margin-left:-10px}
+  .app .y-kinds button{grid-template-columns:repeat(3,auto);gap:7px;min-height:42px;padding:0 13px 0 10px;font-size:16px}
+  :is(.y-kinds,.y-kinds.blank) .y-fl{grid-column:1}.y-kinds span{grid-area:1/2;margin-left:2px}
+}
+@media (hover:hover){.app :is(.y-kinds,.y-switch,.y-year) button:enabled:hover:not([aria-pressed=true]){background:color-mix(in srgb,#fff 10%,transparent)}}
+
+/* The day that is open, and what can be said about the year */
+.y-day h2{font-size:22px}
+.y-day :is(.y-mood,.nothing){scroll-margin-bottom:calc(var(--bar-h,0px) + 18px)}
+.y-mood{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+/* On a patch of its own soil, or a daisy would fade on a white card. */
+.y-mood .y-fl{width:60px;height:60px;padding:6px;border-radius:19px;background:var(--y-soil)}
+.y-mood b{font:var(--dw) 24px/1.2 var(--display);letter-spacing:var(--ds)}
+.y-mood p{line-height:1.4;overflow-wrap:anywhere}
+.y-habit{display:flex;align-items:center;gap:9px;margin-bottom:12px!important}
+.y-habit span:not(.tile){min-width:0;overflow-wrap:anywhere}
+.y-day h3{margin-top:18px}
+.y-done{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:9px!important}
+.y-done li{display:flex;align-items:center;gap:8px;font-size:16px}
+.app .y-open{margin-top:16px}
+.y-says{display:grid;gap:6px;padding:16px 22px 18px;border-top:1px solid var(--line)}
+.y-says p{text-wrap:pretty}
+
+/* The tile on More */
+.y-tile{position:absolute;inset:0;width:100%;height:100%}
+
+/* On its own page the field is a card. All around, it is the hill in front of the picture. */
+:is([data-layout=top],[data-layout=route]){
+  .y-card{overflow:hidden;padding:12px 14px 8px;border-radius:26px;background:var(--y-soil)}
+  :is(.y-hill,.y-grass){display:none}
+}
+@container dev (min-width:760px){
+  .y-card{--y-h:clamp(250px,46cqh,520px)}
+  :where([data-layout=around]){
+    &[data-page=Year] .panel{bottom:auto;max-height:calc(100% - 40px);overflow:hidden auto;scrollbar-width:none}
+    &[data-page=Year] .wid{bottom:0;right:0;left:560px;grid-template-columns:minmax(0,1fr);padding:0 22px 12px 0}
+  }
+  :is([data-layout=top],[data-layout=route]) .y-card{padding:16px 22px 12px;border-radius:28px}
+  [data-layout=top][data-page=Year]{
+    .scroll{grid-template:"head head" calc(var(--band) - var(--lap)) "wid panel" auto/minmax(0,1fr) 370px}
+    .wid{grid-area:wid}
+    .panel{grid-area:panel}
+  }
+  /* The day follows the field, with what can be said about the year beside it. */
+  [data-layout=route][data-page=Year]{
+    --left:34cqw;--max:1180px;
+    .y-card{--y-h:clamp(310px,39cqh,480px)}
+    .wid{grid-row:2;margin-top:8px}
+    .panel{grid-row:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;align-items:start;margin-top:26px}
+    .y-says{padding:0 0 0 36px;border-top:0;border-left:1px solid var(--line)}
+  }
+}
+@container dev (min-width:1400px){
+  /* Fort trek moves its words to the right on wide screens. On these two pages they stay on the left. */
+  .app[data-sky=right][data-layout=around]:is([data-page=Year],[data-page=Postcards]){
+    .top{left:560px;right:20px;top:40px;max-width:none;text-align:left}
+    :is(.top,.hello){display:block;justify-items:normal}
+  }
+}
+@container dev (min-width:760px) and (max-width:1049px){
+  [data-layout=route][data-page=Year]{
+    .panel{grid-template-columns:minmax(0,1fr);gap:22px}
+    .y-says{padding:16px 0 0;border:0;border-top:1px solid var(--line)}
+  }
+}
+/* A narrow window has no room beside the field: one column, and the page scrolls. */
+@container dev (min-width:760px) and (max-width:999px){
+  [data-layout=top][data-page=Year]{
+    .scroll{grid-template:"head" calc(var(--band) - var(--lap)) "wid" auto "panel" auto/minmax(0,1fr)}
+    .panel{margin-top:22px}
+  }
+  [data-layout=around][data-page=Year]{
+    .scroll{overflow:hidden auto;background:linear-gradient(transparent 316px,var(--y-soil) 0) local}
+    .top{position:relative;left:154px;top:0;width:calc(100% - 174px);height:250px;padding-top:40px}
+    .wid,.panel{position:relative;left:134px;top:0;right:auto;width:calc(100% - 134px);max-height:none}
+    .wid{margin-top:66px;padding:0 20px 0 20px}
+    .panel{width:calc(100% - 154px);margin:14px 0 20px}
+  }
+}
+@container dev (max-width:759px){
+  /* On one line in most letters. */
+  [data-page=Year] .hello h1{font-size:min(34px,9.2cqw)}
+  /* There is only room for the arrow that leads somewhere. */
+  .app .y-year button{position:relative;width:34px;height:44px}.app .y-year button[aria-disabled=true]{display:none}
+  .y-year button:first-child{margin-left:-8px}.y-year button::before{content:"";position:absolute;inset:0 -8px 0 -2px}
+  .app .y-switch button{position:relative;min-width:42px;justify-content:center}.y-switch button::before{content:"";position:absolute;inset:-4px -1px}
+  .app .y-day .arr button{width:44px;height:44px}
+  /* The hill begins right under the words, and goes on to the end of the page. */
+  [data-layout=around][data-page=Year]{
+    .scroll{background:linear-gradient(transparent calc(300px + var(--sat)),var(--y-soil) 0) local}
+    .top{height:calc(230px + var(--sat))}
+    .wid{margin:66px 0 0;padding:0 10px;overflow-x:clip}
+    .panel.glass{margin:12px 12px var(--foot);background:var(--g2)}
+    .p-head{padding:18px 20px 8px}
+    .y-says{padding-inline:20px}
+  }
+  :is([data-layout=top],[data-layout=route])[data-page=Year] .panel{margin-top:12px}
+  /* Its title can take two lines. */
+  [data-layout=top][data-page=Year]{--haze:calc(164px + var(--sat))}
+}

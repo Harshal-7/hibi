@@ -1,0 +1,77 @@
+"use client";
+
+import { useDeferredValue, useEffect, useState } from "react";
+
+import { clock, dayName } from "@/lib/day";
+import { LAYOUTS, LETTERS, LIGHTS, SCENE_IDS, type Look } from "@/lib/look";
+import { SCENES } from "@/scene/scenes";
+
+import { useApp } from "./app-context";
+import { Icon } from "./icon";
+import { preloadLetters } from "./letters";
+import { Still } from "./picture";
+import { HabitSettings } from "./settings-habits";
+import { DAY, Hours } from "./settings-light";
+
+/** The page in small, on a laptop and on a phone: its cards and lines, drawn over the chosen picture. */
+const LAYOUT: Record<Look["layout"], { name: string; laptop: React.ReactNode; phone: React.ReactNode }> = {
+  around: {
+    name: "All around",
+    laptop: <><rect x="4" y="4" width="34" height="66" rx="6" /><rect x="43" y="49" width="38" height="21" rx="6" /><rect x="85" y="49" width="27" height="21" rx="6" /><path d="M10 13h15M10 23h22M10 31h18M10 39h22M10 47h16M49 57h16M49 63h24M91 57h9M91 63h14" /></>,
+    phone: <><rect x="6" y="46" width="73" height="62" rx="9" /><path d="M14 58h20M14 70h42M14 80h28M14 90h36" /></>,
+  },
+  top: {
+    name: "On top",
+    laptop: <><rect x="8" y="33" width="58" height="15" rx="5" /><rect x="71" y="33" width="37" height="15" rx="5" /><path d="M25 40.5h26M78 40.5h23M12 56h44M12 64h32M75 56h29M75 64h20" /><rect className="key" x="12.5" y="37" width="7" height="7" rx="2.5" /></>,
+    phone: <><rect x="6" y="40" width="73" height="19" rx="6.5" /><path d="M26 49.5h34M9 70h46M9 80h30M9 90h40" /><rect className="key" x="12" y="45.5" width="8" height="8" rx="3" /></>,
+  },
+  route: {
+    name: "As a route",
+    laptop: <><path d="M75 11h28M75 21h20M75 57h26M75 65h16M62 38v29" /><path className="gone" d="M62 9v29" /><rect className="key" x="72" y="29" width="38" height="18" rx="5" /><circle className="key" cx="62" cy="38" r="5" /></>,
+    phone: <><path d="M29 57h34M29 93h30M15 74v26" /><path className="gone" d="M15 55v19" /><rect className="key" x="27" y="65" width="52" height="18" rx="6" /><circle className="key" cx="15" cy="74" r="5" /></>,
+  },
+};
+const LIGHT_NAMES: Record<Look["light"], string> = { clock: "Follows the clock", morning: "Morning", day: "Afternoon", evening: "Evening", night: "Night" };
+const LETTER_NAMES: Record<Look["letters"], string> = { clean: "Clean", milestone: "Milestone", round: "Round", book: "Book" };
+
+/** One of a few, each shown in small. The app follows at once, so the page around it is the big preview. */
+function Choice<T extends string>({ title, all, now, pick, show }: { title: string; all: readonly T[]; now: T; pick: (x: T) => void; show: (x: T) => React.ReactNode }) {
+  return (
+    <div className="looks" role="radiogroup" aria-label={title}>
+      <h2>{title}</h2>
+      {all.map((x) => <label key={x} className="look"><input type="radio" className="sr" name={title} checked={x === now} onChange={() => pick(x)} />{show(x)}<span className="ok"><Icon name="check" weight={3.6} /></span></label>)}
+    </div>
+  );
+}
+
+/** Counts up to `n`, one a frame. The small pictures are big drawings, so the page answers first and then they come one by one. */
+function useFrames(n: number): number {
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    if (at >= n) return;
+    const frame = requestAnimationFrame(() => setAt(at + 1));
+    return () => cancelAnimationFrame(frame);
+  }, [at, n]);
+  return at;
+}
+
+export function SettingsPage({ hello }: { hello: React.ReactNode }) {
+  const { p, today, minute, light, change } = useApp(), { look } = p.profile, sample = `${dayName(today).slice(0, 3)}, ${clock(minute)}`;
+  const chosen = useDeferredValue(look.scene), drawn = useFrames(SCENE_IDS.length + LAYOUTS.length);
+  LETTERS.forEach(preloadLetters);
+  return (
+    <>
+      <div className="top"><div className="hello">{hello}</div></div>
+      <section className="panel glass">
+        <div className="p-body">
+          <Choice title="Picture" all={SCENE_IDS} now={look.scene} pick={(scene) => change([{ do: "look", scene }])} show={(scene) => <><span className="see">{drawn > SCENE_IDS.indexOf(scene) && <Still scene={scene} light={light} />}</span>{SCENES[scene].meta.name}</>} />
+          <Choice title="Time of day" all={LIGHTS} now={look.light} pick={(light) => change([{ do: "look", light }])} show={(light) => <><span className={`see ${light === "clock" ? "whole" : ""}`}><Hours scene={chosen} lights={light === "clock" ? DAY : [light]} /></span>{LIGHT_NAMES[light]}</>} />
+          <Choice title="Layout" all={LAYOUTS} now={look.layout} pick={(layout) => change([{ do: "look", layout }])} show={(layout) => <><span className={`see in-${layout}`}>{drawn > SCENE_IDS.length + LAYOUTS.indexOf(layout) && <Still scene={chosen} light={light} />}<svg className="wide" viewBox="0 0 116 74" aria-hidden>{LAYOUT[layout].laptop}</svg><svg className="thin" viewBox="0 0 85 100" aria-hidden>{LAYOUT[layout].phone}</svg></span>{LAYOUT[layout].name}</>} />
+          <Choice title="Letters" all={LETTERS} now={look.letters} pick={(letters) => change([{ do: "look", letters }])} show={(letters) => <span className="see abc" data-letters={letters}><b>{LETTER_NAMES[letters]}</b><span aria-hidden>{sample}</span></span>} />
+        </div>
+      </section>
+      <div className="wid"><HabitSettings /></div>
+    </>
+  );
+}
+export const settingsWords = (): [string, string] => ["Settings", "How Hibi looks, and your habits."];

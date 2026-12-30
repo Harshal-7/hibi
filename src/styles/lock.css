@@ -1,0 +1,19 @@
+/* The lock page */
+.lk{display:grid;place-items:center start;padding:20px 20px 20px max(20px,8cqw)}
+.lock{width:min(400px,100%);padding:30px 28px 28px;border-radius:32px;display:grid;gap:8px}
+.app .lock.glass{background:var(--g2)}
+.app .lock h1{font:var(--dw) min(36px,9.2cqw)/1.1 var(--display);letter-spacing:var(--ds);margin:14px 0 8px}
+.lock label{font-weight:650}
+.app .lock input{height:56px;border-radius:17px;border:2px solid var(--ring);background:#fff;padding:0 17px;width:100%}
+.app[data-time=night] .lock input{background:var(--wash)}
+.app .lock input:focus-visible{outline-offset:-2px}
+.app .lock [aria-invalid=true]{border-color:var(--bad);outline-color:var(--bad)}
+#problem{color:var(--bad);font-weight:620}
+#problem:empty{margin-top:-8px}
+.app .lock .go{height:56px;border-radius:17px;margin-top:8px;font-size:18px}
+.lock[aria-busy=true] .mark path:last-child{animation:drive .5s linear infinite}
+@keyframes drive{to{stroke-dashoffset:5.6}}
+.app .lock ul{display:grid;gap:10px;padding-left:20px;list-style:disc;overflow-wrap:anywhere}
+@container dev (max-width:759px){
+  .lk{place-items:start center;padding:calc(var(--sat) + min(92px,11cqh)) 20px 20px}
+}

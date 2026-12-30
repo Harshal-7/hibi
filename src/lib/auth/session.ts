@@ -29,13 +29,13 @@ export type Session = Pick<SessionRow, "device" | "createdAt" | "expiresAt">;
 /** Plain-language list of what's missing, shown on the sign-in page. */
 export function authSetupProblems(): string[] {
   const problems: string[] = [];
-  if (!process.env.DATABASE_URL) problems.push("DATABASE_URL isn't set: connect Neon in Vercel → Storage.");
+  if (!process.env.DATABASE_URL) problems.push("DATABASE_URL isn’t set: connect Neon in Vercel → Storage.");
   if (!process.env.PASSPHRASE_HASH?.startsWith("scrypt:")) {
-    problems.push("PASSPHRASE_HASH isn't set: the scrambled form of your passphrase (pnpm auth:hash).");
+    problems.push("PASSPHRASE_HASH isn’t set: the scrambled form of your passphrase (pnpm auth:hash).");
   } else if (isPublicTestHash(process.env.PASSPHRASE_HASH) && process.env.VERCEL) {
     problems.push("PASSPHRASE_HASH is the public test one from .env.example. The live site needs its own (pnpm auth:hash --vercel).");
   }
-  if (!sessionSecret()) problems.push("SESSION_SECRET isn't set: the key that signs the sign-in cookie (pnpm auth:secret).");
+  if (!sessionSecret()) problems.push("SESSION_SECRET isn’t set: the key that signs the sign-in cookie (pnpm auth:secret).");
   return problems;
 }
 

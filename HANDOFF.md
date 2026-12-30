@@ -4,23 +4,27 @@ For anyone, or any Claude account, picking this up. Read this, then [TASKS.md](T
 
 ## What it is
 
-A private planner for one person: today's list, to-dos, calendar, habits and goals. A drawn scene moves on by one stop
-each time something is done, and its sky follows the clock. Every feature fills itself in or takes under ten seconds to log.
+A private planner for one person: today's list, to-dos, calendar, habits and goals, and seven smaller pages under More.
+A drawn scene moves on by one stop each time something is done, and its sky follows the clock. Every feature fills itself
+in or takes under ten seconds to log.
 
 The code is public. The planner itself is not: it is locked with a passphrase, and its data lives only in the database.
 
 ## Where it stands
 
 - **Round 1 is built:** Today, To-dos, Calendar, Habits, Goals, More and the lock page, on laptop and phone.
-- **Going live:** see the top of [TASKS.md](TASKS.md).
-- **Checked:** unit tests, types, lint, a production build, and 47 browser checks each at laptop and phone size in Chrome.
-- **Not checked yet:** Safari and a real phone.
+- **Settings are built:** the picture, the time of day, the layout, the letters and the habits. The choice is saved with the planner, so every device has it.
+- **Seven pages under More are built:** Money, Vision board, Sleep, Walk, When did I last, The year in colours and Postcards. [docs/plan.md](docs/plan.md) says what each one does.
+- **Live since 30 December 2026** at https://hibi.huhharshal.com: Vercel, a Neon database in Singapore, and a private Blob store for the Sunday backups.
+- **What is next:** [TASKS.md](TASKS.md).
+- **Checked:** 520 unit tests, types, lint, a production build, and 578 browser checks in Chrome at laptop and phone size. The pages were also checked in other pictures, layouts and letters, and the phone screens in Safari's engine.
+- **Not checked yet:** a real phone.
 
 ## Start on a new computer or account
 
 1. Clone the repo, or pull the newest `main` if it is already there.
-2. Follow "Run it on your computer" in [README.md](README.md). It starts with an empty planner or a made-up one.
-3. Real data is only on the live site. Nothing here needs it.
+2. Follow "Run it on your computer" in [README.md](README.md). `pnpm dev` starts with an empty planner, `pnpm demo` with a made-up one.
+3. Real data is only on the live site. Nothing here needs it, and the two never mix: see "Made-up data or your own" in the README.
 4. To publish work you need a GitHub sign-in that may push to this repo (`gh auth login`). A push to `main` deploys by itself, so no Vercel sign-in is needed.
 
 ## Working from two places
@@ -46,7 +50,18 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 - Score: a streak with one free miss a week, and how much of today is done. No points, no levels.
 - A day runs from 4 am to 4 am, India time. Weeks start on Monday.
 - No AI inside the app. Google Calendar will be read only.
-- Look: Hill road picture, picture all around, clean letters. Fort trek and Night train are kept for the settings page.
+- Look: chosen in Settings. A new planner starts with Hill road, the picture all around, clean letters and the light of the clock. The lock page always has the picture all around.
+- Light: by the clock in India it is morning from 5, afternoon from 11, evening from half past four and night from 7. It can be held at one of them. Sleep is always at night.
+- Add form: "The card", picked out of three. What was typed in a new one stays when it is closed with a tap outside, until the end of the day. A day or a time that is tapped after that wins over the old one.
+- A weekly event repeats on the weekday of its day, until other weekdays are picked.
+- On a phone the bar has Today, Calendar, plus, Goals and More. To-dos and Habits are the first two on More.
+- Today shows at most two lines above the list, in this order: last night's sleep, a birthday, a postcard, something it is time for again.
+- Money: "a day" is what is left, divided by the days left, and today counts. What repeats every month counts from the 1st.
+- Vision board: photos are made small in the browser and lose the place where they were taken. They are kept in the database, and in every backup.
+- Sleep: eight hours or more is a full moon. One night is one stretch, without naps.
+- Walk: an island with 24 stops, 120 km around. When did I last: "how often" is learned from the last times, or set.
+- A postcard comes back after a month and after a year.
+- The planner is read again when its window gets the focus, not every minute. Otherwise the database would never sleep, and that can cost money.
 - Every action is a small change that can be sent twice without harm. That is what makes it work offline.
 - Goal progress is simply steps done out of all steps.
 - Preview builds have no database, so a branch can never touch real data.
@@ -60,7 +75,7 @@ The code is public. The planner itself is not: it is locked with a passphrase, a
 | All planned features | [docs/plan.md](docs/plan.md) |
 | Steps and prompts, as a page | [docs/start-here.html](docs/start-here.html) |
 | Round 1 pages with every part of the app, clickable | [design/round1.html](design/round1.html) |
-| The look picker: the model for the settings page | [design/today.html](design/today.html) |
+| The first sketch of the pictures, layouts and letters in Settings | [design/today.html](design/today.html) |
 | How to change and rebuild those two | [design/src/README.md](design/src/README.md) |
 | Rules for a new picture | [design/src/BRIEF.md](design/src/BRIEF.md) |
 | Code map, checks, going online | [README.md](README.md) |

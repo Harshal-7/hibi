@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addMonths, clock, dayOf, daysBetween, inYear, isDay, lengthText, minuteOf, mondayOf, nearDay, weekday } from "./day";
+import { addMonths, clock, dayFrom, dayOf, daysBetween, inYear, isDay, lastOfMonth, lengthText, minuteOf, mondayOf, nearDay, shortLength, weekday } from "./day";
 
 describe("days", () => {
   it("runs from 4 am to 4 am in India", () => {
@@ -20,6 +20,8 @@ describe("days", () => {
     expect(addMonths("2027-12-31", 2)).toBe("2028-02-29");
     expect(inYear("2024-02-29", 2027)).toBe("2027-02-28");
     expect(inYear("2024-02-29", 2028)).toBe("2028-02-29");
+    expect(lastOfMonth("2028-02-03")).toBe("2028-02-29");
+    expect([dayFrom(2027, 2, 3), dayFrom(2027, 2, 30)]).toEqual(["2027-02-03", null]);
   });
   it("rejects dates that don't exist", () => {
     expect(isDay("2027-02-28")).toBe(true);
@@ -30,6 +32,7 @@ describe("days", () => {
     expect(nearDay("2027-01-22", "2027-01-20")).toBe("Fri, 22 Jan");
     expect(nearDay("2028-01-22", "2027-01-20")).toBe("Sat, 22 Jan 2028");
     expect([clock(0), clock(720), clock(1110)]).toEqual(["12:00 am", "12:00 pm", "6:30 pm"]);
-    expect([lengthText(45), lengthText(60), lengthText(75)]).toEqual(["45 min", "1 h", "1 h 15 min"]);
+    expect([45, 60, 90, 120].map(lengthText)).toEqual(["45 min", "1 hour", "90 min", "2 hours"]);
+    expect([45, 60, 75].map(shortLength)).toEqual(["45 min", "1 h", "1 h 15 min"]);
   });
 });

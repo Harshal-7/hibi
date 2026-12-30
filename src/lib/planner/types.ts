@@ -1,4 +1,5 @@
 import type { Day } from "@/lib/day";
+import type { Look } from "@/lib/look";
 
 /**
  * Everything the app knows, as plain data. The browser keeps all of it (a year is a few thousand
@@ -12,11 +13,16 @@ export const MARKS = [
   "square-check-big", "repeat", "calendar-days", "flag", "book-open", "graduation-cap", "code-xml", "send", "video", "phone", "dumbbell", "footprints",
   "heart", "coffee", "music", "plane", "shopping-basket", "wallet", "zap", "globe", "cake", "moon-star", "sun", "あ",
 ] as const;
-export type Mark = (typeof MARKS)[number];
+/** More of them, for what isn't added with the add form. */
+export const MORE_MARKS = [
+  "house", "bed", "scissors", "smile", "droplets", "hard-drive", "bike", "bus", "clapperboard", "shirt", "pill", "wrench",
+  "gift", "piggy-bank", "utensils", "fuel", "wifi", "paw-print", "sprout", "glasses", "key-round", "washing-machine", "banknote", "briefcase",
+] as const;
+export type Mark = (typeof MARKS)[number] | (typeof MORE_MARKS)[number];
 
-type Look = { id: string; tile: Tone; icon: Mark };
+type Tiled = { id: string; tile: Tone; icon: Mark };
 
-export type Todo = Look & {
+export type Todo = Tiled & {
   title: string;
   /** null when it isn't planned yet; `list` then says where it waits. */
   date: Day | null;
@@ -34,7 +40,7 @@ export type Todo = Look & {
   nextId: string | null;
 };
 
-export type PlannerEvent = Look & {
+export type PlannerEvent = Tiled & {
   title: string;
   date: Day;
   min: number | null;
@@ -46,7 +52,7 @@ export type PlannerEvent = Look & {
   goalId: string | null;
 };
 
-export type Habit = Look & {
+export type Habit = Tiled & {
   name: string;
   /** "days": on the weekdays in `on`. "times": any `times` days of the week. */
   pattern: "days" | "times";
@@ -64,7 +70,7 @@ export type Habit = Look & {
 /** `done` is kept with the day, so changing a target later doesn't undo days already done. */
 export type HabitLog = { amount: number; done: boolean };
 
-export type Goal = Look & {
+export type Goal = Tiled & {
   name: string;
   by: Day | null;
   /** A word after the date, such as "expected". */
@@ -75,7 +81,45 @@ export type Goal = Look & {
   sort: number;
 };
 
+/** How a day was, from 0 to 4. */
+export const MOODS = ["Rough", "Low", "Okay", "Good", "Great"];
 export type DayNote = { closed: boolean; mood: number | null; line: string };
+
+/** The night before a day, by the clock: minutes from that day's midnight. Going to bed at 11:40 pm the evening before is -20. */
+export type Night = { bed: number | null; up: number | null };
+
+/** Something done once in a while, such as changing the sheets. */
+export type Rare = Tiled & {
+  name: string;
+  /** How many days between two times. null: Hibi learns it from the days it was done. */
+  every: number | null;
+  sort: number;
+};
+
+/** Where money comes from, or where it goes. */
+export type Flow = Tiled & {
+  name: string;
+  way: "in" | "out";
+  /** What comes or goes every month by itself, such as rent. Each amount counts from its month ("2027-01") on, so older months keep theirs. */
+  monthly: { from: string; amount: number }[];
+  sort: number;
+};
+export type Payment = { id: string; flowId: string; date: Day; amount: number; note: string };
+
+/** Something on the vision board. Places and sizes are in thousandths of the board's width. */
+export type Pin = {
+  id: string;
+  kind: "photo" | "drawing" | "note";
+  /** The id of the photo, or the name of the drawing. */
+  picture: string | null;
+  text: string;
+  tile: Tone;
+  goalId: string | null;
+  x: number; y: number; size: number;
+  /** In degrees. */
+  turn: number;
+  sort: number;
+};
 
 export type Profile = {
   name: string;
@@ -84,6 +128,11 @@ export type Profile = {
   /** The word of each year. */
   words: Record<string, string>;
   lastDownload: Day | null;
+  look: Look;
+  /** The habits on the card on Today. null until someone chooses: then it is the first three. */
+  shown: string[] | null;
+  /** The habit that moves you along on the Walk page, and how far one time goes. null: the first habit with footsteps on it. */
+  walk: { habitId: string | null; km: number } | null;
 };
 
 export type Planner = {
@@ -96,7 +145,17 @@ export type Planner = {
   days: Record<Day, DayNote>;
   /** Events ticked as attended: "<event id>@<day>". */
   seen: Record<string, true>;
+  nights: Record<Day, Night>;
+  rares: Rare[];
+  /** The days each of them was done, the newest first. */
+  did: Record<string, Day[]>;
+  flows: Flow[];
+  payments: Payment[];
+  pins: Pin[];
 };
+
+/** Something as it was saved before it had these. */
+export type Older<T, New extends keyof T> = Omit<T, New> & Partial<Pick<T, New>>;
 
 /** What happens to the planner. The browser and the server both apply the same list of these. */
 export type Change =
@@ -104,8 +163,21 @@ export type Change =
   | { do: "event"; row: PlannerEvent }
   | { do: "habit"; row: Habit }
   | { do: "goal"; row: Goal }
-  | { do: "remove"; kind: "todo" | "event" | "habit" | "goal"; id: string }
+  | { do: "remove"; kind: "todo" | "event" | "habit" | "goal" | "rare" | "flow" | "payment" | "pin"; id: string }
   | { do: "log"; habitId: string; date: Day; amount: number; done: boolean }
   | { do: "seen"; eventId: string; date: Day; on: boolean }
   | { do: "day"; date: Day; closed: boolean; mood: number | null; line: string }
-  | { do: "profile"; name?: string; word?: { year: string; word: string }; lastDownload?: Day };
+  | { do: "profile"; name?: string; word?: { year: string; word: string }; lastDownload?: Day }
+  | ({ do: "look" } & Partial<Look>)
+  /** All habits in their new order. */
+  | { do: "order"; habits: string[] }
+  /** The habits the card on Today shows. */
+  | { do: "shown"; habits: string[] }
+  /** Without a time to bed and a time up it is gone. */
+  | { do: "night"; date: Day; bed: number | null; up: number | null }
+  | { do: "walk"; habitId: string | null; km: number }
+  | { do: "rare"; row: Rare }
+  | { do: "did"; rareId: string; date: Day; on: boolean }
+  | { do: "flow"; row: Flow }
+  | { do: "payment"; row: Payment }
+  | { do: "pin"; row: Pin };

@@ -1,0 +1,46 @@
+/* To-dos. With Habits: a list with a card beside it. */
+@container dev (min-width:760px){
+  :where([data-layout=around]):is([data-page="To-dos"],[data-page=Habits]){
+    .scroll{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,var(--list-w)) minmax(150px,1fr);gap:16px 26px;padding:20px 20px 20px 134px}
+    .top,.panel,.wid{position:relative;inset:auto;width:auto}
+    .top{padding-top:20px}
+    .panel{grid-row:1/3;align-self:start;max-height:100%}
+    .wid{grid-area:2/2;place-self:end;width:min(var(--card-w),100%);grid-template-columns:minmax(0,1fr)}
+  }
+}
+/* Too narrow for the card beside the list: it goes below, and the list ends above it. */
+@container dev (min-width:760px) and (max-width:1049px){
+  :where([data-layout=around]):is([data-page="To-dos"],[data-page=Habits]){
+    .scroll{grid-template-rows:auto minmax(0,1fr) auto}
+    .wid{grid-area:3/1/4/3}
+  }
+}
+
+/* The four lists */
+[data-page="To-dos"]{--list-w:510px;--card-w:430px}
+.lists{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px -4px 12px}
+.app .lists button{display:grid;justify-items:start;gap:2px;padding:11px 6px 10px 13px;border-radius:17px;background:var(--wash);font-size:15.5px;font-weight:600;color:var(--muted);transition:background .15s,transform .15s}
+.lists b{font:var(--dw) 25px/1 var(--display);color:var(--ink)}
+@media (hover:hover){.app .lists button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--ink) 13%,transparent)}}
+.app .lists button:active{transform:scale(.97)}
+.app .lists [aria-pressed=true]{background:var(--sel);color:var(--sel-ink)}.lists [aria-pressed=true] b{color:inherit}
+
+/* What is in them */
+[data-page="To-dos"] .row{grid-template-columns:auto minmax(0,1fr) auto}
+[data-page="To-dos"] .part:first-child{margin-top:20px}
+.gl{display:flex;align-items:center;gap:5px;max-width:100%}
+.gl .i{width:15px;height:15px}
+.gl u{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+@container dev (min-width:760px){
+  [data-page="To-dos"] .plain{max-height:min(360px,50cqh);overflow:hidden auto;scrollbar-width:none;margin-inline:-22px;padding:0 22px 12px;mask:linear-gradient(#000 calc(100% - 16px),transparent)}
+  :where([data-layout=around])[data-page="To-dos"]{
+    .p-body{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+    .list{overflow:hidden auto;scrollbar-width:none;margin:0 -22px;padding:0 22px 16px;mask:linear-gradient(#000 calc(100% - 16px),transparent)}
+  }
+}
+@container dev (min-width:760px) and (max-width:1049px){
+  :where([data-layout=around])[data-page="To-dos"] .plain{max-height:26cqh}
+}
+@container dev (max-width:759px){
+  .lists{gap:6px;margin:14px -8px 8px}.app .lists button{padding:10px 6px 10px 7px;font-size:15px}
+}

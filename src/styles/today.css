@@ -1,0 +1,127 @@
+/* Today */
+/* Balanced lines would be "Good" and "afternoon, Asha". */
+[data-page=Today] .hello h1{text-wrap:wrap}
+.main-thing{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;cursor:pointer}
+.main-thing small{display:block;font-size:15.5px;font-weight:650;color:var(--accent);line-height:1.3}
+.main-thing .txt b{font:var(--dw) 27px/1.16 var(--display);letter-spacing:var(--ds);overflow-wrap:anywhere}
+.main-thing .txt span{margin-top:3px}
+.main-thing .tick{width:46px;height:46px}.main-thing .tick .i{width:26px;height:26px}
+.app[data-time=night] .glass .main-thing small{color:var(--mark)}
+[data-layout=around] .main-thing{margin:0 -8px 18px;padding:16px 14px 17px;border-radius:21px;background:color-mix(in srgb,#fff 72%,transparent);gap:14px}
+.app[data-time=night][data-layout=around] .main-thing{background:rgba(255,255,255,.1)}
+[data-layout=around] .main-thing .txt b{font-size:21px;text-wrap:balance}
+[data-layout=around] .main-thing .tile.lg{width:48px;height:48px;border-radius:15px}
+[data-layout=around] .main-thing .tick{width:40px;height:40px}
+/* The whole row ticks, so its circle answers wherever you point. */
+@media (hover:hover){[data-page=Today] :is(.row,.main-thing):hover .tick:not([aria-checked=true]){box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--accent) 72%,var(--ink))}}
+[data-page=Today] :is(.row,.main-thing):active .tick{scale:.95}
+
+/* How far the day has come */
+.ring{display:inline-flex;align-items:center;gap:9px;font-size:17px;font-variant-numeric:tabular-nums}
+.ring svg{width:32px;height:32px;rotate:-90deg}
+.ring circle{fill:none;stroke:var(--ring);stroke-width:5.5;opacity:.5}
+.ring .f{stroke:var(--accent);opacity:1;stroke-linecap:round;transition:stroke-dasharray .28s}
+.ring .f[stroke-dasharray^="0 "]{opacity:0}
+.app[data-time=night] .ring .f{stroke:var(--mark)}
+
+/* The date, and a birthday coming up */
+.app .back{position:relative;width:auto;height:32px;padding:0 13px;margin-left:6px;border-radius:11px;background:var(--g2);border:1px solid var(--g-line);color:var(--g-ink);font-size:15.5px;font-weight:650}
+.back::before{content:"";position:absolute;inset:-7px 0}
+.app .heads ~ .heads ~ .heads{display:none}
+.app .heads{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;width:calc(100% + 16px);margin:-8px -8px 18px;padding:12px 14px;border-radius:17px;text-align:left;background:color-mix(in srgb,var(--c) 13%,transparent);font-size:16px;font-weight:600;line-height:1.3}
+@media (hover:hover){.app .heads:hover{background:color-mix(in srgb,var(--c) 21%,transparent)}}
+.app :is(.heads,.all):active{scale:.98}
+.heads .i{color:var(--c)}.app[data-time=night] .heads .i{color:#ff9cc3}
+.heads span{text-wrap:balance;overflow-wrap:anywhere}
+.heads b{font-size:15.5px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+
+/* The Habits and Goals cards. A card goes by its own width: a tile from 440 px, one line from 366, two lines below. */
+[data-page=Today] .wid>.glass{container:card/inline-size}
+.habits,.h-days{--run:46px;--row:59px}
+.h-days{display:grid;grid-template-columns:repeat(7,var(--col));gap:var(--gap);margin-right:calc(var(--run) + 12px);font-size:15px;font-weight:600;color:var(--muted);text-align:center}
+.h-days .t{color:var(--ink);font-weight:750}
+.habits,.goals{margin-top:4px}
+.habit{display:grid;grid-template-columns:auto minmax(0,1fr) auto var(--run);align-items:center;column-gap:12px;padding:8px 0}
+.habit .txt b,.goal .txt b{font-size:17px;overflow-wrap:anywhere}
+.habit .txt span,.goal .txt span{font-size:15px;text-wrap:balance}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:9px 0 7px}
+.goal .big{white-space:nowrap}
+.app .all{position:relative;display:flex;align-items:center;margin-right:-4px;border-radius:8px;font-size:16px;font-weight:600;color:var(--muted)}
+.all::before{content:"";position:absolute;inset:-11px -8px}
+.all .i{width:18px;height:18px}
+@media (hover:hover){.app .all:hover{color:var(--ink)}}
+@container card (min-width:600px){.habits,.h-days{--col:28px;--gap:9px}}
+@container card (max-width:439px){
+  .habits,.h-days{--col:20px;--gap:4px}
+  .habit{grid-template-columns:minmax(0,1fr) auto var(--run)}
+  .habit .tile{display:none}
+}
+@container card (max-width:365px){
+  /* Name and run above, pattern and days below. The last column is as wide as a run. */
+  .habits,.h-days{--col:clamp(20px,(100cqi - 146px)/7,23px);--row:67px}
+  .h-days{margin-right:0}
+  .habit{grid-template:"name name run" "when days days"/minmax(0,1fr) calc(7*var(--col) + 6*var(--gap) - 82px) 70px;row-gap:5px}
+  .habit .txt{display:contents}
+  .habit .txt b{grid-area:name}
+  .habit .txt span{grid-area:when}
+  .habit .dots{grid-area:days}
+  .habit .run{grid-area:run;align-self:baseline;white-space:nowrap}
+  .habit .run :is(b,span){display:inline}
+  .habit .run span{margin-left:4px}
+}
+@container card (max-width:289px){
+  /* No room for the pattern: the week takes the whole line. */
+  .habits,.h-days{--col:min(24px,(100cqi - 24px)/7)}
+  .hd{flex-wrap:wrap}
+  .hd h2{line-height:30px}
+  .h-days{width:100%;margin-top:3px;justify-content:space-between}
+  .habit{grid-template:"name run" "days days"/minmax(0,1fr) auto;column-gap:8px}
+  .habit .txt span{display:none}
+  .habit .dots{justify-content:space-between}
+  .goal{align-items:baseline}
+  .goal .txt{display:contents}
+  .goal .txt b{grid-column:1/-1}
+  .goal .way{margin-top:16px}
+}
+@container dev (min-width:760px){
+  :where([data-layout=around]){
+    &[data-page=Today]{--panel:clamp(300px,36cqw,400px);--rows:5.5}
+    &[data-page=Today] .panel{width:var(--panel)}
+    &[data-page=Today] :is(.top,.wid){left:calc(var(--panel) + 160px)}
+    &[data-page=Today] .p-head{padding-bottom:0}
+    &[data-page=Today] .p-body{padding:12px 22px 26px;mask:linear-gradient(transparent,#000 12px calc(100% - 26px),transparent)}
+    /* Both cards stay below the greeting. */
+    &[data-page=Today] .wid{grid-template:minmax(0,1fr)/minmax(0,1.5fr) minmax(min(248px,50% - 8px),1fr);max-height:max(240px,100cqh - 316px)}
+    &[data-page=Today] .wid>.glass{display:flex;flex-direction:column}
+    :is(.habits,.goals){min-height:0;max-height:max-content;margin:4px -8px -12px;padding:0 8px 12px;border-radius:12px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;mask:linear-gradient(#000 calc(100% - 18px),transparent)}
+    /* A list that scrolls can have the focus, and its fade would cut a ring outside it. */
+    &.app :is(.habits,.goals):focus-visible{outline-offset:-3px}
+    .heads:first-child{margin-top:0}
+    /* A long list stops halfway through a row, so you see that it goes on. Next to a higher card it shows more. */
+    .habits{flex:1 1 calc(var(--rows)*var(--row))}
+    /* The third goal shows next to five habits, where it has the room. */
+    .wid:not(:has(.habit:nth-child(5))) .goal:nth-child(3){display:none}
+  }
+}
+@container dev (min-width:1600px){:where([data-layout=around])[data-page=Today] .wid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@container dev (min-width:760px) and (max-height:859px){.app{--rows:4.5}}
+@container dev (min-width:760px) and (max-height:719px){.app{--rows:3.5}:where([data-layout=around]) .wid .goal:nth-child(3){display:none}}
+/* Not wide enough for two cards: one above the other, and what doesn't fit is a scroll away. */
+@container dev (min-width:760px) and ((max-width:959px) or ((max-width:1089px) and (min-height:880px))){
+  :where([data-layout=around]){
+    &[data-page=Today] .wid{grid-template:none/minmax(0,1fr);bottom:0;max-height:max(46cqh,100cqh - 400px);padding-bottom:20px;border-radius:28px 28px 0 0;overflow:hidden auto;scrollbar-width:none}
+    :is(.habits,.goals){flex:none;overflow:visible;mask:none}
+    &[data-page=Today]:has(.back) .pills{display:none}
+  }
+}
+@container dev (min-width:760px) and (max-width:899px){
+  :where([data-layout=around]) :is(.date span,.streak) i{display:none}
+}
+@container dev (max-width:379px){.date span i{display:none}}
+@container dev (max-width:759px){
+  .main-thing{gap:14px}
+  .main-thing .txt b{font-size:23px;text-wrap:balance}
+  .main-thing .tile.lg{width:52px;height:52px;border-radius:17px}
+  [data-layout=around] .main-thing{gap:12px}
+  .app:has(.back) .pills{display:none}
+}

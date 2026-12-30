@@ -1,0 +1,57 @@
+/* The drawing. Until it is there, there is only sky, so nothing flashes. */
+.pic{position:absolute;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky3) 60%,var(--ground))}
+.pic svg.sc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sc :is(.cloud,.birds,.fine){transition:opacity .7s}.sc .away{opacity:0}
+.pic svg.sc{animation:fade .5s both}
+@keyframes fade{from{opacity:0}}
+/* When the light turns, the page fades as a whole, so the picture doesn't fade once more by itself. */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.7s}
+:root:active-view-transition :is(.pic,.pic *){transition:none}
+
+/* Each picture brings its own accent, a lighter one on the dark cards at night. */
+.app[data-scene=fort]{--accent:#b8470a;--accent-2:#953807;--soft:#fdeedf;--mark:#ff8b1f}
+.app[data-scene=train]{--accent:#3b43ab;--accent-2:#2e3590;--soft:#eaecfb;--mark:#ff5f40}
+.app[data-time=night][data-scene=road]{--accent:#27805f}
+.app[data-time=night][data-scene=fort]{--accent:#c2510f;--mark:#ffa552}
+.app[data-time=night][data-scene=train]{--accent:#5f69e6;--mark:#ff9d86}
+.still *{animation:none!important}
+
+/* The open sky of Fort trek is on its right. In a wide window the words stand there; in a narrow one the mountain moves over. */
+@container dev (min-width:760px){
+  .app[data-sky=right][data-layout=around]:not([data-page=Walk],[data-page=Board]) .hello h1{font-size:clamp(34px,3cqw,52px)}
+}
+@container dev (min-width:760px) and (max-width:1399px){
+  .app[data-sky=right][data-layout=around][data-page=Today] .hello{max-width:max(300px,100cqw - 800px)}
+  .app[data-sky=right][data-layout=around][data-page=Today] .sub{max-width:max(260px,100cqw - 860px)}
+}
+@container dev (min-width:1000px) and (max-width:1399px){
+  .app[data-sky=right][data-layout=around]:not([data-page=Walk],[data-page=Board]){
+    .pills{left:min(800px,100cqw - 240px);right:auto;top:36px}
+    &:has(.back) .pills{display:none}
+    &[data-page=Today] .hello{margin-top:10px}
+  }
+}
+@container dev (min-width:1400px){
+  .app[data-sky=right][data-layout=around]:not([data-page=Walk],[data-page=Board]){
+    .top{position:absolute;left:auto;right:20px;top:32px;max-width:30cqw;margin:0;padding:0;display:grid;justify-items:end;text-align:right}
+    .hello{display:grid;justify-items:end}
+    .date{margin:0 140px 0 0}
+    .date+.hello{margin-top:19px}
+    &[data-page=Goals] .top{top:88px}
+    &[data-page=Settings] .top{position:sticky;margin:0 20px 0 auto}
+  }
+}
+/* In a low window the words on these pages stand on the land, so there is mist behind them. */
+@container dev (min-width:760px) and (max-height:719px){
+  .app[data-layout=around] .pic:not(.still)::after{content:"";position:absolute;inset:0 0 auto;height:270px;background:radial-gradient(300px 150px at var(--mist),color-mix(in srgb,var(--sky3) 46%,transparent) 50%,transparent)}
+  .app[data-scene=train][data-page=Goals]{--mist:320px 110px}
+}
+@container dev (min-width:1400px) and (max-height:719px){.app[data-scene=fort][data-page=Goals]{--mist:calc(100% - 170px) 145px}}
+@container dev (min-width:760px) and (max-width:999px) and (max-height:719px){.app[data-scene=fort][data-page=Habits]{--mist:725px 100px}}
+/* The small picture of Day as a route leaves out what is right in front, or scraps of it would stand on its edge, and the thin things behind the words. */
+@container dev (max-width:759px){.app[data-layout=route] .sc :is(.near,.fine,[data-id=refl]){display:none}}
+/* On a phone the words stand on the mountain, so its top stays in haze until you get there. */
+@container dev (max-width:759px){
+  .app[data-scene=fort][data-layout=around]:not([data-page=Calendar],[data-page=Lock],[data-page=Walk]) .pic:not(.still)::after{content:"";position:absolute;inset:0 0 auto;height:calc(var(--sat) + 160px);background:linear-gradient(var(--sky1),color-mix(in oklab,var(--sky1),var(--sky2)) 36%,var(--sky2) 56%,color-mix(in oklab,var(--sky2) 78%,transparent) 68%,color-mix(in oklab,var(--sky2) 30%,transparent) 85%,transparent)}
+  .app[data-scene=fort][data-layout=around][data-page=Today] .pic:not(.still)::after{height:calc(var(--sat) + 206px)}
+}
