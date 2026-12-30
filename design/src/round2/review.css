@@ -1,0 +1,19 @@
+/* The bar around the app. It is not a part of Hibi. */
+#page{height:100dvh}
+.review{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);background:#1d2433;color:#e8ebf3;font:600 15px/1.2 "Geist",system-ui,sans-serif}
+.review>header{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:5px 12px}
+.review>header :is(nav,div){display:flex;gap:2px}
+.review>header nav{margin-right:auto}
+.review>header>div{padding:3px;border-radius:11px;background:rgba(255,255,255,.09)}
+.review>header :is(button,select){height:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+.review>header>div button{height:38px;border-radius:8px}
+.review>header button:hover:not([aria-pressed=true]){background:rgba(255,255,255,.1)}
+.review>header [aria-pressed=true]{background:#fff;color:#1d2433}
+.review>header :focus-visible{outline:3px solid #8fa8ff;outline-offset:1px}
+.review>header select{display:none}
+.review option{color:#1d2433}
+.review main{position:relative;min-height:0;display:grid;place-items:center}
+.review .device{width:100%;height:100%}
+.review[data-phone=true] .device{width:375px;height:min(812px,100% - 24px);border-radius:38px;box-shadow:0 0 0 9px #0b0f18,0 0 0 11px #46506a}
+@media (max-width:1400px){.review>header nav{display:none}.review>header select{display:block;margin-right:auto;background:rgba(255,255,255,.12)}}
+@media (max-width:759px){.review>header .size{display:none}.review>header{gap:4px;padding:4px 8px;flex-wrap:nowrap;font-size:15px}.review>header :is(button,select){padding:0 8px}}

@@ -24,6 +24,18 @@ node contrast.mjs "$PWD/../round1.html" round1
 
 `app.js` and `app.css` feed both pages, so rebuild and test both after changing them.
 
+## The round 2 pages
+
+`round2.html` one folder up holds the round 2 pages: Work, Money with Savings, Bills and Budget, and what changes on Today, Calendar, Settings and More. It stands on the app's own components and styles (`src/`), so it looks like the app of today. Its sources are in `round2/`. Run `pnpm install` once in the main folder first.
+
+```bash
+node round2/build.mjs
+node round2/test.mjs                   # clicks through everything, reads every page, about 4 minutes
+node round2/open.mjs <folder>          # a picture of every page, laptop and phone, filled in and on the first visit
+```
+
+`round2.html#bare&page=Savings` shows one page without the bar around it. Add `&first` for the first visit. After a change in `src/`, build and test it again: it takes over what the app does.
+
 Run the checks one after another. Two test browsers at once slow each other down on this Mac.
 
 | File | What it is |
