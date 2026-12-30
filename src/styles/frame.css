@@ -1,0 +1,111 @@
+/* What is around every page: the side bar, the bottom bar, the add line and short messages. */
+/* --bar is the cards' own colour, without the picture shining through. useKeyboard sets --kb and --kt. */
+.app{--bar:#fff;--kb:0px;--kt:0px}
+.app[data-time=evening][data-layout=around]{--bar:#fffaf8}
+.app[data-time=night]{--bar:#1c2253}
+/* Cards over the page that turn dark at night, like the cards on it. */
+.app[data-time=night] :is(.sheet,.cmp){--card:#232a66;--ink:#f4f3ff;--muted:#bfc4ec;--line:rgba(206,214,255,.18);--ring:rgba(206,214,255,.42);--wash:rgba(206,214,255,.12);--soft:rgba(206,214,255,.14);--accent-2:#f4f3ff}
+
+/* The pages' icons (nav-icons.tsx) are lines. The page you are on has its icon filled, in two colours. */
+.app .ni{--fill:var(--accent);width:28px;height:28px;fill:transparent;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.app[data-time=night] .ni{--fill:var(--g-ink)}
+.ni *{transition:fill .16s,stroke .16s}
+.ni text{font:750 11.6px/1 var(--body);letter-spacing:-.03em;fill:currentColor;stroke:none}
+.app .on>.ni{stroke:var(--fill)}
+.on>.ni .a{fill:var(--fill)}
+.on>.ni .m{fill:var(--mark)}
+.on>.ni .s{stroke:var(--mark)}
+.on>.ni path.n{stroke:var(--bar)}
+.on>.ni text.n{fill:var(--bar)}
+
+/* The add line */
+.quick{position:relative;display:flex;align-items:center;gap:10px}
+.quick label{align-self:stretch;display:grid;align-items:center;color:var(--accent)}
+.quick label .i{width:24px;height:24px}
+.app[data-time=night] .quick label{color:var(--mark)}
+.quick>span{position:relative;flex:1;min-width:0}
+.quick input{display:block;width:100%;height:46px;border:0;padding:0;background:none;outline:none!important;font-weight:550}
+.quick input::placeholder{color:var(--muted);opacity:1}
+/* What it understood sits on the edge above the words, so the line itself never moves. */
+.quick output{position:absolute;pointer-events:none;left:-3px;bottom:calc(100% - 6px);max-width:calc(100% + 60px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 11px 4px;border-radius:11px;background:var(--accent);color:#fff;font-size:15px;font-weight:650;line-height:1.35;font-variant-numeric:tabular-nums;animation:hint .2s cubic-bezier(.2,.9,.3,1)}
+.quick output:empty{display:none}
+@keyframes hint{from{opacity:0;transform:translateY(7px)}}
+.app .quick .go{height:42px;padding:0 17px;border-radius:13px;font-size:16px}
+/* A browser keeps the cursor out of the scroll padding, so in a line that sticks inside it every letter would move the page. */
+.app .scroll:has(.quick input:focus){scroll-padding-bottom:0}
+.quick:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+:where([data-layout=around]){
+  .panel .quick{margin:0 14px 14px;padding:0 9px 0 15px;height:58px;border-radius:19px;background:color-mix(in srgb,#fff 72%,transparent)}
+  &[data-time=night] .panel .quick{background:rgba(255,255,255,.12)}
+}
+
+/* Messages: one stack, so they never cover each other, above the keyboard of a tablet. */
+.dock{--up:32px;position:absolute;z-index:15;right:32px;bottom:calc(var(--up) + var(--kb));max-width:min(460px,calc(100% - 64px));display:grid;justify-items:end;pointer-events:none}
+.toast,.unsaved{pointer-events:auto;font-weight:600;line-height:1.35}
+.toast{display:flex;align-items:center;gap:16px;min-height:54px;padding:5px 20px;border-radius:18px;background:#1a2030;color:#fff;font-size:16.5px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 18px 40px -16px rgba(10,8,40,.6);visibility:hidden;opacity:0;transform:translateY(18px);transition:transform .26s cubic-bezier(.2,.9,.3,1),opacity .2s,visibility 0s .2s}
+.app[data-time=night] .toast{background:#f4f3ff;color:var(--sel-ink)}
+.toast.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.toast:has(button){padding-right:5px}
+.toast span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;margin:6px 0}
+.app .toast button{flex:none;height:44px;padding:0 16px;border-radius:13px;font-weight:700;background:color-mix(in srgb,currentColor 15%,transparent)}
+.app .toast button:active{background:color-mix(in srgb,currentColor 32%,transparent)}
+@media (hover:hover){.app .toast button:hover:not(:active){background:color-mix(in srgb,currentColor 24%,transparent)}}
+.unsaved{margin-top:10px;padding:4px 13px 5px;border-radius:12px;background:#fff6dc;color:#4a3500;font-size:15px;box-shadow:0 8px 22px -10px rgba(16,12,48,.5)}
+
+/* It can stay for hours: on a laptop it sits on the edge under the cards, on a phone the page ends higher. */
+.dock:has(.unsaved){--up:5px}
+
+/* Plus opens the add form. It is the only filled square in a bar. */
+.app :is(.rail,.tabbar) .plus{display:grid;place-items:center;align-content:center;padding:0;border-radius:17px;background:var(--accent);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.app :is(.rail,.tabbar) .plus:active{background:color-mix(in srgb,#000 12%,var(--accent))}
+@media (hover:hover){.app :is(.rail,.tabbar) .plus:hover:not(:active){background:color-mix(in srgb,#fff 11%,var(--accent))}}
+.plus .i{width:27px;height:27px;translate:0 -1px}
+
+/* The side bar */
+.tabbar{display:none}
+:where([data-layout=around]){
+  .rail{position:absolute;z-index:2;left:20px;top:20px;bottom:20px;width:96px;border-radius:30px;padding:18px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;overflow:hidden auto;scrollbar-width:none;color:var(--g-ink);background:linear-gradient(var(--g) 45%,var(--g2));border:1px solid var(--g-line);backdrop-filter:blur(26px) saturate(1.5)}
+  .rail .logo{margin-bottom:14px}.rail .logo b{display:none}.rail .mark{width:42px;height:42px}
+  /* In a low window the buttons give way before anything is cut off. */
+  .rail button{flex:0 1 76px;min-height:50px;width:100%;border-radius:22px;display:grid;justify-items:center;align-content:center;gap:4px;font-size:15px;font-weight:600;line-height:19px;color:var(--g-muted);transition:background .18s}
+  .rail button:is(:hover,:active){color:var(--g-ink)}
+  .rail .on{color:var(--g-ink);font-weight:700}
+  .rail .plus{flex:none;width:56px;height:56px;min-height:0;margin-top:auto}
+}
+/* Only where a button is as high as it is wide. In a lower window the icon alone tells the page. */
+@container dev (min-height:600px){
+  :where([data-layout=around]){
+    @media (hover:hover){.rail button:hover{background:color-mix(in srgb,var(--g-ink) 7%,transparent)}}
+    .rail button:active{background:color-mix(in srgb,var(--g-ink) 15%,transparent)}
+    .rail .on,.rail .on:is(:hover,:active){background:var(--bar);box-shadow:0 0 0 1px var(--g-hair),0 4px 12px -4px rgba(20,24,60,.28)}
+    &[data-time=night] .rail .on{background:#39418a;box-shadow:none}
+  }
+}
+@container dev (min-width:760px){
+  /* On a route the page is on the right, with the add line at its end. */
+  [data-layout=route] .dock{right:auto;left:32px;max-width:38cqw;justify-items:start}
+}
+@container dev (min-width:760px) and (max-height:500px){
+  :where([data-layout=around]){
+    .rail{padding-block:9px;gap:2px}
+    .rail .logo{display:none}
+  }
+}
+@container dev (max-width:759px){
+  /* --foot is the room a page leaves at its end, so nothing stops right above the bar. */
+  .app{--bar-h:calc(58px + max(10px,var(--sab) - 8px));--foot:calc(var(--bar-h) + 38px)}
+  [data-layout=around] .rail{display:none}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:absolute;z-index:8;inset:auto 0 0;height:var(--bar-h);background:var(--bar);box-shadow:0 -1px 0 var(--g-hair),0 -12px 30px -14px rgba(16,12,48,.28);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .app[data-time=night] .tabbar{box-shadow:0 -1px 0 var(--g-line),0 -16px 34px -12px rgba(3,4,20,.75)}
+  .app .tabbar button{display:grid;justify-items:center;align-content:start;gap:3px;padding-top:8px;font-size:15px;font-weight:600;line-height:19px;color:var(--g-muted);-webkit-tap-highlight-color:transparent}
+  .app .tabbar button:active{color:var(--g-ink)}
+  @media (hover:hover){.app .tabbar button:hover{color:var(--g-ink)}}
+  .app .tabbar button:focus-visible{outline-offset:-3px;border-radius:14px}
+  .app .tabbar .on{color:var(--g-ink);font-weight:700}
+  .app .tabbar .plus{position:relative;place-self:start center;width:50px;height:50px;margin-top:8px}
+  .plus::before{content:"";position:absolute;inset:-8px -11px -10px}
+  .app .dock{left:12px;right:12px;bottom:calc(var(--bar-h) + 12px);max-width:none;justify-items:center}
+  .app:has(.unsaved) .scroll{bottom:36px}
+  .app .quick{display:none}
+}
+@container dev (max-width:339px){.app .tabbar button{letter-spacing:-.03em}}

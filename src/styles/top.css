@@ -1,0 +1,190 @@
+/* Picture on top: a band with the drawing, the page under it. The first cards reach over its lower edge. */
+[data-layout=top]{
+  --band:clamp(280px,33.4cqh,380px);--lap:56px;--strip:104px;
+  .scroll>.pic{inset:0 0 auto;height:var(--band);border-radius:0 0 40px 40px}
+  /* Where the words stand on the land, haze keeps them clear of it. */
+  .scroll>.pic::after{content:"";position:absolute;inset:0 0 auto;height:var(--haze);background:linear-gradient(var(--sky1),color-mix(in oklab,var(--sky1),var(--sky2)) 40%,var(--sky2) 60%,color-mix(in oklab,var(--sky2) 72%,transparent) 74%,color-mix(in oklab,var(--sky2) 26%,transparent) 88%,transparent)}
+  .top,.calbar{color:var(--sky-ink)}
+  .vs,.fl button{background:var(--g2)}
+  .p-body{overflow:visible}
+  .scroll>.glass,:is(.wid,.cside)>.glass{border-radius:28px;box-shadow:0 22px 48px -22px rgba(18,20,58,.42)}
+  &[data-page=Today] :is(.panel,.wid>.glass){background:none;border:0;border-radius:0;box-shadow:none}
+
+  /* Once the picture has gone, a strip of the page keeps the tabs, or the clock of a phone, clear of what scrolls under them. It only follows the scroll, so it stays on with reduced motion. */
+  .scroll{background:inherit}
+  .scroll::before{content:"";display:block;position:sticky;top:0;z-index:4;height:var(--strip);margin-bottom:calc(-1*var(--strip));background:inherit;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent);pointer-events:none;opacity:0}
+  @supports (animation-timeline:scroll()){.scroll::before{animation:strip linear both!important;animation-timeline:scroll()!important;animation-range:calc(var(--band) - var(--lap) - 110px) calc(var(--band) - var(--lap) - 40px)!important}}
+
+  /* The main thing, or its empty place. Both are as high, so the week next to them stays put from day to day. */
+  .main-card{display:grid}
+  .main-thing{min-height:122px;padding:22px 26px 23px 22px;border-radius:inherit;text-align:left}
+  .none .tile{background:none;box-shadow:none;border:2.5px dashed var(--ring);color:var(--muted)}
+  .none .txt b{color:var(--muted)}
+  div.none{cursor:default}
+  @media (hover:hover){button.none:hover{background:var(--wash)}}
+  button.none:active{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+}
+
+/* The week. A filled day is the one on show, and today has the colour of the picture. */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:12px 14px}
+.app .week button{display:grid;justify-items:center;align-content:center;gap:3px;padding:9px 0 10px;border-radius:17px;font-size:15.5px;font-weight:600;color:var(--muted);transition:background .15s,transform .15s}
+.week b{font-size:21px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.app .week .past b{color:var(--muted);font-weight:550}
+.app .week button:not([aria-pressed=true]):hover{background:var(--wash)}
+.app .week button:active{transform:scale(.95)}
+.app .week button:disabled{opacity:.5;cursor:default;background:none;transform:none}
+.app .week [aria-current],.app .week [aria-current] b{color:var(--accent)}
+.app[data-time=night] .week [aria-current],.app[data-time=night] .week [aria-current] b{color:var(--mark)}
+.app .week [aria-pressed=true]{background:var(--sel);color:var(--sel-ink)}
+.app .week [aria-current][aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:inset 0 -3.5px 0 rgba(0,0,0,.16)}
+.app .week [aria-pressed=true] b{color:inherit}
+.app .week [aria-pressed=true] i{background:currentColor}
+
+@container dev (min-width:760px){
+  [data-layout=top]{
+    --side:max(clamp(36px,4.2cqw,60px),(100cqw - 1320px)/2);--haze:200px;--reach:24%;
+    /* Today opens with the picture, and More has little else to show. */
+    &[data-page=Today]{--band:clamp(min(430px,86cqh),57.8cqh,700px);--lap:66px;--haze:252px}
+    &[data-page=Today][data-scene=fort]{--band:clamp(min(470px,86cqh),max(61.4cqh,35.4cqw),900px);--haze:0px}
+    .scroll>.pic::after{-webkit-mask:linear-gradient(90deg,#000 var(--reach),transparent calc(var(--reach) + 34%));mask:linear-gradient(90deg,#000 var(--reach),transparent calc(var(--reach) + 34%))}
+    .scroll{display:grid;grid-template:"head head" calc(var(--band) - var(--lap)) "list side" auto/minmax(0,1.42fr) minmax(0,1fr);column-gap:22px;align-content:start;align-items:start;padding:0 var(--side);scroll-padding:var(--strip) 0 90px}
+    .scroll::before{grid-area:1/1/-1/-1;margin-inline:calc(-1*var(--side))}
+    .scroll::after{content:"";height:60px}
+    .scroll>*{position:relative}
+    .scroll>.pic{position:absolute}
+    .top,.calbar,.pills,.gnew{grid-area:head}
+    .panel,.calm{grid-area:list}
+    .wid,.cside{grid-area:side;display:grid;gap:22px}
+    :is(.wid,.cside)>.glass{padding:18px 24px 16px}
+
+    /* The tabs stay in view. The logo leaves with the picture. */
+    .rail{grid-area:1/1/-1/-1;place-self:stretch center;z-index:5;display:flex;flex-wrap:wrap;align-content:start;gap:0 2px;padding-top:20px;pointer-events:none}
+    .rail::before{content:"";position:sticky;top:20px;flex:0 0 100%;box-sizing:border-box;height:54px;margin-bottom:-49px;border-radius:19px;background:var(--g);border:1px solid var(--g-line);backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 0 0 1px rgba(18,20,58,.05),0 12px 30px -16px rgba(18,20,58,.4);pointer-events:auto}
+    .rail button{position:sticky;top:25px;height:44px;padding:0 17px;border-radius:14px;font-weight:600;font-size:16.5px;color:var(--g-muted);white-space:nowrap;pointer-events:auto;transition:background .15s}
+    .rail button:first-of-type{margin-left:5px}.rail button:last-of-type{margin-right:5px}
+    .rail button:hover{color:var(--g-ink);background:color-mix(in srgb,var(--g-ink) 7%,transparent)}
+    .rail button:active{background:color-mix(in srgb,var(--g-ink) 15%,transparent)}
+    .rail button:focus-visible{outline-offset:0}
+    .rail .on,.rail .on:is(:hover,:active){background:var(--sel);color:var(--sel-ink)}
+    .rail .ni{display:none}
+    .rail .plus{width:44px;margin-left:5px;border-radius:14px}
+    .rail .logo{position:absolute;top:30px;left:calc(50% - 50cqw + var(--side))}
+    .logo{color:var(--sky-ink)}
+
+    /* One line of words, so the traveller below stays in view. */
+    .top{padding-top:94px}
+    /* Else the greeting covers the lower half of the arrows. */
+    .date{position:relative;z-index:1}
+    .hello{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px 20px}
+    .hello h1{font-size:46px}
+    .hello :is(.sub,.year,.addb){margin:0}
+    .hello :is(.addb,.wrow){align-self:center}
+    .hello .addb{margin-left:auto}
+    .gnew{justify-self:end;margin-top:97px}
+    .calbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 18px;margin-top:96px}
+    .quick{height:58px;padding:0 9px 0 19px;border-radius:20px;background:linear-gradient(var(--wash) 0 0) var(--card)}
+
+    &[data-page=Today]{
+      .scroll{grid-template-areas:"head head" "main week" "list side"}
+      .top{padding-top:88px}
+      .hello{align-items:center}
+      .hello h1{flex:0 0 100%}
+      .pills{justify-self:end;margin-top:25px}
+      .main-card,.week{grid-area:main;align-self:stretch}
+      /* A long main thing makes both cards higher, not the days. */
+      .week{grid-area:week;align-content:center}
+      &.app .week button{height:98px}
+      .panel,.wid{margin-top:26px}
+      .p-body{padding:22px 26px 0 22px}
+      .heads{width:calc(100% + 48px);margin:-6px -26px 18px -22px;padding-inline:22px}
+      .wid{padding:0 22px}
+      .wid>.glass{padding:14px 0 0}
+    }
+    &:is([data-page=Habits],[data-page=More]) .p-body{padding-block:10px}
+    &[data-page=Settings] .panel .p-body{padding:20px 24px 24px}
+    /* However long a list is, its add line and the card beside it stay in view. */
+    &[data-page="To-dos"] .panel{overflow:clip}
+    &[data-page="To-dos"] .quick{position:sticky;bottom:14px;margin:4px 14px 14px;box-shadow:0 40px 0 var(--card),0 -10px 12px -4px var(--card)}
+    &:is([data-page="To-dos"],[data-page=Habits]) .wid{position:sticky;top:var(--strip)}
+    /* Its line names the next goal, so it can be long. The corner is for "New goal". */
+    &[data-page=Goals]{
+      --reach:46%;
+      .hello{padding-right:148px}
+      .scroll{grid-template-areas:"head head" "side side"}
+      .wid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    &[data-page=Calendar]{
+      .scroll{grid-template-columns:minmax(0,1fr) 320px}
+      .calm{height:max(480px,calc(100cqh - var(--band) + var(--lap) - 24px))}
+    }
+  }
+}
+@container dev (min-width:760px) and (max-width:1300px){
+  [data-layout=top]{
+    .scroll{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+    &[data-page=Calendar] .scroll{grid-template-columns:minmax(0,1fr) 300px}
+  }
+}
+/* A very long name breaks before it runs into the fort. */
+@container dev (min-width:980px){[data-layout=top][data-page=Today][data-scene=fort] .hello h1{padding-right:calc(42cqw - var(--side))}}
+/* A tablet held upright has room for one column. */
+@container dev (min-width:760px) and (max-width:979px){
+  [data-layout=top]{
+    .scroll,&[data-page=Calendar] .scroll{grid-template:"head" calc(var(--band) - var(--lap)) "list" auto "side" auto/minmax(0,1fr)}
+    &[data-page=Today] .scroll{grid-template-areas:"head" "main" "week" "list" "side"}
+    &[data-page=Goals]{
+      .scroll{grid-template-areas:"head" "side"}
+      .wid{grid-template-columns:1fr 1fr}
+    }
+    .logo b{display:none}
+    &[data-page=Today] .pills{margin-top:86px}
+    .week,.panel~.wid,.cside{margin-top:22px}
+    &[data-page=Today].app .week button{height:auto}
+  }
+}
+
+@keyframes strip{to{opacity:1}}
+
+@container dev (max-width:759px){
+  [data-layout=top]{
+    --band:calc(232px + var(--sat));--lap:34px;--strip:calc(1.25*env(safe-area-inset-top));--haze:calc(128px + var(--sat));
+    &[data-page=Today]{--band:calc(clamp(330px,48.8cqh,440px) + var(--sat));--haze:0px}
+    &[data-page=Today][data-scene=fort]{--haze:calc(186px + var(--sat))}
+    &[data-page=Calendar]{--haze:0px}
+    .scroll{padding-bottom:var(--foot)}
+    .scroll>.pic{border-radius:0 0 32px 32px}
+    .rail{display:none}
+    .top{position:relative;height:calc(var(--band) - var(--lap));padding:calc(var(--sat) + 2px) 20px 0}
+    .pills{position:absolute;top:var(--sat);right:16px}
+    /* A button stands beside the title. A very long word of the year ends in dots. */
+    &:not([data-page=Today]) .hello{
+      display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;
+      .sub{grid-area:2/1/auto/-1}
+      :is(.addb,.wrow){justify-self:end;max-width:100%;margin:0 -4px 0 0}
+      .year{width:auto;min-width:0;margin:0}
+      .year b{overflow:hidden;text-overflow:ellipsis}
+    }
+    .scroll>.glass,.wid,.cside{position:relative;margin:0 12px}
+    .scroll>.glass,:is(.wid,.cside)>.glass{border-radius:26px}
+    .wid,.cside{display:grid;gap:12px}
+    :not(.top)+:is(.wid,.cside){margin-top:12px}
+    :is(.wid,.cside)>.glass{padding:18px 20px 14px}
+    .panel .p-body{padding:4px 20px 6px}
+    &[data-page=Settings] .panel .p-body{padding:18px 20px}
+    .main-thing{min-height:136px;padding:18px 16px 19px}
+    .scroll>.week{margin-top:12px;padding:0;background:none;border:0;box-shadow:none}
+    &[data-page=Today]{
+      .panel .p-body{padding:26px 8px 0}
+      .wid{margin-top:26px;gap:22px;padding:0 8px}
+      .wid>.glass{padding:0}
+    }
+    .calbar{position:relative;display:grid;gap:8px;margin:0 12px 12px;padding-top:calc(var(--sat) + 4px)}
+    /* The hours and the week scroll inside their card, which ends above the tabs. */
+    .scroll:has(.hh){
+      display:flex;flex-direction:column;padding-bottom:calc(var(--bar-h) + 18px);
+      .calm{flex:1;height:auto;min-height:300px}
+      .cside{display:none}
+    }
+    &.app .gnew{display:flex;width:max-content;margin:18px auto 0;border:0;background:var(--wash)}
+  }
+}

@@ -1,0 +1,49 @@
+/* Goals */
+.gc{display:flex;flex-direction:column}
+.gc header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px}
+.gc h2{padding-top:4px;font-size:24px;overflow-wrap:anywhere}
+.gc header .ed{margin:-2px -10px 0 -4px}
+.gw{display:flex;align-items:center;gap:14px;margin-top:12px}
+.gw .big{white-space:nowrap}
+.gw .way{flex:1;margin:0 30px 0 0}.gw .way>i{transition:width .28s}.gw .way u{transition:left .28s}
+.app .steps{position:relative;margin:7px -8px 0;padding:5px 0}
+.app .steps button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;width:100%;padding:6px 8px;border-radius:12px;outline-offset:-3px;text-align:left;font-size:17px;line-height:22px}
+.steps i{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:inset 0 0 0 2.5px var(--ring);transition:background .18s,box-shadow .18s}
+.steps i .i{width:15px;height:15px;opacity:0;transition:opacity .18s}
+.steps span{padding-top:2.5px;overflow-wrap:anywhere}
+.steps .done i{background:var(--accent);box-shadow:none}.steps .done .i{opacity:1}
+.steps .done span{color:var(--muted)}
+.steps .now button{font-weight:680}.steps .now i{box-shadow:inset 0 0 0 2.5px var(--accent)}
+.app[data-time=night] .steps .now i{box-shadow:inset 0 0 0 2.5px var(--mark)}
+@media (hover:hover){.steps li:not(.done) button:hover i{background:color-mix(in srgb,var(--accent) 22%,transparent)}}
+.app .steps button:active i{scale:.88}
+.gc footer{margin-top:auto;padding:12px 0 4px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px 16px;font-size:16px}
+.gc footer>b{width:100%}.gc footer>:is(b,p){font-size:15.5px;color:var(--muted)}
+.gc footer>span{display:inline-flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.gc :is(p,header span),[data-page=Goals] .wid>section>*{text-wrap:balance}[data-page=Goals] .wid>section>p{margin:6px 0 4px;color:var(--muted)}
+@container dev (min-width:760px){
+  :where([data-layout=around]){
+    &[data-page=Goals] .top{left:140px;top:34px;max-width:46cqw}
+    /* The cards stand in a row from the tabs to the edge of the window. What doesn't fit slides in, so the picture and the words keep their place. */
+    &[data-page=Goals] .wid{--n:3;left:116px;right:0;bottom:0;display:flex;max-height:min(62%,100% - 200px);padding:0 20px 20px 18px;overflow:auto hidden;scrollbar-width:none;scroll-padding:0 20px 0 18px;mask:linear-gradient(90deg,transparent 2px,#000 18px)}
+    &[data-page=Goals] .wid>*{flex:none;width:calc((100% + 16px)/var(--n) - 16px)}
+    &[data-page=Goals] .many{--n:4.2}&[data-page=Goals] .many>*{flex-grow:1}
+    .gc h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+    .gc .steps{min-height:0;padding-bottom:14px;overflow:hidden auto;scrollbar-width:none;mask:linear-gradient(transparent,#000 11px calc(100% - 22px),transparent)}
+    .gnew{position:absolute;right:20px;top:16px}
+  }
+}
+@container dev (min-width:760px) and (max-width:1399px){
+  :where([data-layout=around])[data-page=Goals] .many{--n:3.2}
+}
+@container dev (min-width:760px) and (max-width:999px){
+  :where([data-layout=around])[data-page=Goals]{.wid{--n:2}.wid:has(>:nth-child(3)){--n:2.2}}
+}
+@container dev (max-width:759px){
+  .app .steps button{padding:9px 8px}
+  :where([data-layout=around]){
+    &.app[data-page=Goals] .top{height:calc(296px + var(--sat))}
+    &[data-page=Goals] .wid{margin-top:0}&[data-page=Goals] .wid:not(:last-child){margin-bottom:12px}
+    &.app .gnew{display:flex;width:max-content;margin:0 auto var(--foot)}
+  }
+}

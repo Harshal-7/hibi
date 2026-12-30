@@ -1,0 +1,153 @@
+/* Calendar */
+.calbar :is(.c1,.c2),.fl{display:flex;align-items:center}
+.app .c-t{line-height:1.1;white-space:nowrap}
+.vs,.fl button,.tdy{backdrop-filter:blur(20px) saturate(1.4)}
+.vs{display:flex;gap:2px;padding:4px;border-radius:17px;background:var(--g);border:1px solid var(--g-line)}
+.app .vs button{height:38px;padding:0 16px;border-radius:12px;font-weight:650;font-size:16px;color:var(--g-muted)}
+.app .vs [aria-pressed=true]{background:var(--sel);color:var(--sel-ink)}
+.fl{gap:7px;flex-wrap:wrap}
+.app .fl button{height:42px;padding:0 15px 0 12px;border-radius:14px;display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;background:var(--g);color:var(--g-muted)}
+.fl i{width:16px;height:16px;border-radius:5.5px;box-shadow:inset 0 0 0 2.2px var(--g-muted)}
+.calbar .arr{gap:4px}
+.app .fl [aria-pressed=true]{color:var(--g-ink)}.fl [aria-pressed=true] i{background:var(--c);box-shadow:none}
+.app :is(.vs,.fl,.hh,.calbar .arr) button:active{scale:.96}
+.calm{container:cal/inline-size;overflow:hidden}
+.calm>div,.hw,.wl{height:100%}
+
+/* The month is the title. The greeting is there for screen readers, and for Day as a route on a laptop, which has room for it. */
+.app[data-page=Calendar]:not([data-layout=route]) .top{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@container dev (max-width:759px){.app[data-page=Calendar] .top{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* A month */
+.mo{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.mhd,.mb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mhd{padding:11px 0 7px;font-size:15.5px;font-weight:650;color:var(--muted)}.mhd span{padding-left:13px}
+.mb{grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.md{position:relative;min-width:0;min-height:0;padding:5px 5px 4px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(0,1fr);cursor:pointer;border-top:1px solid var(--line)}
+.md:not(:nth-child(7n)){border-right:1px solid var(--line)}
+.app .dn2{width:30px;height:30px;border-radius:10px;font-weight:650;font-size:16px;font-variant-numeric:tabular-nums}
+.md.sel{background:var(--wash)}
+.md.sel:not(.t) .dn2{box-shadow:inset 0 0 0 2.2px var(--accent)}
+.app[data-time=night] .md.sel:not(.t) .dn2{box-shadow:inset 0 0 0 2.2px var(--mark)}
+.app .md.t .dn2{background:var(--accent);color:#fff}
+.out .dn2,.out .chip{opacity:.74}
+.md u{text-decoration:none;display:flex;gap:3px;align-items:center;justify-self:end;padding-right:5px}
+.hd2 i{width:9px;height:9px;border-radius:3px;box-shadow:inset 0 0 0 1.6px var(--c)}.hd2 .f{background:var(--c)}
+.md .few{display:none;grid-area:2/1/auto/-1;place-self:start;margin:3px 0 0 9px}
+/* No room for names: dots. */
+@container cal (max-width:560px){.md .chs,.md .hd2,.md .mr{display:none}.md .few{display:flex}}
+.chs{grid-column:1/-1;display:grid;gap:3px;align-content:start;overflow:hidden;margin-top:2px;min-height:0}
+.mr{position:absolute;right:9px;top:9px;font-size:15px;font-weight:650;color:var(--muted)}
+.hd2:not(:empty)~.mr{top:auto;bottom:3px}
+.app .chip{height:24px;border-radius:7px;padding:0 3px 0 8px;font-size:15px;font-weight:600;line-height:24px;text-align:left;color:var(--ink);background:linear-gradient(90deg,var(--c) 3.5px,color-mix(in srgb,var(--c) 17%,transparent) 0);min-width:0;max-width:100%}
+.app[data-time=night] .chip{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 78%,#fff) 3.5px,color-mix(in srgb,var(--c) 42%,transparent) 0)}
+.chip span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.dn{color:color-mix(in srgb,var(--muted) 90%,var(--ink))}
+
+/* Hours: the days of the week, what has no time, then the hours */
+.hw{--gut:80px;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.hh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:9px 0 7px var(--gut)}
+.app .hh button{display:flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 11px;border-radius:12px;justify-self:center;font-size:16px;font-weight:600;color:var(--muted)}
+.hh b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.hh .t b{color:var(--accent)}.app[data-time=night] .hh .t b{color:var(--mark)}
+.app .hh [aria-pressed=true]{background:var(--accent)}.app .hh [aria-pressed=true]>*{color:#fff!important}
+.ha,.hg{display:grid;grid-template-columns:var(--gut) repeat(var(--n),minmax(0,1fr))}
+.ha{max-height:126px;overflow:hidden auto;scrollbar-width:thin;border-top:1px solid var(--line);padding:6px 0}
+.ha>span{padding-left:11px;font-size:15px;line-height:24px;color:var(--muted);white-space:nowrap}
+.ha>div{display:grid;gap:3px;padding:0 3px;align-content:start;min-width:0}
+.one .ha>div{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.hs{overflow:hidden auto;border-top:1px solid var(--line);scrollbar-width:none;position:relative}
+.hs::-webkit-scrollbar{display:none}
+.hg{position:relative;background:repeating-linear-gradient(transparent 0 53px,var(--line) 53px 54px)}
+.hl2{position:relative}.hl2 span{position:absolute;left:11px;padding-top:3px;font-size:15px;color:var(--muted);white-space:nowrap}
+.hc{position:relative;margin:0 1px;border-left:1px solid var(--line);cursor:pointer}
+.hc.t{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.app .ev{position:absolute;z-index:1;overflow:clip;display:flex;align-items:flex-start;border-radius:9px;padding:3px 0 3px 10px;margin-left:2px;text-align:left;font-size:15px;line-height:18px;color:#1a2030;background:linear-gradient(90deg,var(--c) 4px,color-mix(in srgb,var(--c) 20%,#fff) 0)}
+/* The name takes the lines there are, and a time that no longer fits is left out. Both stay in view while a long event scrolls by. */
+.ev>span{position:sticky;top:3px;flex:1;min-width:0;max-height:calc(var(--l)*18px);overflow:hidden;mask:linear-gradient(90deg,#000 calc(100% - 8px),transparent)}
+.ev b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l);overflow:hidden;hyphens:auto}
+.ev time{display:block;color:#4c5670;white-space:nowrap}
+.one .ev time{white-space:normal;text-wrap:balance}
+.app .short :is(b,time){display:block;flex:none;white-space:nowrap}
+.short>span{display:flex;flex-wrap:wrap;gap:0 10px}
+.app .slim{padding:3px 0 3px 7px;margin-left:1px}
+.app .ev.dn{color:#4c5670;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,#fff) 4px,color-mix(in srgb,var(--c) 10%,#fff) 0)}.ev.dn b{font-weight:550}
+.app[data-time=night] .ev{color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 78%,#fff) 4px,color-mix(in srgb,var(--c) 38%,#1f2660) 0)}.app[data-time=night] .ev time{color:#dfe2ff}
+.app[data-time=night] .ev.dn{color:#c9cdf2;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,#1f2660) 4px,color-mix(in srgb,var(--c) 18%,#1f2660) 0)}
+.nw{position:absolute;z-index:2;left:-1px;right:0;height:2px;margin-top:-1px;background:var(--accent);pointer-events:none}
+.nw::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:inherit}
+.app[data-time=night] .nw{background:var(--mark)}
+
+/* Beside it: the day on show and the birthdays */
+
+@media (hover:hover){
+  .app .vs button:hover:not([aria-pressed=true]){color:var(--g-ink)}
+  .app .fl button:hover{background:color-mix(in srgb,var(--g-ink) 9%,var(--g2))}
+  .md:hover,.app .hh button:hover:not([aria-pressed=true]){background:var(--wash)}
+  .app .chip:hover{box-shadow:inset 0 0 0 1.5px var(--c)}
+  .app .ev:hover{box-shadow:0 0 0 1.5px var(--c)}
+  .hc:hover:not(:has(.ev:hover))::after{content:"+ " attr(data-at);position:absolute;top:var(--y);left:2px;right:2px;height:51px;padding:4px 9px;border-radius:9px;box-shadow:inset 0 0 0 2px var(--ring);font-size:15px;line-height:18px;font-weight:650;text-align:right;color:var(--muted);pointer-events:none}
+}
+
+@container dev (min-width:760px){
+  .calbar :is(.c1,.c2){gap:16px}.app .c-t{font-size:clamp(24px,2cqw,32px)}
+  .cside .glass{display:flex;flex-direction:column;min-height:0}
+  .cside .plain{min-height:0;margin-inline:-20px;padding:0 20px 10px;overflow:hidden auto;scrollbar-width:none;mask:linear-gradient(#000 calc(100% - 16px),transparent)}
+  .cside .new{flex:none;align-self:flex-start;margin-top:4px}
+  /* When both are long, the birthdays give way first. */
+  .cside .bd{flex-shrink:2;min-height:124px;margin-top:auto}.cside .bd:has(li+li+li){min-height:min(200px,32cqh)}
+  :where([data-layout=around]){
+    &[data-page=Calendar] .scroll{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 316px;gap:14px 16px;padding:20px 20px 20px 134px}
+    .calbar{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 18px;padding-left:4px;color:var(--sky-ink)}
+    .calm{border-radius:28px}
+    .cside{display:flex;flex-direction:column;gap:16px;min-height:0}
+    .cside .glass{border-radius:28px;padding:17px 20px 15px}
+    .calm.glass,.cside .glass{background:var(--g2)}
+  }
+}
+@container dev (min-width:760px) and (max-width:1439px){
+  .calbar :is(.c1,.c2){gap:8px}.calbar .lng{display:none}
+  .app .calbar .arr button{min-width:36px}.app .calbar .tdy{padding:0 11px}
+  .app .vs button{padding:0 9px}.fl{gap:4px}.app .fl button{padding:0 9px 0 8px;gap:6px;font-size:15px}
+  .app .hh button{padding:0 7px;gap:5px}
+}
+@container dev (min-width:760px) and (max-width:1000px){
+  :where([data-layout=around]){
+    &[data-page=Calendar] .scroll{grid-template-columns:minmax(0,1fr) 260px}
+    .scroll:has(.hh) .cside{display:none}.scroll:has(.hh) .calm{grid-column:1/-1}
+  }
+}
+@container dev (max-width:759px){
+  .calbar,.calbar .c2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .calbar .c1{justify-content:space-between}.app .c-t{font-size:clamp(20px,6cqw,26px);padding-left:6px}.lng{display:none}
+  .app .calbar .arr button{height:44px;min-width:44px}.app .calbar .tdy{padding:0 11px}.calbar .arr{gap:0}
+  .vs{width:100%}.app .vs button{flex:1;height:44px}
+  .fl{flex-wrap:nowrap;gap:5px}.app .fl button{flex:1 1 auto;height:44px;font-size:15px;padding:0 6px;gap:5px;white-space:nowrap;justify-content:center;background:var(--g2)}.fl i{width:13px;height:13px;border-radius:4px}
+  .mb{grid-template-rows:none;grid-auto-rows:54px}.mo{padding:0 6px 8px}
+  .mhd{text-align:center}.mhd span{padding:0}
+  .md{border:0!important;padding:3px 0;grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;border-radius:14px}
+  .md .few{justify-self:center;padding:0;margin:-4px 0 0}.md.t .few{margin-top:3px}
+  .app .dn2{width:36px;height:36px;font-size:17px;border-radius:12px}.dn2::after{content:"";position:absolute;inset:0}
+  .cside .no-thin{display:none}
+  .hw{--gut:58px}.ha>span{white-space:normal;line-height:18px}.ha>div{gap:8px 5px}
+  .app .ha .chip{position:relative;height:36px;border-radius:10px;line-height:36px}.ha .chip::after{content:"";position:absolute;inset:-4px 0}
+  .hh{padding:7px 6px}.app .hh button{flex-direction:column;gap:0;width:44px;height:52px;padding:0;border-radius:14px;font-size:15px;line-height:1.25}
+  .wl{display:grid;grid-template-rows:auto minmax(0,1fr)}
+  .wks{position:relative;overflow:hidden auto;scrollbar-width:none;border-top:1px solid var(--line)}
+  .wk{padding:14px 20px 8px}.wk+.wk{border-top:1px solid var(--line)}.wk.t h3{color:var(--accent)}
+  .app[data-time=night] .wk.t h3{color:var(--mark)}
+  :where([data-layout=around]){
+    .calbar{position:relative;padding-top:calc(var(--sat) + 4px);margin:0 12px 12px;color:var(--sky-ink)}
+    .calm{margin:0 12px;border-radius:28px}
+    &.app .calm.glass,&.app .cside .glass{background:var(--g2)}
+    .cside{display:grid;gap:12px;margin:12px 12px var(--foot)}.cside .glass{border-radius:28px;padding:18px 20px 16px}
+    /* The hours and the week scroll inside their card, under the days. */
+    .scroll:has(.hh){display:flex;flex-direction:column}
+    .scroll:has(.hh) .calm{flex:1;min-height:0;margin-bottom:calc(var(--bar-h) + 18px)}
+    .scroll:has(.hh) .cside{display:none}
+  }
+}
+@container dev (max-width:380px){
+  .fl{gap:4px}.app .fl button{padding:0 3px;gap:4px}.fl i{width:11px;height:11px}
+}
+@media (prefers-reduced-motion:no-preference){.wks{scroll-behavior:smooth}}

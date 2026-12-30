@@ -4,19 +4,21 @@ import { applyAll } from "@/lib/planner/changes";
 import { event, goal, habit, logs, planner, TODAY, todo } from "@/lib/planner/testing";
 import type { Change } from "@/lib/planner/types";
 
-import { changesOf, draftOf, findRow, nudgeTarget, restoreOf, storyOf, type FormKind, type Prefill } from "./composer-draft";
+import { changesOf, draftOf, findRow, nudgeTarget, partsOf, restoreOf, type FormKind, type Prefill } from "./composer-draft";
 
 const fill = (kind: FormKind, x: Prefill) => ({ ...draftOf(kind, TODAY, null), title: "Thing", ...x });
 const save = (kind: FormKind, x: Prefill, p = planner()) => changesOf(fill(kind, x), p, TODAY, null, "new") as Change[];
 
 describe("the add form", () => {
-  it("says in words what it will save", () => {
-    expect(storyOf(fill("habit", { on: [0, 1, 2, 3, 4], type: "count", target: 6000, unit: "steps", min: 450 }), TODAY)).toBe("Weekdays · 6000 steps · 7:30 am");
-    expect(storyOf(fill("habit", { pattern: "times", times: 1 }), TODAY)).toBe("Once a week");
-    expect(storyOf(fill("event", { date: "2027-01-22", min: 1020, len: 75 }), TODAY)).toBe("Fri, 22 Jan · 5:00 pm to 6:15 pm");
-    expect(storyOf(fill("event", { repeat: "week", weekdays: [5, 6] }), TODAY)).toBe("Every weekend · All day");
-    expect(storyOf(fill("todo", { when: "someday" }), TODAY)).toBe("Someday");
-    expect(storyOf(fill("goal", { by: "2027-07-04", steps: [{ t: "a", k: false }, { t: " ", k: false }] }), TODAY)).toBe("By 4 July 2027 · 1 step");
+  it("says in words what it will save, and which part each word is", () => {
+    const say = (kind: FormKind, x: Prefill) => partsOf(fill(kind, x), TODAY).map(({ part, text }) => `${part}: ${text}`);
+    expect(say("habit", { on: [0, 1, 2, 3, 4], type: "count", target: 6000, unit: "steps", min: 450 })).toEqual(["often: Weekdays", "count: 6000 steps", "time: 7:30 am"]);
+    expect(say("habit", { pattern: "times", times: 1, type: "mins", target: 60 })).toEqual(["often: Once a week", "count: 1 hour"]);
+    expect(say("event", { date: "2027-01-22", min: 1020, len: 75 })).toEqual(["day: Fri, 22 Jan", "time: 5:00 pm to 6:15 pm"]);
+    expect(say("event", { repeat: "week", weekdays: [5, 6] })).toEqual(["repeat: Every weekend", "time: All day"]);
+    expect(say("todo", { repeat: "week" })).toEqual(["day: Today", "repeat: Every week"]);
+    expect(say("todo", { when: "someday", min: 540, repeat: "week" })).toEqual(["day: Someday"]);
+    expect(say("goal", { by: "2027-07-04", steps: [{ t: "a", k: false }, { t: " ", k: false }] })).toEqual(["by: By 4 July 2027", "steps: 1 step"]);
   });
   it("asks for what is missing", () => {
     expect(save("todo", { title: "  " })).toHaveProperty("error");
@@ -51,7 +53,7 @@ describe("the add form", () => {
     for (const [kind, id] of [["goal", "g"], ["habit", "h"], ["event", "e"], ["todo", "t"]] as const) expect(applyAll(applyAll(p, [{ do: "remove", kind, id }]), restoreOf(p, findRow(p, kind, id)!))).toEqual(p);
   });
   it("steps targets by one, then by five", () => {
-    expect([1, 4, 5, 7, 30].map((n) => nudgeTarget(n, true))).toEqual([2, 5, 10, 10, 35]);
-    expect([1, 5, 7, 10, 30].map((n) => nudgeTarget(n, false))).toEqual([1, 4, 5, 5, 25]);
+    expect([1, 7, 11, 12, 30].map((n) => nudgeTarget(n, true))).toEqual([2, 8, 12, 15, 35]);
+    expect([1, 8, 12, 15, 30].map((n) => nudgeTarget(n, false))).toEqual([1, 7, 11, 12, 25]);
   });
 });

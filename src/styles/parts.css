@@ -1,0 +1,161 @@
+/* The pieces every page is made of. */
+.glass{--ink:var(--g-ink);--muted:var(--g-muted);--line:var(--g-hair);--ring:color-mix(in srgb,var(--g-ink) 34%,transparent);--wash:color-mix(in srgb,var(--g-ink) 7%,transparent);color:var(--ink);background:var(--g);border:1px solid var(--g-line);backdrop-filter:blur(26px) saturate(1.5);box-shadow:0 18px 50px -22px rgba(16,12,48,.5)}
+
+/* Greeting */
+.logo{display:inline-flex;align-items:center;gap:10px;font:var(--dw) 23px/1 var(--display);letter-spacing:var(--ds)}
+.logo b{font-weight:inherit}
+.mark{width:34px;height:34px;flex:none}
+.hello h1{font:var(--dw) clamp(38px,4.7cqw,52px)/var(--dlh) var(--display);letter-spacing:var(--ds);text-wrap:balance;overflow-wrap:anywhere}
+.hello .sub{margin-top:10px;font-size:19px;font-weight:550;text-wrap:balance}
+.date{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:17px;margin-left:-9px}
+.date button{width:36px;height:36px;display:grid;place-items:center;border-radius:11px}
+@media (hover:hover){.date button:hover{background:color-mix(in srgb,currentColor 11%,transparent)}}
+.app .date button:focus-visible{outline-offset:0}
+.streak{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 17px 0 13px;border-radius:15px;font-size:16.5px;color:var(--g-ink);background:var(--g);border:1px solid var(--g-line);backdrop-filter:blur(20px) saturate(1.4)}
+.streak .i{color:#f2741c;width:21px;height:21px}
+.pills{display:inline-flex}
+.app .hello .year{width:max-content;margin-top:14px;height:40px;font-size:16px;padding:0 16px 0 12px}
+.year .i{color:var(--g-muted);width:20px;height:20px}.year span{color:var(--g-muted);font-weight:550}
+.app button.streak{color:var(--g-ink);background:var(--g2);padding:0 17px 0 13px}.app .addb{margin-top:14px}.app .addb .i{color:var(--accent)}.app[data-time=night] .addb .i{color:var(--mark)}
+.year b+.i{width:16px;height:16px}
+.wrow{display:flex}
+
+/* Icon tiles: a little thickness, so they feel like buttons you could pick up */
+.tile{--c:#6b7590;width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;color:#fff;background:var(--c);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.34),inset 0 -3.5px 0 rgba(10,12,40,.17)}
+.tile b{font:700 21px/1 var(--kana);translate:0 -1px}
+.tile .i{width:23px;height:23px;translate:0 -1px}
+.tile.sm{width:36px;height:36px;border-radius:12px}.tile.sm b{font-size:17px}.tile.sm .i{width:19px;height:19px}
+.tile.lg{width:58px;height:58px;border-radius:18px}.tile.lg .i{width:29px;height:29px}
+/* White on a tone is at least 4.5 to 1, on orange 3 to 1: enough for an icon, so a letter gets a darker one. */
+.red{--c:#d83d31}.pink{--c:#cf3e79}.orange{--c:#e87513}.teal{--c:#03857f}.blue{--c:#3f6be0}.violet{--c:#8553d6}.slate{--c:#66708a}.night{--c:#2c3470}
+.tile.orange:has(b){--c:#bd5b00}
+/* Navy would be lost on a dark card. */
+.app[data-time=night] :is(:is(.glass,.cmp,.sheet) .night,.cmp.night,.sheet.night){--c:#5561b5}
+.tile.xs{width:26px;height:26px;border-radius:9px}.tile.xs b{font-size:15px}.app .tile.xs .i{width:15px;height:15px}
+
+/* Tick */
+.tick{position:relative;width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2.5px var(--ring);transition:background .18s,box-shadow .18s,transform .18s}
+.app .tick{background:color-mix(in srgb,var(--card) 60%,transparent)}
+.tick .i{width:20px;height:20px;color:#fff;transform:scale(0) rotate(-20deg);transition:transform .28s cubic-bezier(.3,1.7,.5,1)}
+.app[data-time=night] .glass .tick{background:rgba(255,255,255,.07)}
+.tick::before{content:"";position:absolute;inset:-4px}
+@media (hover:hover){.tick:hover{box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--accent) 72%,var(--ink))}}
+.app .tick[aria-checked=true],.app[data-time=night] .glass .tick[aria-checked=true]{background:var(--accent);box-shadow:none}
+.tick[aria-checked=true] .i{transform:none}
+.just .tick[aria-checked=true]{animation:pop .28s cubic-bezier(.3,1.5,.5,1)}
+.just .tick[aria-checked=true]::after{content:"";position:absolute;inset:-13px;border-radius:50%;background:repeating-conic-gradient(var(--mark) 0 9deg,transparent 0 45deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%);mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%);animation:burst .28s ease-out both;pointer-events:none}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.14)}100%{transform:none}}
+@keyframes burst{0%{transform:scale(.5);opacity:0}35%{opacity:1}100%{transform:scale(1.25) rotate(16deg);opacity:0}}
+
+/* Rows */
+.row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px;padding:11px 0;cursor:pointer}
+.row+.row{border-top:1px solid var(--line)}
+.txt{min-width:0}
+.txt b{display:block;font-size:18px;line-height:1.3;letter-spacing:-.008em}
+/* Facts stand side by side with a dot in the gap. A gap ends with its line, so a fact that wraps leaves the dot outside, where it is cut off. */
+.txt span{display:flex;flex-wrap:wrap;gap:0 18px;overflow-x:clip;font-size:16px;color:var(--muted);line-height:1.4}
+.app :is(.row,.main-thing) .txt span>*+*{position:relative}.app :is(.row,.main-thing) .txt span>*+*::before{content:"·";position:absolute;left:-11px}
+.done>.tile{filter:saturate(.35) opacity(.65)}
+.done>.txt b{color:var(--muted);font-weight:550}
+.part+.part{margin-top:24px}
+.part h3{margin-bottom:3px}
+
+/* Plain rows inside small cards */
+.plain{display:grid;gap:2px;margin-top:6px!important}
+.plain li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:7px 0;cursor:pointer}
+.plain .txt span{text-wrap:balance}
+.plain .txt b{font-size:17px;line-height:1.25}.plain .txt span{font-size:15.5px}
+
+/* Small things: headings, week dots, runs, big numbers, the way to a goal */
+.hd{display:flex;align-items:center;justify-content:space-between;min-height:30px}
+.app h2{font:var(--dw) 21px/1.2 var(--display);letter-spacing:var(--ds)}
+.app{--col:23px;--gap:5px}
+.dots{display:grid;grid-template-columns:repeat(7,var(--col));gap:var(--gap)}
+.dots i{width:var(--col);height:var(--col);border-radius:8px;background:color-mix(in srgb,var(--ink) 9%,transparent);display:grid;place-items:center;color:#fff}
+.dots .i{width:14px;height:14px}
+.dots .on{background:var(--c)}
+.dots .now{background:none;box-shadow:inset 0 0 0 2.5px var(--c)}
+.dots .free{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 62%,transparent) 0 2.5px,transparent 0 6px)}
+.dots .miss{background:none;box-shadow:inset 0 0 0 1.5px var(--ring)}
+.dots .off{background:none}
+.run{text-align:right;line-height:1.1}
+.run b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.run span{font-size:15px;color:var(--muted)}
+.app .note{text-wrap:balance;display:flex;align-items:center;gap:9px;margin-top:12px;font-size:15.5px;color:var(--muted)}
+.note i{width:18px;height:18px;flex:none;border-radius:6px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 62%,transparent) 0 2.5px,transparent 0 6px)}
+.big{display:flex;align-items:baseline;gap:6px}
+.big b{font:var(--dw) 25px/1 var(--display);letter-spacing:var(--ds);font-variant-numeric:tabular-nums}
+.big span{font-size:15px;color:var(--muted)}
+/* The dot is 26 px wide with its ring and stays between the two ends. */
+.way{--x:calc(13px + var(--at)*(100% - 26px));grid-column:1/-1;position:relative;height:9px;border-radius:5px;margin:13px 30px 5px 0;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.way>i{position:absolute;inset:0 auto 0 0;width:var(--x);border-radius:5px;background:var(--accent)}
+.way u{position:absolute;left:var(--x);top:50%;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 4.5px var(--accent),0 3px 8px rgba(0,0,0,.2)}
+.way .i{position:absolute;right:-28px;top:-11px;width:21px;height:21px;color:var(--mark)}
+.app[data-time=night] :is(.glass,.cmp) .way>i{background:var(--mark)}.app[data-time=night] :is(.glass,.cmp) .way u{box-shadow:0 0 0 4.5px var(--mark)}
+.up{display:inline-block;animation:up .28s cubic-bezier(.3,1.5,.5,1)}
+@keyframes up{0%{transform:translateY(60%);opacity:0}100%{transform:none}}
+.when{font-size:15.5px;color:var(--muted);white-space:nowrap}
+.app .ed{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:var(--muted);flex:none}
+.ed .i{width:19px;height:19px}
+@media (hover:hover){.app .ed:hover{background:var(--wash);color:var(--ink)}}
+.app .mini{height:36px;padding:0 14px;border-radius:12px;background:var(--wash);font-size:15.5px;font-weight:650}
+@media (hover:hover){.app .mini:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}}
+.arr{display:flex;align-items:center}
+.app .arr button{height:42px;min-width:42px;display:grid;place-items:center;border-radius:13px;font-weight:650;font-size:16px}
+@media (hover:hover){.app .arr button:hover{background:var(--g)}}
+.app .arr .tdy{padding:0 15px;background:var(--g);color:var(--g-ink)}
+/* What stands on the picture goes a shade towards its own letters. */
+@media (hover:hover){.app :is(button.streak,.back,.arr .tdy):hover{background:color-mix(in srgb,var(--g-ink) 9%,var(--g2))}}
+.app :is(.date,.arr) button[aria-disabled=true]{background:none;opacity:.35;cursor:default}
+.app :is(.tick,.ed,.mini,button.streak,.date button,.arr button):active:not(:disabled,[aria-disabled=true]){scale:.95}
+
+/* The one thing to do. It has a little thickness, and sinks when it is pressed. */
+.app .go{background:var(--accent);color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);transition:filter .15s}
+@media (hover:hover){.app .go:enabled:hover{filter:brightness(1.08)}}
+.app .go:enabled:active{box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);padding-top:2px}
+.app .go:disabled{background:color-mix(in srgb,var(--accent) 78%,#000);box-shadow:none;cursor:default}
+.app .new{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 17px 0 13px;margin-top:10px;border-radius:15px}
+.new .i{width:20px;height:20px}
+
+/* An empty place, and the first step out of it */
+.nothing{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:8px 0 10px;color:var(--muted)}
+.nothing p{text-wrap:balance}
+.nothing b{display:block;font-size:18px;color:var(--ink)}
+.app .nothing .mini{color:var(--ink)}
+.nothing+.list{margin-top:14px}
+
+/* What is on a day, as dots */
+.few{display:flex;gap:3px;height:6px;text-decoration:none}
+.few i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+
+/* A name whose whole row reacts. What else can be pressed on that row stays on top of it. */
+.app .nm2{text-align:left;overflow-wrap:anywhere}
+li:has(.whole){position:relative;isolation:isolate}
+li:has(.whole)::before,.whole::after{content:"";position:absolute;inset:0 -12px;border-radius:18px}
+li:has(.whole)::before{z-index:-1;transition:background .15s}
+.whole::after{z-index:1}
+li:has(.whole) :is(.tick,.mini,.step){position:relative;z-index:2}
+@media (hover:hover){li:has(.whole:hover)::before{background:var(--wash)}}
+li:has(.whole:active)::before{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.app .whole:focus-visible{outline:none}
+li:has(.whole:focus-visible)::before{outline:3px solid var(--focus);outline-offset:-3px}
+
+/* Switch */
+.sw{width:50px;height:30px;border-radius:15px;background:var(--ring);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+[aria-checked=true]>.sw{background:var(--accent)}[aria-checked=true]>.sw::after{translate:20px}
+@container dev (max-width:759px){
+  .app{--col:21px;--gap:4px}
+  .hello h1{font-size:37px}
+  .hello .sub{font-size:18px;margin-top:7px}
+  .hello .nm{display:none}
+  .app .hello .year{height:34px;margin-top:10px;font-size:15.5px;padding:0 13px 0 10px;border-radius:12px}
+  .app .streak{height:40px;font-size:16px}
+  .app .arr button{min-width:38px}
+  /* Fingers need 44 px. The buttons grow, the lines around them stay. */
+  .date{position:relative;z-index:1;gap:0;margin:-4px 0 -4px -17px}
+  .date button{width:44px;height:44px}
+  .app :is(.ed,.mini,button.streak){position:relative}
+  :is(.ed,.mini,button.streak)::before{content:"";position:absolute;inset:-4px}
+  .hello button.year::before{inset:-6px}
+}

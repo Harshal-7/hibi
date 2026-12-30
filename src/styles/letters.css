@@ -1,0 +1,19 @@
+/* The letters to choose from. A page fetches only the fonts it shows. Each font's licence is next to it in public/fonts. */
+@font-face{font-family:"Bricolage Grotesque";src:url(/fonts/bricolage.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Geist";src:url(/fonts/geist.woff2) format("woff2");font-weight:500 750;font-display:swap}
+@font-face{font-family:"Besley";src:url(/fonts/besley.woff2) format("woff2");font-weight:400 900;font-display:swap;size-adjust:94%}
+@font-face{font-family:"Baloo 2";src:url(/fonts/baloo.woff2) format("woff2");font-weight:400 900;font-display:swap;size-adjust:106%}
+@font-face{font-family:"Nunito";src:url(/fonts/nunito.woff2) format("woff2");font-weight:500 750;font-display:swap;size-adjust:103%}
+@font-face{font-family:"Literata";src:url(/fonts/literata.woff2) format("woff2");font-weight:500 750;font-display:swap}
+/* Shown until a font is there. As wide as the real one, so no line breaks anew when it comes. */
+@font-face{font-family:"Near sans";src:local("Arial");size-adjust:105.5%}
+@font-face{font-family:"Near sans";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:600 900;size-adjust:101.3%}
+@font-face{font-family:"Near book";src:local("Georgia");size-adjust:108.5%}
+@font-face{font-family:"Near book";src:local("Georgia Bold"),local("Georgia-Bold");font-weight:600 900;size-adjust:95.5%}
+/* On .app, and on the samples in the settings. */
+[data-letters=clean]{--display:"Bricolage Grotesque",Arial,sans-serif;--body:"Geist","Near sans",system-ui,sans-serif;--dw:720;--ds:-.034em;--dlh:1.04;--wide:1}
+[data-letters=milestone]{--display:"Besley",Georgia,serif;--body:"Geist","Near sans",system-ui,sans-serif;--dw:700;--ds:-.008em;--dlh:1.08;--wide:.86}
+[data-letters=round]{--display:"Baloo 2",Arial,sans-serif;--body:"Nunito","Near sans",system-ui,sans-serif;--dw:700;--ds:-.012em;--dlh:1.04;--wide:.97}
+[data-letters=book]{--display:"Literata","Near book",serif;--body:"Literata","Near book",serif;--dw:600;--ds:-.022em;--dlh:1.08;--wide:.94}
+/* Japanese letters look the same in all of them. */
+.app{--kana:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Hiragino Sans",sans-serif}

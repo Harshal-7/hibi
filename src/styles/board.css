@@ -1,0 +1,216 @@
+/* The vision board: a wall in the light of the hour, with prints and notes on it (board-wall.tsx). */
+
+/* The wall. --sun is where the light falls, --dim what lies beside it, --leaf the shadow of the palm, --fall the way shadows go. */
+.b-room{--w1:#f8e8d9;--w2:#f0dad0;--sun:#ffecbc;--dim:rgba(92,66,120,.1);--leaf:rgba(116,76,104,.2);--fall:.5em;--wire:#5b5670;--lamp:#fff3d6;--blur:4px;position:relative;display:block;overflow:hidden}
+.b-light{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.b-light:first-child{background:linear-gradient(170deg,var(--w1),var(--w2))}
+.app[data-time=day] .b-room{--w1:#f7ebda;--w2:#eddcc8;--sun:#fffdf3;--dim:rgba(96,72,76,.085);--leaf:rgba(98,82,66,.17);--fall:.2em}
+.app[data-time=evening] .b-room{--w1:#f0c1af;--w2:#d69fb5;--sun:#f8cdb0;--dim:rgba(104,44,116,.125);--leaf:rgba(122,44,80,.24);--fall:-.6em}
+.app[data-time=night] .b-room{--w1:#343b82;--w2:#1b2154;--fall:0em;--wire:#121743;--lamp:#ffd98a}
+.b-light>svg{position:absolute}
+:is(.b-sun,.b-shade){inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);filter:blur(var(--blur))}
+.b-sun{fill:var(--sun)}
+.b-shade{fill:var(--dim)}
+/* The palm hangs from its stem, the upper right corner of its drawing. By day it is turned around there, so it falls into the light and not on the title. */
+.b-palm{left:0;top:-10px;width:46%;transform-origin:100% 0;scale:-1 1;fill:var(--leaf);filter:blur(calc(var(--blur)*.9))}
+.app[data-time=evening] .b-palm{left:auto;right:0;scale:none}
+.b-palm.on-prints{opacity:.42}
+.b-page .b-palm{will-change:transform;animation:b-sway 11s ease-in-out infinite alternate}
+@keyframes b-sway{from{transform:rotate(-.9deg)}to{transform:rotate(1.4deg) translateY(5px)}}
+.b-wire{position:absolute;inset:0;overflow-x:clip;pointer-events:none}
+.b-lamps{display:block;width:2320px;overflow:visible}
+.b-dusk{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0,rgba(255,196,110,.12),transparent 70%),linear-gradient(rgba(16,18,60,0) 24%,rgba(12,14,50,.32))}
+
+/* The board: a thousand of --u wide. It is as large as the wall allows with everything in view, and scrolls when that would be too small. */
+.b-view{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 16px;container-type:size;isolation:isolate;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;mask:linear-gradient(transparent,#000 20px)}
+.b-view::-webkit-scrollbar{display:none}
+.b-view:focus-visible{outline-offset:-4px}
+.app .b-board{--u:clamp(72cqw/1000,100cqh/var(--fit),100cqw/1000);position:relative;width:calc(var(--u)*1000);height:calc(var(--u)*var(--high));margin:0 auto}
+.b-board:empty{display:none}
+/* Room for the bar, so what is in the hand never lies under it. */
+.app .b-board:has(.b-picked){margin-bottom:96px}
+.b-view:has(.b-picked){scroll-padding:24px 24px 96px}
+.b-pin{position:absolute;display:block;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--s));rotate:var(--t);container-type:inline-size;font-size:calc(var(--u)*10)}
+.app .b-pin>button{display:block;width:100%;border-radius:1cqw;text-align:left;cursor:grab;-webkit-tap-highlight-color:transparent}
+.app .b-pin>button:focus-visible{outline:3px solid var(--focus);outline-offset:5px}
+.b-pin.b-away{visibility:hidden}
+.b-pin.b-landed{animation:b-land .3s cubic-bezier(.3,1.3,.5,1) backwards}
+@keyframes b-land{from{opacity:0;scale:1.25;translate:0 -6em}}
+
+/* Paper. Its measures are hundredths of its own width (lib/planner/board.ts counts with the same), tape and shadows are as large on every one. */
+.b-paper{position:relative;display:block;padding:2.6cqw;border-radius:.8cqw;background:#fffdf8;color:#2b2540;box-shadow:0 .1em .25em rgba(40,24,30,.24),var(--fall,0) .7em 1.6em -.3em rgba(40,24,40,.36);transition:box-shadow .16s,translate .16s}
+.b-pic{position:relative;display:block;overflow:hidden}
+.b-pic>span,.b-pic :is(svg:not(.i),img){display:block;width:100%;height:100%;object-fit:cover}
+.b-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.14),transparent 42%)}
+.b-under{display:block;padding:2.4cqw 1.6cqw 1.2cqw;font:var(--dw) 7.6cqw/1.2 var(--display);letter-spacing:var(--ds);text-wrap:balance;overflow-wrap:anywhere}
+.b-note{--sheet:#fbf6ea;--pen:#2c2540;padding:10cqw 9cqw 11cqw;text-align:center;background:linear-gradient(rgba(255,255,255,.28),transparent 40%) var(--sheet);color:var(--pen)}
+.b-note>span{display:block;font-size:calc(var(--letters)*var(--wide));font-family:var(--display);font-weight:var(--dw);line-height:1.12;letter-spacing:var(--ds);text-wrap:balance;overflow-wrap:anywhere}
+.b-note.orange{--sheet:#ffe08a;--pen:#3f2f06}.b-note.red{--sheet:#ffcfc2;--pen:#561812}.b-note.pink{--sheet:#ffd5e3;--pen:#551034}.b-note.violet{--sheet:#e3d8fd;--pen:#33186a}
+.b-note.blue{--sheet:#d0e0ff;--pen:#142b66}.b-note.teal{--sheet:#c2eede;--pen:#073b37}.b-note.night{--sheet:#2f3775;--pen:#f4f2ff}
+.b-push{position:absolute;left:50%;top:-.7em;width:2em;height:2em;margin-left:-1em;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.85) 0 12%,transparent 27%),radial-gradient(circle,transparent 52%,rgba(0,0,0,.2) 72%),var(--c);box-shadow:var(--fall,.2em) .5em .5em rgba(40,24,40,.4)}
+.b-note:is(.slate,.night) .b-push{--c:#d83d31}
+.b-tape{position:absolute;left:50%;top:-1.3em;width:min(9em,46cqw);height:2.7em;translate:-50%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.26) 0 .4em,transparent .4em 1.2em),color-mix(in srgb,var(--c) 60%,#fff);opacity:.9;clip-path:polygon(0 0,2% 12%,0 25%,2% 37%,0 50%,2% 62%,0 75%,2% 87%,0 100%,100% 100%,98% 87%,100% 75%,98% 62%,100% 50%,98% 37%,100% 25%,98% 12%,100% 0)}
+.app[data-time=night] .b-room .b-paper{filter:sepia(.1) brightness(.95)}
+.hidep .b-pic .priv{filter:blur(9cqw)}
+.hidep .b-under.priv,.hidep .b-note .priv{filter:blur(4cqw)}
+.b-none{display:grid!important;place-items:center;place-content:center;gap:2cqw;background:#ece7df;color:#6a6278;font-size:max(15px,6cqw);font-weight:600}
+.b-wait{position:absolute;z-index:1;right:3cqw;bottom:3cqw;width:2.8em;height:2.8em;border-radius:50%;display:grid;place-items:center;background:rgba(26,32,48,.72);color:#fff}
+.app .b-wait .i{width:1.6em;height:1.6em}
+/* Every step to it is done. */
+.b-star{position:absolute;right:-1.4em;top:-1.4em;width:4em;height:4em;display:grid;place-items:center;border-radius:50%;background:#ffc02e;color:#fff;box-shadow:inset 0 -.3em 0 rgba(120,70,0,.24),0 .4em .8em rgba(60,30,20,.35);rotate:12deg}
+.app .b-star .i{width:2.5em;height:2.5em}
+
+/* In the hand */
+@media (hover:hover){.b-page:not(.b-moving) .b-pin:not(.b-picked):hover .b-paper{translate:0 -.25em;box-shadow:0 .1em .25em rgba(40,24,30,.22),var(--fall,0) 1.3em 2.4em -.3em rgba(40,24,40,.42)}}
+.b-pin.b-picked{z-index:900!important}
+.app .b-pin.b-picked>button{touch-action:none}
+.b-picked .b-paper{box-shadow:0 0 0 3px var(--focus),0 0 0 6px rgba(255,255,255,.8),var(--fall,0) 1.8em 3.2em -.4em rgba(40,24,40,.5)}
+.b-moving,.app .b-moving button{cursor:grabbing}
+.b-corner{position:absolute;right:-26px;bottom:-26px;width:52px;height:52px;display:grid;place-items:center;touch-action:none;cursor:nwse-resize}
+.b-corner i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--focus);color:#fff;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(20,16,50,.4)}
+.app .b-corner .i{width:17px;height:17px}
+.b-tools{position:absolute;z-index:3;left:50%;bottom:22px;translate:-50%;display:flex;gap:2px;padding:5px;border-radius:21px;background:var(--g2);animation:b-up .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes b-up{from{opacity:0;transform:translateY(14px)}}
+.app .b-tools button{color:var(--g-ink);min-width:46px;height:46px;display:grid;place-items:center;border-radius:16px;font-weight:700}
+.app .b-tools .b-done{margin-left:5px;padding:0 19px;background:var(--sel);color:var(--sel-ink)}
+@media (hover:hover){.app .b-tools button:not(.b-done):hover{background:var(--wash)}}
+.app :is(.b-tools button,.b-far):active{scale:.95}
+.app .b-far{color:var(--g-ink);position:absolute;z-index:2;right:14px;bottom:14px;width:48px;height:48px;border-radius:17px;display:grid;place-items:center;background:var(--g2)}
+.app .b-out{position:absolute;z-index:2;left:50%;top:14px;translate:-50%;width:max-content;max-width:calc(100% - 28px);padding:6px 14px 7px;border-radius:13px;background:#fff6dc;color:#4a3500;font-size:15.5px;font-weight:600;box-shadow:0 8px 22px -10px rgba(16,12,48,.5)}
+.b-drop{position:absolute;z-index:4;inset:14px;display:grid;place-items:center;border-radius:26px;border:3px dashed var(--sky-ink);background:color-mix(in srgb,var(--w1) 62%,transparent);color:var(--sky-ink);pointer-events:none}
+.b-drop b{padding:12px 24px;border-radius:18px;background:var(--g2);color:var(--g-ink);font:var(--dw) 24px/1.2 var(--display);letter-spacing:var(--ds)}
+
+/* The first visit, and what can be added */
+.b-first{position:relative;width:min(1180px,100%);margin:0 auto;padding:76px 0 30px;color:var(--sky-ink);text-align:center}
+.app .b-first h2{font-size:clamp(27px,3.4cqw,40px);text-wrap:balance}
+.b-first>p{margin:8px auto 22px;max-width:34em;font-size:17.5px;font-weight:550;text-wrap:balance}
+.b-ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(460px,100%);margin:0 auto 26px}
+.app .b-ways button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:11px 14px;border-radius:18px;text-align:left;color:var(--ink);background:var(--card);box-shadow:0 1px 2px rgba(40,24,40,.16),0 8px 18px -10px rgba(40,24,40,.4);font-size:15px;line-height:1.3;transition:translate .15s}
+.app .b-first .b-ways button{color:var(--g-ink);background:var(--g2)}
+.app .b-add .b-ways{width:100%}
+.app .b-add .b-ways button{background:var(--wash);box-shadow:none}
+.b-ways .i{width:26px;height:26px;color:var(--accent)}
+.app[data-time=night] .b-ways .i{color:var(--mark)}
+.b-ways b{display:block;font-size:17px}
+.b-picks{--w:clamp(130px,9.4cqw,176px);display:flex;flex-wrap:wrap;justify-content:center;gap:20px 18px}
+.app .b-picks button{--pick:var(--accent);position:relative;flex:0 0 var(--w);aspect-ratio:1/.86;display:grid;place-items:center;border-radius:14px}
+.b-picks button:nth-child(3n+1) .b-pick{rotate:-2.4deg}.b-picks button:nth-child(3n) .b-pick{rotate:2deg}
+.b-add h3{margin:0 0 12px}
+.b-pick{display:block;padding:4px;border-radius:2px;background:#fffdf8;box-shadow:0 1px 2px rgba(40,24,40,.26),0 7px 15px -6px rgba(40,24,40,.42);transition:scale .16s cubic-bezier(.3,1.5,.5,1),rotate .16s,box-shadow .16s}
+.b-pick svg{display:block;width:100%}
+.b-picks .ok{right:2px;top:2px}
+.app[data-time=night] .b-picks button{--pick:var(--mark)}
+.b-picks [aria-pressed=true]>.ok{scale:1}
+.app .b-picks [aria-pressed=true] .b-pick{rotate:0deg;scale:1.05;box-shadow:0 0 0 3px var(--pick),0 9px 18px -6px rgba(40,24,40,.5)}
+@media (hover:hover){.app .b-ways button:hover{translate:0 -2px}.b-picks button:hover .b-pick{rotate:0deg;scale:1.05}}
+.app .b-ways button:active,.b-picks button:active .b-pick{scale:.97}
+.app .b-hang{height:54px;margin-top:24px;padding:0 30px;border-radius:18px;font-size:17.5px}
+.b-first .b-hang:disabled{visibility:hidden}
+
+/* Held close */
+.b-close{display:grid;pointer-events:none}
+.app .b-close:focus-visible{outline:none}
+.b-stage{display:grid;place-items:center}
+.b-large{position:relative;container-type:inline-size;font-size:13px;pointer-events:auto;cursor:zoom-out}
+.b-large .b-paper{box-shadow:0 2px 5px rgba(10,8,40,.3),0 34px 70px -24px rgba(10,8,40,.75)}
+.b-large.b-true .b-paper{box-shadow:0 0 0 5px #ffc02e,0 34px 70px -24px rgba(10,8,40,.75)}
+.b-card{--up:color-mix(in srgb,var(--ink) 7%,var(--card));position:relative;display:grid;align-content:start;padding:22px 24px 18px;border-radius:28px;background:var(--card);color:var(--ink);box-shadow:0 34px 80px -30px rgba(10,8,40,.75);pointer-events:auto;transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .2s}
+.veil:not(.on) .b-card{opacity:0;transform:translateY(26px)}
+.app[data-time=night] .b-card{--card:#232a66;--ink:#f4f3ff;--muted:#bfc4ec;--line:rgba(206,214,255,.18);--ring:rgba(206,214,255,.42);--wash:rgba(206,214,255,.12)}
+.b-card header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding-right:36px}
+.b-card h2{font-size:24px;overflow-wrap:anywhere}
+.b-card>h3{margin:16px 0 0}
+.app .b-card>.ed{position:absolute;right:10px;top:12px;width:44px;height:44px}
+.app .b-card .steps{margin:2px -8px 0;padding:0}
+.app .b-card .steps button{padding:9px 8px;font-size:19px;line-height:24px}
+.b-card .steps li{animation:b-in .28s cubic-bezier(.2,.9,.3,1)}
+.b-card .steps .done i{animation:pop .28s cubic-bezier(.3,1.5,.5,1)}
+@keyframes b-in{from{opacity:0;transform:translateY(8px)}}
+.b-card>.mini{justify-self:start;margin-top:12px}
+.b-card>p{margin-top:6px;color:var(--muted)}
+.b-late{display:flex;align-items:center;gap:8px;font-size:15.5px}
+.b-goals{max-height:min(250px,34cqh);margin:8px -10px 0;overflow:hidden auto;scrollbar-width:none}
+.b-card footer{display:flex;gap:4px;margin:16px -10px 0;padding-top:10px;border-top:1px solid var(--line)}
+.app .b-card footer button{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 11px;border-radius:14px;font-weight:650;font-size:16px;color:var(--muted)}
+.b-card footer .i{width:19px;height:19px}
+@media (hover:hover){.app .b-card footer button:hover{background:var(--wash);color:var(--ink)}}
+
+/* Writing on it */
+.app .b-form .c-card{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;padding:34px 24px 28px;background:linear-gradient(170deg,var(--w1),var(--w2))}
+.b-one{position:relative;width:min(270px,68cqw,44cqh);container-type:inline-size;font-size:10px;rotate:-1.5deg}
+.b-print{width:min(240px,60cqw,34cqh)}
+/* On a small phone the tray gives way, not the buttons under it. */
+.app .b-form .c-tray>div{max-height:min(100%,440px)}
+.b-field{display:grid}
+/* An iPhone zooms in on a field with smaller letters. */
+.b-form .b-note>span{font-size:max(16px,var(--letters)*var(--wide))}.b-form .b-under{font-size:max(16px,7.6cqw)}
+.app .b-field>*{grid-area:1/1;min-width:0;margin:0;padding:0;font:inherit;letter-spacing:inherit;text-align:inherit;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:inherit}
+.b-field i{visibility:hidden}
+.app .b-field textarea{width:100%;height:100%;border:0;background:none;outline:none;resize:none;overflow:hidden;caret-color:var(--c)}
+.b-field textarea::placeholder{color:inherit;opacity:.5}
+.b-form .c-error{justify-self:center;margin-top:10px}
+.b-form .c-tray h3{margin:4px 2px -2px}
+
+/* On More */
+.b-small{position:absolute;inset:0;container-type:size;--blur:1px}
+.b-small .b-lamps{width:620px}
+.b-small .b-palm{top:-3px}
+.app .b-small .b-board{--u:min(100cqw/var(--w),100cqh/var(--h));position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h));margin:0}
+.b-blank{position:absolute;inset:0;margin:auto;width:54px;height:44px;rotate:-4deg;border-radius:3px;border:2px dashed var(--sky-ink);opacity:.5}
+
+/* In the other layouts it is a card like the others. */
+:is([data-layout=top],[data-layout=route]) .b-page{border-radius:28px;outline:1px solid var(--g-line);outline-offset:-1px;box-shadow:0 22px 48px -22px rgba(18,20,58,.42)}
+/* Where it is. All around, the wall fills the window: its paint and its light reach behind the title and the tabs. */
+[data-layout=around][data-page=Board]{
+  .pic{visibility:hidden}
+  .scroll{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+  .top{position:relative;z-index:1;inset:0;height:auto}
+  .b-page{position:relative;inset:0;width:auto;margin:0 0 0 var(--tabs);padding:0;border-radius:0;overflow:visible;background:none}
+  .b-page>.b-light{inset:auto 0 0 calc(-1*var(--tabs));height:100cqh}
+  .b-page>.b-wire{left:calc(-1*var(--tabs))}
+}
+@container dev (min-width:760px){
+  [data-layout=around][data-page=Board]{--tabs:134px;.top{padding:26px 20px 12px 140px}.b-view{padding-right:20px}}
+  [data-layout=top][data-page=Board]{
+    .scroll{grid-template-areas:"head head" "list list"}
+    .scroll::after{height:0}
+    .b-page{height:max(460px,100cqh - var(--band) + var(--lap) - 30px)}
+    .b-board{--u:clamp(64cqw/1000,100cqh/var(--fit),100cqw/1000)}
+  }
+  [data-layout=route][data-page=Board]{
+    --left:clamp(290px,23.4cqw,400px);--pad:24px;--max:1500px;
+    .scroll{grid-template-rows:80px minmax(460px,1fr) 16px}
+    .b-page{height:100%}
+  }
+}
+@container dev (max-width:759px){
+  .app .b-board{--u:clamp(152cqw/1000,100cqh/var(--fit),232cqw/1000)}
+  .b-page .b-tools{bottom:14px}
+  .b-first{padding:76px 0 90px}
+  .b-picks{--w:calc((100% - 20px)/3);gap:14px 10px}
+  .b-first .b-hang{position:sticky;z-index:1;bottom:16px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 12px 28px -8px rgba(20,16,50,.6)}
+  [data-layout=around][data-page=Board]{
+    --tabs:0px;
+    .top{padding:calc(var(--sat) + 2px) 20px 12px}
+    .b-view{bottom:var(--bar-h)}
+    .b-page>:is(.b-tools,.b-far,.b-drop){bottom:calc(var(--bar-h) + 14px)}
+  }
+  :is([data-layout=top],[data-layout=route])[data-page=Board]{
+    .scroll{display:flex;flex-direction:column;padding-bottom:calc(var(--bar-h) + 14px)}
+    .b-page{flex:1;min-height:320px;margin:0 12px}
+  }
+}
+@container dev (min-width:760px){
+  .b-add.sheet{width:min(720px,100% - 32px)}
+  .b-add .b-picks{--w:calc((100% - 72px)/5)}
+  .b-close{grid-template-columns:auto 360px;align-items:center;gap:34px}
+  .b-large{width:min(580px,100cqw - 480px,(100cqh - 90px)/var(--high))}
+}
+@container dev (max-width:759px){
+  /* The picture takes what the card leaves. */
+  .b-close{width:100%;height:100cqh;grid-template-rows:minmax(0,1fr) auto}
+  .b-stage{min-height:0;container-type:size;padding-top:var(--sat)}
+  .b-large{width:min(100cqw - 44px,(100cqh - 56px)/var(--high))}
+  .b-card{border-radius:30px 30px 0 0;padding:20px 20px calc(8px + var(--sab))}
+  .b-goals{max-height:min(230px,32cqh)}
+}

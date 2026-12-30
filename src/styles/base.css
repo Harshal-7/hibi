@@ -1,0 +1,40 @@
+/* What everything stands on: resets, colours, and the four lights. */
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+.device{container:dev/size;position:relative;overflow:hidden;height:100dvh;background:#fff}
+.app,.app *{box-sizing:border-box}
+.app{
+  --accent:#1f6b52;--accent-2:#175540;--soft:#e4f1ea;--mark:#ffc02e;--mark-ink:#3a2a00;
+  --ink:#1a2030;--muted:#586075;--line:#e6e8ee;--wash:#f5f6f9;--card:#fff;--ring:rgba(26,32,48,.26);
+  --sky-ink:#221a45;--g:rgba(255,249,252,.76);--g2:rgba(255,251,250,.92);--g-line:rgba(255,255,255,.72);--g-ink:#231b45;--g-muted:#564e74;--g-hair:rgba(40,28,80,.13);
+  --sat:0px;--sab:0px;
+  position:absolute;inset:0;overflow:hidden;background:#fff;color:var(--ink);font:500 17px/1.4 var(--body);-webkit-font-smoothing:antialiased;text-align:left;
+}
+/* Colours with one job: what is chosen, the ring of the keyboard, what is wrong. */
+.app{--sel:var(--g-ink);--sel-ink:#fff;--focus:#5a7dff;--bad:#b3261e}
+.app[data-time=night]{--sel:#fff;--sel-ink:#1d2352;--bad:#ffb4ab}
+.app[data-time=morning]{--sky-ink:#1b2a4e;--g:rgba(255,255,255,.76);--g2:rgba(255,255,255,.92);--g-line:rgba(255,255,255,.86);--g-ink:#1a2644;--g-muted:#4c5a78;--g-hair:rgba(24,40,80,.12)}
+.app[data-time=day]{--sky-ink:#0e2747;--g:rgba(255,255,255,.78);--g2:rgba(255,255,255,.92);--g-line:rgba(255,255,255,.9);--g-ink:#12243f;--g-muted:#455872;--g-hair:rgba(16,40,72,.12)}
+.app[data-time=night]{--sky-ink:#f6f4ff;--g:rgba(24,29,74,.74);--g2:rgba(24,29,74,.8);--g-line:rgba(186,196,255,.24);--g-ink:#f4f3ff;--g-muted:#c3c6ea;--g-hair:rgba(210,216,255,.16)}
+.app h1,.app h2,.app h3,.app p,.app ul,.app ol{margin:0;padding:0;list-style:none}
+.app :is(button,input,textarea){font:inherit;color:inherit;letter-spacing:inherit}
+.app button{border:0;background:none;padding:0;cursor:pointer}
+.app :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.app .i{width:22px;height:22px;flex:none;display:block}
+.app .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.app b{font-weight:650}
+.app i{font-style:normal}
+.app time{font-variant-numeric:tabular-nums}
+.hidep .priv{filter:blur(7px);user-select:none}
+.app [hidden]{display:none!important}
+.app h3{font:650 16px/1.2 var(--body);color:var(--muted)}
+.scroll{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.sat{position:absolute;width:0;height:var(--sat);visibility:hidden}
+@container dev (min-width:760px){
+  .thin{display:none!important}
+}
+@container dev (max-width:759px){
+  .app{--sat:max(18px,calc(env(safe-area-inset-top) + 6px));--sab:max(10px,env(safe-area-inset-bottom))}
+  .wide{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){.app *,.app *::after,.app *::before{animation:none!important;transition:none!important}}

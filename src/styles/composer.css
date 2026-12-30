@@ -1,0 +1,122 @@
+/* The add form: the thing itself is a card, and it lies on its tools. What is in the trays is in composer-trays.css. */
+/* --bed is what buttons lie in, --up a button on it, --on a chosen one. --said marks words that count. */
+.app .cmp{
+  --bed:color-mix(in srgb,var(--ink) 5.5%,var(--card));--up:#fff;--on:color-mix(in srgb,var(--c) 70%,#1a2030);--on-ink:#fff;--rim:var(--c);--edge:transparent;
+  --tint:color-mix(in srgb,var(--c) 14%,var(--card));--said:color-mix(in srgb,var(--c) 22%,var(--card));
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);outline:none
+}
+.app[data-time=night] .cmp{
+  --bed:color-mix(in srgb,#000 18%,var(--card));--up:color-mix(in srgb,#fff 15%,var(--card));--on:var(--sel);--on-ink:var(--sel-ink);--rim:color-mix(in srgb,var(--c) 50%,#fff);--edge:rgba(206,214,255,.13);
+  --tint:color-mix(in srgb,var(--c) 45%,var(--card));--said:color-mix(in srgb,var(--c) 62%,var(--card))
+}
+.cmp>*{transition:transform .28s cubic-bezier(.2,.9,.3,1),opacity .2s}
+.veil:not(.on)>.cmp>*{opacity:0;transform:translateY(26px)}
+.c-land,.c-leaf,.c-word{display:inline-block;animation:c-land .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes c-land{from{transform:translateY(-9px);opacity:0}}
+@keyframes c-pop{from{transform:scale(.86)}}
+@keyframes c-in{from{opacity:0}}
+
+/* The card */
+.c-card{grid-area:card;z-index:1;margin:0 12px -22px;border-radius:26px;cursor:text;display:grid;grid-template-columns:auto minmax(0,1fr) 28px;align-items:center;overflow:hidden auto;scrollbar-width:none;color:var(--ink);background:radial-gradient(130% 150% at 0 0,color-mix(in srgb,var(--c) 13%,transparent),transparent 62%) var(--card);box-shadow:0 0 0 1px var(--edge),0 14px 30px -14px rgba(10,8,40,.45)}
+.app .c-x{grid-area:card;place-self:start end;z-index:1;margin:3px 15px;width:44px;height:44px;display:grid;place-items:center;border-radius:15px;color:var(--muted)}
+.app .c-tile{border-radius:21px;transition:transform .15s}.c-tile:active{transform:scale(.95)}
+.c-tile .tile{animation:c-pop .26s cubic-bezier(.3,1.5,.5,1);transition:box-shadow .15s}
+.c-words{min-width:0}
+/* Room for one more line above the name, when there is one. */
+.c-slot{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s cubic-bezier(.2,.9,.3,1)}.c-slot[data-full=true]{grid-template-rows:1fr}
+.c-slot>div{overflow:hidden;min-height:0}
+.c-says,.c-error{font-size:15.5px;font-weight:650;line-height:1.35;color:var(--accent-2)}.app[data-time=night] .c-says{color:var(--mark)}
+.c-error{color:var(--bad)}.c-error:empty{display:none}
+/* The name twice in one place: the field, and under it the same words for their marks. They also make the field as high as it has to be. */
+.c-name{display:grid;margin:-4px 0;font:var(--dw) max(16.5px,25px*var(--fit))/1.2 var(--display);letter-spacing:var(--ds)}
+.app .c-name>:is(p,textarea){grid-area:1/1;margin:0;padding:4px 0;font:inherit;letter-spacing:inherit;white-space:pre-wrap;overflow-wrap:break-word}
+.c-name p{color:transparent;user-select:none}
+.app .c-name textarea{display:block;width:100%;min-width:0;resize:none;overflow:hidden;border:0;background:none;outline:none;caret-color:var(--rim)}
+.c-name textarea::placeholder{color:var(--muted);opacity:1}
+/* iPhones keep 3 px free on both sides inside a text field. */
+@supports (-webkit-touch-callout:none){.c-name{margin-inline:-3px}.app .c-name p{padding-inline:3px}}
+/* From a little above the capitals to a little below the line, so it is as high in all letters. */
+.c-name mark{margin:0 -3px;padding:.3em 3px .33em;text-box:trim-both cap alphabetic;border-radius:8px;background:var(--said);color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone;animation:c-in .2s}
+.hidep :is(.cmp,.sheet) :is(textarea,input):is(:focus,:placeholder-shown){filter:none}
+/* Each part keeps 15 px for the dot after it. The last one has none, so its 15 px may stick out. */
+.app .c-line{display:flex;flex-wrap:wrap;overflow-x:clip;margin-right:-15px;font-size:16px;font-weight:550}
+.app .c-line button{position:relative;min-width:0;max-width:100%;margin-right:15px;padding:3px 0;line-height:1.35;text-align:left;color:var(--muted);transition:color .15s}
+.app .c-line [data-open=true]{color:var(--ink)}
+.c-line button+button::before{content:"·";position:absolute;left:-10px;color:var(--muted)}
+/* The words are small, the place to tap them is not. */
+.c-line button::after{content:"";position:absolute;inset:-4px -7px -10px}.c-week::after{content:"";position:absolute;inset:-7px -4px -12px}
+.app .c-week{position:relative;display:flex;gap:6px;margin-top:7px}
+.c-week i{width:24px;height:24px;border-radius:8px;background:color-mix(in srgb,var(--ink) 11%,transparent);transition:background .2s}.c-week [data-on=true]{background:var(--c)}
+/* The dots stand where the traveller stops (.way in parts.css), and it covers the one it is on. */
+.c-road{position:relative}.c-road .way{margin:14px 30px 8px 0}.c-road u{z-index:1}
+.c-road>div:last-child{position:absolute;inset:0 43px 0 13px}.c-road>div:last-child i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--ink);animation:c-pop .26s cubic-bezier(.3,1.5,.5,1)}
+
+/* Its parts: round buttons that show their value once they have one. */
+.c-tools{grid-row:2/5;display:grid;grid-template-rows:subgrid;padding:35px 12px 12px;color:var(--ink);background:var(--card);box-shadow:0 40px 90px -30px rgba(10,8,40,.7)}
+.c-parts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.c-parts>[role=tablist]{display:contents}
+.app .c-parts button{display:grid;justify-items:center;gap:3px;font-size:15px;line-height:1.25;font-weight:600;color:var(--muted);transition:opacity .2s}
+.c-parts button>i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--bed);transition:background .2s,box-shadow .2s,transform .12s}
+.c-parts button:active>i{transform:scale(.94)}
+.app .c-parts :is([aria-selected=true],[aria-pressed=true]){color:var(--ink)}
+.c-parts [aria-selected=true]>i{background:var(--card);box-shadow:0 0 0 2.5px var(--rim)}
+.c-parts [aria-pressed=true]>i{background:var(--on);color:var(--on-ink)}
+.app .c-parts :disabled{opacity:.35;cursor:default}
+.app .c-leaf{display:grid;place-items:center;width:29px;height:29px;padding-top:6px;border-radius:8px;background:linear-gradient(var(--c) 8px,#fff 0);box-shadow:0 1px 4px rgba(20,24,50,.28);color:#1a2030;font-size:15px;line-height:1;font-weight:720;font-variant-numeric:tabular-nums}
+.app .c-word{font-size:17px;font-weight:720}
+.c-clock{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:scale .2s}
+.c-clock circle{transition:fill .2s,stroke .2s}.c-clock path{transform-origin:12px 12px;transition:rotate .28s cubic-bezier(.2,.9,.3,1)}
+.c-clock[data-on=true]{stroke:#fff;scale:1.26}.c-clock[data-on=true] circle{fill:var(--c);stroke:var(--c)}
+.app .c-parts .tile{width:30px;height:30px;border-radius:10px}.app .c-parts .tile .i{width:17px;height:17px}
+
+/* The tray points at the round button it belongs to. */
+.c-tray{position:relative;min-height:0}
+.c-tray::before{content:"";position:absolute;bottom:100%;left:calc((var(--at) + .5)*100%/var(--n) - 9px);width:18px;height:7px;background:var(--bed);clip-path:polygon(50% 0,100% 100%,0 100%);transition:left .25s cubic-bezier(.2,.9,.3,1)}
+.c-tray[data-tray=look]::before{display:none}
+
+/* What it is, and the button that says so. */
+.c-foot{display:flex;gap:10px}
+.c-kinds,.c-modes{display:flex;padding:4px;border-radius:18px;background:var(--bed)}
+.app :is(.c-kinds,.c-modes) button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;font-weight:620;font-size:16px;white-space:nowrap;color:var(--muted);transition:background .2s,color .15s,box-shadow .2s}
+.app :is(.c-kinds,.c-modes) [aria-pressed=true]{background:var(--up);color:var(--ink);box-shadow:0 1px 4px rgba(20,24,60,.16)}
+.c-kinds{--bar:var(--up)}
+.app .c-kinds button{height:46px;min-width:44px}.app .c-kinds .ni{width:25px;height:25px}
+.app .c-go{flex:1;height:54px;border-radius:18px;font-size:17.5px;white-space:nowrap}
+.app .c-del{display:flex;align-items:center;gap:8px;height:54px;padding:0 18px 0 15px;border-radius:18px;font-weight:650;font-size:16.5px;color:var(--bad)}
+.c-del .i{width:20px;height:20px}
+@media (hover:hover){
+  .app .c-x:hover{background:var(--bed);color:var(--ink)}
+  .c-tile:hover .tile{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.34),inset 0 -3.5px 0 rgba(10,12,40,.17),0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+  .app :is(.c-line,.c-kinds,.c-modes) button:hover{color:var(--ink)}
+  .c-parts button:not([aria-selected=true],[aria-pressed=true],:disabled):hover>i{background:color-mix(in srgb,var(--ink) 11%,var(--card))}
+  .app .c-del:hover{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+}
+
+/* The same card for any other thing with a name (thing.tsx). Its tray is as high as what is in it. */
+.thing .c-tray::before{display:none}
+.thing .c-tray>div{container-type:inline-size;height:auto;max-height:min(50cqh,440px)}
+@container dev (min-width:760px){
+  .app .cmp{width:min(560px,calc(100% - 40px));grid-template-areas:"card";grid-template-rows:auto auto 204px auto}
+  .c-card{padding:20px 20px 18px;gap:0 18px;max-height:max(132px,100cqh - 380px)}.c-name{font-size:max(17px,28px*var(--fit))}
+  .c-tools{border-radius:30px}
+  .c-tray{margin:10px 0 12px}
+  .app .cmp.thing{width:min(500px,calc(100% - 40px));grid-template-rows:auto auto auto}.thing .c-tools{grid-row:2/4}
+  .app .c-kinds button{padding:0 13px 0 10px}.app .c-kinds .ni{width:23px;height:23px}
+}
+@container dev (max-width:759px){
+  /* As tall as the screen, so the tray can give way to the card when the keyboard is up. The empty part lets taps through. */
+  .app .cmp{width:100%;height:calc(100cqh - 6px);pointer-events:none;grid-template-areas:"." "card";grid-template-rows:minmax(0,1fr) minmax(min-content,auto) auto minmax(70px,187px) auto}
+  .cmp>*{pointer-events:auto}
+  .c-card{padding:14px 14px 12px;gap:0 13px}
+  .app .c-tile .tile{width:54px;height:54px;border-radius:18px}
+  .c-tools{grid-row:3/6;border-radius:30px 30px 0 0;padding-bottom:calc(11px + var(--sab))}
+  .app .cmp.thing{grid-template-rows:minmax(0,1fr) minmax(min-content,auto) minmax(70px,auto) auto}.thing .c-tools{grid-row:3/5}
+  .veil:not(.on)>.cmp>.c-tools{opacity:1;transform:translateY(420px)}
+  .c-tray{margin:9px 0 10px}
+  .c-kinds span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  /* A small phone with its keyboard up. */
+  @container (max-height:440px){
+    .c-card{padding-block:9px 7px}.c-name{font-size:max(16.5px,21px*var(--fit))}
+    .c-tools{padding-top:29px;padding-bottom:6px}.c-parts span{display:none}
+    .c-tray{margin:7px 0}.c-tray::before{display:none}
+  }
+}

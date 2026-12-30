@@ -1,0 +1,81 @@
+/* Settings: how it looks, chosen from small previews, and the habits. */
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.looks+.looks{margin-top:22px}
+.looks h2{grid-column:1/-1}
+.looks:has(.abc){grid-template-columns:repeat(2,minmax(0,1fr))}
+.look:has(.whole){grid-column:span 2;display:grid;grid-template-rows:1fr auto}
+[data-page=Settings] .p-body{container-type:inline-size}
+@container (min-width:600px){.looks:has(.abc){grid-template-columns:repeat(4,minmax(0,1fr))}.looks:has(.whole){grid-template-columns:repeat(6,minmax(0,1fr))}}
+:is(.look,.order,.newh){--pick:var(--accent);--page:#fff;--block:#fff;--bar:#c3c9d6}
+.app[data-time=night] :is(.look,.order,.newh){--pick:var(--mark);--page:#11163c;--block:#2b326f;--bar:#7f88c4}
+.look{position:relative;display:block;text-align:center;font-size:16px;font-weight:600;line-height:1.25;cursor:pointer}
+.see{position:relative;display:block;overflow:hidden;aspect-ratio:116/74;margin-bottom:8px;border-radius:15px;background:var(--wash);transition:box-shadow .15s,scale .15s}
+@media (hover:hover){.look:hover .see{box-shadow:0 0 0 3px var(--ring)}}
+.look:active .see{scale:.97}
+.look:has(:checked) .see{box-shadow:0 0 0 3px var(--pick)}
+.look:has(:focus-visible) .see{outline:3px solid var(--focus);outline-offset:5px}
+.ok{position:absolute;right:-8px;top:-8px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--pick);color:#fff;scale:0;transition:scale .2s cubic-bezier(.3,1.5,.5,1)}
+.app .ok .i{width:14px;height:14px}
+.app[data-time=night] .ok{color:var(--mark-ink)}
+:checked~.ok{scale:1}
+
+/* The page in small */
+.see .pic.still{inset:0;animation:fade .25s}
+.see>svg{position:absolute;inset:0;width:100%;height:100%}
+.see>:is(.wide,.thin) path{fill:none;stroke:var(--bar);stroke-width:3;stroke-linecap:round}
+.see>:is(.wide,.thin) rect{fill:var(--block);filter:drop-shadow(0 1px 1.5px rgba(18,20,58,.34))}
+.see>:is(.wide,.thin) .key{fill:var(--accent)}
+.see>:is(.wide,.thin) .gone{stroke:var(--accent)}
+.see.whole{aspect-ratio:auto}
+.see>.hours{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
+.in-top,.in-route,.abc{background:var(--page);box-shadow:0 0 0 1px var(--line)}
+.in-top .pic.still{inset:0 0 45%;border-radius:0 0 9px 9px}
+.in-route .pic.still{inset:5% 54% 5% 3.5%;border-radius:10px}
+
+/* Each style in its own letters */
+.see.abc{aspect-ratio:auto;margin:0;padding:12px 14px 11px;text-align:left;font:500 15.5px/1.3 var(--body)}
+.abc b{display:block;font:var(--dw) 23px/1.2 var(--display);letter-spacing:var(--ds)}
+.abc span{color:var(--muted)}
+
+/* The habits */
+.habs .when{margin-right:34px}
+.habs>p{padding:3px 0 8px;font-size:16px;color:var(--muted);text-wrap:pretty}
+.order li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;margin:0 -10px;padding:7px 10px;border-radius:17px;scroll-margin:90px 0 120px}
+.order li+li::before{content:"";position:absolute;inset:0 10px auto;border-top:1px solid var(--line)}
+.app .grip{width:44px;height:44px;margin-left:-20px;padding-left:8px;display:grid;place-items:center;color:var(--muted);cursor:grab;touch-action:none;user-select:none}
+@media (hover:hover){.app .grip:hover{color:var(--ink)}}
+.app .grip:focus-visible{outline:0}
+.grip:focus-visible .i{outline:3px solid var(--focus);outline-offset:3px;border-radius:3px}
+.app .pick{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;min-height:44px;margin-right:3px;text-align:left;border-radius:12px}
+.order .txt b{font-size:17px}.order .txt span{display:block;font-size:15px}
+.app .order [role=switch]{display:grid;place-items:center;width:52px;height:44px;border-radius:14px}
+@media (hover:hover){.order [role=switch]:hover .sw{box-shadow:0 0 0 4px var(--wash)}}
+.app .order [role=switch]:active{scale:.95}
+.app .order .ed{width:44px;height:44px;margin-right:-12px}
+.moving li:not(.held){transition:translate .18s}
+.order .held{z-index:1;background:var(--block);box-shadow:0 14px 34px -14px rgba(16,12,48,.6),0 0 0 1px var(--line)}
+.held .grip{cursor:grabbing}
+.put{animation:put .2s cubic-bezier(.2,.9,.3,1)}
+@keyframes put{from{translate:0 var(--y)}}
+.app .newh{display:flex;align-items:center;gap:10px;width:calc(100% + 20px);margin:4px -10px 0;padding:7px 10px 7px 34px;border-radius:17px}
+@media (hover:hover){.order li:has(.pick:hover),.app .newh:hover{background:var(--wash)}}
+.order li:has(.pick:active),.app .newh:active{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.newh .tile{background:none;box-shadow:none;border:2px dashed var(--ring);color:var(--pick)}
+
+@container dev (min-width:760px){
+  :where([data-layout=around]){
+    &[data-page=Settings] .scroll{overflow:hidden auto}
+    &[data-page=Settings] :is(.panel,.wid){position:relative;left:134px;right:auto;top:20px;bottom:auto;width:440px}
+    &[data-page=Settings] .panel .p-body{padding:18px 22px 22px}
+    &[data-page=Settings] .wid{display:block;margin:16px 0 20px;padding-bottom:20px}
+    &[data-page=Settings] .top{position:sticky;top:40px;left:0;height:0;margin-left:600px}
+  }
+}
+@container dev (max-width:759px){
+  .see:has(>.thin){aspect-ratio:85/100}
+  .in-top .pic.still{inset:0 0 50%}
+  .in-route .pic.still{inset:0 0 52%;border-radius:0 0 10px 10px}
+  :where([data-layout=around]){
+    &.app[data-page=Settings] .panel .p-body{padding:18px 20px}
+  }
+}

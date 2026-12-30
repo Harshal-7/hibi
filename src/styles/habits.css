@@ -1,0 +1,74 @@
+/* Habits */
+[data-page=Habits]{--list-w:480px;--card-w:560px}
+.hl li{padding:15px 0 16px}
+.hl li+li{border-top:1px solid var(--line)}
+/* The one whose month is on show. Alone, it needs no mark. */
+.hl li.sel:not(:only-child)::before{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.app[data-time=night] .hl li.sel:not(:only-child)::before{background:color-mix(in srgb,var(--c) 14%,rgba(255,255,255,.09))}
+.hl :is(.sel,.sel+li){border-color:transparent}
+.h1,.h2{display:grid;align-items:center;gap:13px}
+.h1{grid-template-columns:auto minmax(0,1fr) auto}
+.h2{grid-template-columns:1fr auto;margin:11px 0 0 57px}
+.hl .txt span{display:block}
+.hl{--col:28px;--gap:6px}
+.hl .run{display:flex;align-items:baseline;gap:5px}.hl .run b{font-size:20px}.hl .run span{font-size:15.5px}
+
+/* A number, with less and more */
+.step{display:flex;align-items:center;padding:4px;border-radius:17px;background:var(--wash);transition:background .2s}
+.app .step button{position:relative;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,#fff 82%,transparent);color:#1a2030;transition:background .15s,transform .15s}
+.app[data-time=night] .step button{background:rgba(255,255,255,.15);color:var(--ink)}
+@media (hover:hover){.app .step button:not([aria-disabled=true]):hover{background:#fff}.app[data-time=night] .step button:not([aria-disabled=true]):hover{background:rgba(255,255,255,.26)}}
+.app .step button:active{transform:scale(.93)}
+.app .step button[aria-disabled=true]{background:none;color:var(--muted);opacity:.45;transform:none;cursor:default}
+.step .i{width:18px;height:18px}
+.step>span{min-width:66px;padding:0 9px;text-align:center;font-size:16px;color:color-mix(in srgb,var(--ink) 55%,var(--muted));font-variant-numeric:tabular-nums}
+.step b{font-size:19px;color:var(--ink)}
+.step:has(.met){background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.step .met b{color:color-mix(in srgb,var(--accent-2) 80%,var(--ink))}
+.app[data-time=night] .step:has(.met){background:color-mix(in srgb,var(--mark) 14%,transparent)}
+.app[data-time=night] .step .met b{color:color-mix(in srgb,var(--mark) 75%,#fff)}
+
+/* The month of one habit */
+.mhead{display:flex;align-items:center;gap:4px}
+.mhead h2{overflow-wrap:anywhere}
+.mhead .arr{margin-left:auto}
+.mhead .arr b{min-width:92px;text-align:center;font-size:16px}
+.app .mhead .arr button{width:36px;height:36px;min-width:0;background:none;color:var(--muted)}
+@media (hover:hover){.app .mhead .arr button:not([aria-disabled=true]):hover{background:var(--wash);color:var(--ink)}}
+.hm{display:grid;grid-template-columns:auto minmax(118px,1fr);gap:24px;align-items:center;margin-top:8px}
+.mh,.mg{display:grid;grid-template-columns:repeat(7,minmax(0,34px));gap:5px}
+.mh{font-size:15px;font-weight:600;color:var(--muted);text-align:center;margin-bottom:4px}
+.mg i{height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mg .gapc{background:none}
+.mg .on{background:var(--c);color:#fff}.mg .on .i{width:16px;height:16px}
+.mg .now{background:none;box-shadow:inset 0 0 0 2.5px var(--c);color:var(--ink)}
+.mg .free{color:var(--ink);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 42%,transparent) 0 2.5px,transparent 0 7px)}
+.mg .off,.mg .next{background:none}
+.mg .miss{background:none;box-shadow:inset 0 0 0 1.5px var(--ring)}
+.hm dl{margin:0;display:grid;gap:12px}
+.hm dt{font-size:15.5px;color:var(--muted);line-height:1.3}
+.hm dd{margin:0;font:var(--dw) 22px/1.2 var(--display);letter-spacing:var(--ds)}
+@container dev (min-width:760px){
+  :where([data-layout=around])[data-page=Habits] .p-body{padding:12px 22px;mask:linear-gradient(transparent,#000 12px calc(100% - 12px),transparent)}
+}
+@container dev (max-width:759px){
+  .hl{--col:min(27px,6.5cqw);--gap:5px}
+  .h1{gap:10px}.h2{margin-left:0}
+  /* Two lines of numbers leave the name its room. The buttons react wider than they look. */
+  .step{padding:3px}
+  .app .step button{width:36px;height:40px}.step button::before{content:"";position:absolute;inset:-4px}
+  .step>span{display:grid;min-width:44px;padding:0 2px;font-size:15px;line-height:1.15}
+  .mhead{flex-wrap:wrap}
+  .mhead h2{flex:1 1 calc(100% - 52px)}
+  .mhead .ed{margin-right:-10px}
+  .mhead .arr{flex:1 0 100%;justify-content:space-between}
+  .app .mhead .arr button{width:44px;height:44px}
+  .hm{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:2px}
+  .mh,.mg{grid-template-columns:repeat(7,minmax(0,1fr))}.mg i{height:36px}
+  .hm dl{grid-template-columns:repeat(3,auto);justify-content:space-between}
+  .hm dd{font-size:20px}
+  [data-page=Habits] .wid{scroll-margin-bottom:var(--foot)}
+  /* The chosen one stands as far from the top of the card as from its sides. */
+  .app[data-layout=around][data-page=Habits] .panel .p-body{padding-top:8px}
+}
+@media (prefers-reduced-motion:no-preference){[data-page=Habits] .scroll{scroll-behavior:smooth}}
